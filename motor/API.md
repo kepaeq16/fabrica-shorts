@@ -217,6 +217,9 @@ camara: [
   la distancia a `mira` por segundo**, no una velocidad: la distancia se multiplica por e^(−empuje × segundos). Con la mira
   a 6 m y 0,045, la cámara avanza unos 27 cm por segundo; con la mira a 22 m y 0,04, casi un metro por segundo (y se come al
   sujeto). Con `pos` y `mira` a mano, pon la mira cerca del sujeto, no al fondo del plató.
+- `orbita`: grados por segundo que la cámara gira alrededor de lo que mira mientras está parada (8-15 = paseo lento
+  alrededor de una máquina; positivo = se va a la derecha). `sube`: lo mismo hacia arriba (negativo = baja). Se suman al
+  `empuje`. En el formato «como-funciona» ningún plano se queda quieto: cada clave lleva `orbita` o `empuje`, o las dos.
 - `sigue: true`: la clave sigue al sujeto mientras se mueve (seguir a alguien que anda, pasar de un sujeto a otro).
 - **Foco**: los planos `detalle`, `primer` y `medio` sobre un sujeto desenfocan el fondo solos (15, 13 y 9 px). Se manda con
   `foco: 'actor' | [x, y, z] | metros` y `desenfoque: px` (a 1920 de alto; 0 = todo nítido), en el plano o en cada clave.
@@ -384,7 +387,7 @@ Se regeneran con `node herramientas/catalogo.mjs` (en la carpeta del motor).
 <!-- CATALOGO:INICIO -->
 ### Listas de nombres
 
-- **Luces** (11): dia, amanecer, atardecer, noche, interior_calido, interior_frio, estudio, diorama, campo, nublado, ruinas
+- **Luces** (13): dia, amanecer, atardecer, noche, interior_calido, interior_frio, estudio, diorama, campo, mar, dorado, nublado, ruinas
 - **Planos de cámara**: detalle (0.7 m), primer (1.3 m), medio (2.1 m), americano (2.9 m), entero (3.8 m), conjunto (5.6 m), general (9 m), gran_general (18 m)
 - **Expresiones** (22): neutro, contento, risa, sorpresa, miedo, enfado, triste, pensativo, sospecha, dormido, guino, pillo, llorando, mareado, serio, grito, asco, dolor, aburrido, orgulloso, nervioso, codicia
 - **Poses** (20): abajo, jarras, senalar, arriba, sostener, teclear, empujar, cruzados, saludar, pensar, encoger, taparse, celebrar, atras, ofrecer, llamar, frotar, rascar, alto, abrir
@@ -596,21 +599,29 @@ dibujos. Se enciende en la definición: `crearCorto({ estilo: 'realista', ... })
   de suelo y pared por nombre salen con colores de verdad (`suelo: 'adoquin'` ya es gris piedra).
 - **Sin tinta** (sin contorno de cómic) y con **oclusión ambiental** (rincones y contactos oscurecidos): `ao: { radio: 0.6,
   fuerza: 0.9 }` en la definición o en un plano; `ao: false` la quita.
-- Sin nubes por defecto. Los personajes de tarjeta siguen funcionando, pero aquí la gente es el **`maniqui`**.
+- Las nubes de tarjeta no salen: el cielo lleva nubes pintadas (`nubosidad` de la luz). Los personajes de tarjeta siguen funcionando, pero aquí la gente es el **`maniqui`**.
 
 ### Luces del modo realista
 
 | Luz | Para qué |
 |---|---|
-| `'estudio'` | fondo negro, luz de arriba a un lado y contraluz; suelo gris oscuro (`suelo: '#202124'`). Pesos, escalas, piezas sueltas, comparaciones |
-| `'diorama'` | un trozo de campo de batalla flotando en la oscuridad, luz de día nublado: se ve todo. Tácticas, posiciones, vistas de pájaro |
-| `'campo'` | día de sol con bruma, sombras duras, cielo pálido |
-| `'nublado'` | gris y plano, todo legible |
-| `'ruinas'` | sol bajo y cálido entre humo, bruma parda: la ciudad en guerra |
+**La regla: luz de día y color vivo.** Nada de fondo negro ni de gris: la mayoría de los planos van al aire libre, en su
+sitio (el mar, la pista, el campo, la ciudad), con cielo azul y nubes.
 
-Llevan `entorno: { tipo: 'estudio' | 'cielo', fuerza }` (la luz que se refleja) y se retocan como las demás
-(`luz: { base: 'estudio', sol: { az: 120 } }`). Para un diorama: `suelo: { textura: 'adoquin', tam: 26 }` (un trozo de
-26 m que se pierde en el negro).
+| Luz | Para qué |
+|---|---|
+| `'campo'` | **la de por defecto**: cielo azul intenso con cúmulos, sol cálido, sombras duras. Tierra, pistas, carreteras |
+| `'mar'` | mar abierto o costa: azul profundo, horizonte limpio, pocas nubes. Barcos, aviones sobre el agua |
+| `'dorado'` | atardecer dorado: sol bajo naranja, cielo de azul a melocotón. El plano bonito, el gancho, el final |
+| `'diorama'` | un trozo de mundo flotando en un cielo claro, sol alto: tácticas, posiciones, vistas de pájaro |
+| `'estudio'` | fondo degradado azul marino → turquesa, luz cálida y contraluz naranja. Solo para el corte o los rayos X de una pieza suelta (como mucho 1 de cada 4 planos), con `suelo: '#2a3340'` |
+| `'nublado'` | nublado claro, luz suave con color |
+| `'ruinas'` | sol bajo entre humo, bruma ámbar: la ciudad en guerra |
+
+Llevan `entorno: { tipo: 'estudio' | 'cielo', fuerza }` (la luz que se refleja), `contra: { az, el, color, fuerza }` (un
+contraluz sin sombra que recorta el borde) y `cielo.nubosidad` (0 despejado, 1 cubierto); se retocan como las demás
+(`luz: { base: 'campo', cielo: { nubosidad: 0.7 } }`). Para un diorama: `suelo: { textura: 'hierba', tam: 26 }` (un trozo
+de 26 m que se pierde en el cielo).
 
 ### Modelos 3D de verdad: la pieza `modelo`
 
@@ -648,7 +659,7 @@ Llevan `entorno: { tipo: 'estudio' | 'cielo', fuerza }` (la luz que se refleja) 
   `color` del corte (gris oscuro por defecto; rojo `'#b8442f'` para la superficie cortada «de plano técnico»).
 - **`resalta`**: una pieza o una parte brilla en color (contorno y relleno suaves, con pulso). Para nombrar una pieza
   mientras la etiqueta la señala.
-- **`particulas`**: `flujo` (un chorro que recorre `camino`: gases, fuego, aceite; `ancho`, `color`, `vel`), `fogonazo`
+- **`particulas`**: `flujo` (un chorro que recorre `camino`: gases, fuego, aceite; `ancho`, `color`, `cabeza` (el color de la punta y los destellos; crema por defecto: para agua o aire, uno claro de su color), `vel`), `fogonazo`
   (`en`, `dir`), `humo` (`en`, `dir`, `escala`, `color`), `polvo` (`en`, `escala`) y `chispas` (`en`, `dir`). Con bloom.
 - Todo con `desde` / `hasta` (o `t` / `dur`), entra y sale suave, y es función del tiempo.
 

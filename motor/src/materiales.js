@@ -105,7 +105,7 @@ function realista(m) {
       float rG = rfbm( vMundo * 0.45 ), rP = rfbm( vMundo * 2.6 + 7.3 );
       float pie = smoothstep( 0.0, 0.7, vMundo.y );
       diffuseColor.rgb *= mix( 0.7, 1.06, rG ) * mix( 0.88, 1.05, rP ) * mix( 0.8, 1.0, pie );
-      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3333 ) ) ) * vec3( 1.03, 0.98, 0.9 ), 0.2 );`);
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3333 ) ) ) * vec3( 1.03, 0.98, 0.9 ), 0.06 );`);
     f = sustituye(f, '#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor * mix( 0.82, 1.12, rfbm( vMundo * 3.1 ) ), 0.04, 1.0 );');
     f = sustituye(f, '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vEmite;');
     sh.vertexShader = v; sh.fragmentShader = f;

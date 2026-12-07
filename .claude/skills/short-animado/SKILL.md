@@ -33,8 +33,10 @@ Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto m
   buscar "<máquina y versión>"` y `bajar <uid> V <nombre>` (licencia CC BY, CC BY-SA o CC0; si no hay uno bueno de esa
   versión, vuelve a la puerta 1); (2) miras sus nodos (`modelos.py nodos V/escena/modelos/<nombre>.glb`) y fijas su `largo`
   real, su `giro` (morro a +X) y sus `partes`; (3) le haces una foto en un plató de estudio y la miras: ¿es esa máquina?,
-  ¿ningún símbolo de odio? **De 12 a 20 planos**, de 1,2 a 3 s; **dos o tres platós** (estudio negro y diorama con el kit
-  «guerra»). Apunta en el plan, plano a plano: el mundo y la luz, qué se ve con `rayosX`, `corte`, `resalta` o
+  ¿ningún símbolo de odio? **De 12 a 20 planos**, de 1,2 a 3 s; **dos o tres platós**, casi todos **al aire libre y a pleno
+  día** en el sitio de la máquina (`campo`, `mar`, `dorado`, `ruinas`, `diorama`) y el `estudio` de color solo para la
+  ficha, el corte o los rayos X (uno de cada cuatro planos como mucho). Si el único modelo que hay es malo o no existe, no
+  se hace con primitivas: vuelve a la puerta 1 con otra máquina. Apunta en el plan, plano a plano: el mundo y la luz, qué se ve con `rayosX`, `corte`, `resalta` o
   `particulas`, qué infografía (`hud`: etiqueta, cota, anillo, arco, cono, linea, flecha, ficha, aviso, dato, mira; en
   inglés, como mucho dos a la vez, fuera de la franja de los subtítulos) y dónde va el «primero el fallo, luego la
   solución» si lo hay. El «reparto» va vacío: la gente son `maniqui` del plató.

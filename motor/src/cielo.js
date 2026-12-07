@@ -15,13 +15,19 @@ export function crearCielo() {
       uArriba: { value: new THREE.Color() }, uMedio: { value: new THREE.Color() }, uHorizonte: { value: new THREE.Color() },
       uDisco: { value: new THREE.Color() }, uSol: { value: new THREE.Vector3(0, 1, 0) }, uTam: { value: 0.04 }, uHalo: { value: 0.3 },
       uEstrellas: { value: 0 }, uLuna: { value: 0 },
+      uNubosidad: { value: 0 }, uNubeLuz: { value: new THREE.Color('#ffffff') }, uNubeSombra: { value: new THREE.Color('#9aa6b8') }, uT: { value: 0 },
     },
     vertexShader: /* glsl */ `varying vec3 vDir; void main() { vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); gl_Position = p.xyww; }`,
     fragmentShader: /* glsl */ `
       uniform vec3 uArriba, uMedio, uHorizonte, uDisco, uSol;
-      uniform float uTam, uHalo, uEstrellas, uLuna;
+      uniform float uTam, uHalo, uEstrellas, uLuna, uNubosidad, uT;
+      uniform vec3 uNubeLuz, uNubeSombra;
       varying vec3 vDir;
       float h31( vec3 p ) { p = fract( p * 0.1031 ); p += dot( p, p.yzx + 33.33 ); return fract( ( p.x + p.y ) * p.z ); }
+      float h21( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+      float ruido( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+        return mix( mix( h21( i ), h21( i + vec2( 1, 0 ) ), f.x ), mix( h21( i + vec2( 0, 1 ) ), h21( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+      float fbm( vec2 p ) { float v = 0.0, a = 0.5; for ( int i = 0; i < 5; i++ ) { v += a * ruido( p ); p = p * 2.03 + vec2( 17.1, 9.4 ); a *= 0.5; } return v; }
       void main() {
         vec3 d = normalize( vDir );
         float h = d.y;
@@ -43,6 +49,17 @@ export function crearCielo() {
           cd *= 1.0 - 0.14 * clamp( cr, 0.0, 1.0 );
         }
         c = mix( c, cd, disco );
+        // nubes realistas: una capa plana proyectada sobre el cielo, iluminada por el lado del sol
+        if ( uNubosidad > 0.0 && h > 0.0 ) {
+          vec2 pn = d.xz / ( h + 0.12 ) * 1.6 + vec2( uT * 0.012, uT * 0.004 );
+          float n = fbm( pn ), umbral = 1.0 - uNubosidad;
+          float den = smoothstep( umbral * 0.62, umbral * 0.62 + 0.28, n );
+          float n2 = fbm( pn + normalize( uSol.xz + 1e-4 ) * 0.09 );
+          float lado = clamp( 0.55 + ( n - n2 ) * 6.0, 0.0, 1.0 );
+          vec3 cn = mix( uNubeSombra, uNubeLuz, lado ) + uDisco * uHalo * exp( -a * 3.0 ) * 0.5;
+          den *= smoothstep( 0.0, 0.14, h );
+          c = mix( c, cn, den * 0.92 );
+        }
         gl_FragColor = vec4( c, 1.0 );
       }`,
   });
@@ -56,8 +73,10 @@ export function crearCielo() {
       const u = mat.uniforms, c = luz.cielo;
       u.uArriba.value.set(c.arriba); u.uMedio.value.set(c.medio); u.uHorizonte.value.set(c.horizonte); u.uDisco.value.set(c.disco);
       u.uSol.value.copy(dirSol); u.uTam.value = rad(c.tamDisco); u.uHalo.value = c.halo; u.uEstrellas.value = c.estrellas; u.uLuna.value = luz.sol.luna ? 1 : 0;
+      u.uNubosidad.value = c.nubosidad || 0;
+      if (luz.nubes) { u.uNubeLuz.value.set(luz.nubes.luz); u.uNubeSombra.value.set(luz.nubes.sombra); }
     },
-    seguir(camara) { malla.position.copy(camara.position); },
+    seguir(camara, t) { malla.position.copy(camara.position); if (t !== undefined) mat.uniforms.uT.value = t; },
   };
 }
 

@@ -9,7 +9,7 @@ import { Tuberia } from './post.js';
 import { Subtitulos } from './subtitulos.js';
 import { Efectos } from './efectos.js';
 import { Multitud } from './multitud.js';
-import { resolverLuz, mezclarLuz } from './luces.js';
+import { resolverLuz, mezclarLuz, LUCES_REALISTAS } from './luces.js';
 import { limita } from './util.js';
 import { ESTILO } from './materiales.js';
 import { crearEntornos, modelosDe, cargarModelos, EfectosReales, Particulas, prepararParticulas } from './realista.js';
@@ -417,8 +417,11 @@ export function crearBanco(plato, o = {}) {
     { a: 'figurante1', plano: 'medio', lado: -16, focal: 50 },
   ];
   const actores = { figurante1: { en: fig[0], mira: 'der', pose: 'jarras', expresion: 'neutro' }, figurante2: { en: fig[1], mira: 'izq', pose: 'saludar', expresion: 'contento' } };
+  // un plató con luz del modo realista se prueba en el modo realista (si no, sus piezas `modelo` ni se cargan)
+  const nombreLuz = typeof plato.luz === 'string' ? plato.luz : plato.luz && plato.luz.base;
+  const estilo = b.estilo ?? (LUCES_REALISTAS.includes(nombreLuz) ? 'realista' : undefined);
   return crearCorto({
-    duracion: b.duracion ?? camaras.length, subtitulos: false, palabras: [],
+    duracion: b.duracion ?? camaras.length, subtitulos: false, palabras: [], ...(estilo ? { estilo } : {}),
     platos: { banco: plato },
     reparto: { figurante1: { ropa: { color: '#d1495b', cinturon: '#5b3a29' } }, figurante2: { cuerpo: 'tunica', ropa: { color: '#2e86ab', patron: 'franjas', color2: '#f6f5ae' }, sombrero: 'gorro' } },
     planos: camaras.map((c, i) => ({ plato: 'banco', de: i, camara: { ...c, empuje: 0 }, actores, desenfoque: c.desenfoque ?? 0 })),

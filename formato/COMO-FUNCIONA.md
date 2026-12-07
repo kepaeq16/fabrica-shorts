@@ -16,8 +16,8 @@ motor, los subtítulos, las herramientas) sigue como en `formato/BIBLIA.md`.
   tanque se golpea a sí mismo, cómo un avión dispara a través de su hélice sin romperla, por qué una ametralladora lleva
   agua alrededor del cañón.
 - Una voz de narrador seria y clara, sin prisa pero sin pausas, desde el primer fotograma. Sin intro, sin logo, sin «sígueme».
-- **La máquina es la protagonista**: un modelo 3D realista de la máquina de verdad (con licencia), en un estudio negro o en
-  un diorama de campo de batalla, que se vuelve de cristal (rayos X), se corta y se mueve a cámara lenta para enseñar el
+- **La máquina es la protagonista**: un modelo 3D realista de la máquina de verdad (con licencia), en su sitio, a pleno día
+  y con color (el mar, la pista, el campo, la ciudad), que se vuelve de cristal (rayos X), se corta y se mueve a cámara lenta para enseñar el
   mecanismo. Infografía técnica encima: el nombre de cada pieza, cotas, ángulos, conos de visión.
 - Subtítulos de una palabra, como en el otro formato.
 
@@ -134,22 +134,29 @@ rótulos), y el canal no se nombra nunca.
   llaman.
 - Antes de usarlo, mírale la cara en una foto del banco: **que sea la máquina y la versión que dice el guion** (un Sherman
   no es un Sherman cualquiera: M4A1, M4A3E8…). Si no hay un modelo bueno de esa versión, se cambia de tema o se cuenta la
-  versión que sí hay. Nunca un modelo de otra máquina «parecida».
+  versión que sí hay. Nunca un modelo de otra máquina «parecida». **Y nunca la protagonista hecha de cajas, cilindros o
+  tornos**: el primer vídeo (un dirigible de tornos en un estudio negro) salió gris y pobre por eso. Sin modelo de verdad
+  no hay vídeo: se cambia de máquina y se apunta en el `INFORME.md`.
+- **Que se mueva lo que se mueve en la realidad**: las partes (`partes`) giran, suben o se abren al ritmo de la voz
+  (hélices que giran, ruedas, torreta, compuertas); la máquina se desplaza por su mundo en los planos de consecuencia. Una
+  máquina quieta de principio a fin es un fallo.
 - **Insignias**: las del modelo, si son las de su ejército y no son de odio; **nunca esvásticas ni símbolos de odio**,
   aunque la máquina los llevara (se tapa la pieza con `ocultar` o se elige otro modelo). Sin logotipos de terceros.
 - Lo de dentro (tripulación, munición, mecanismo) son **maniquíes** (`maniqui`, sin cara, con uniforme de color neutro) y
   piezas sencillas del kit o propias, colocadas en su sitio real.
 
-### 5.2 Los dos mundos
+### 5.2 Los mundos: a pleno día, con color
 
-- **El estudio** (`luz: 'estudio'`, suelo gris oscuro, fondo negro): la máquina sola, como en un museo. Para presentarla
-  con su **ficha** (nombre, país, año), para **pesos y escalas** (comparar dos cosas una al lado de la otra), para el
-  **dato final** y para cortes y rayos X sin distracciones.
-- **El diorama** (`luz: 'diorama'` o `'ruinas'`, `'campo'`, `'nublado'`): un trozo de campo de batalla de 20 a 30 m con
-  el kit «guerra» (fachadas y muros en ruinas, cascotes, sacos, erizos, cráteres) y suelo de adoquín o tierra. Para el
-  **problema histórico** (dónde y por qué hacía falta esa máquina) y para la **consecuencia** (la máquina haciendo lo suyo).
-- Se alterna: diorama → estudio → diorama. Dos o tres platós por vídeo; cada cambio de mundo, con un corte seco o un
-  `destello`.
+- **Su sitio, al aire libre** (la mayoría de los planos): `luz: 'campo'` (cielo azul con nubes, la de por defecto),
+  `'mar'` (barcos, aviones sobre el agua), `'dorado'` (atardecer: el gancho bonito o el final), `'ruinas'` (la ciudad en
+  guerra). Suelo con textura (`hierba`, `tierra`, `adoquin`, agua) y cosas alrededor con color: el kit «guerra», edificios,
+  árboles, vehículos. Para el **problema histórico** y para la **consecuencia** (la máquina haciendo lo suyo).
+- **El diorama** (`luz: 'diorama'`): un trozo de mundo de 20 a 30 m flotando en un cielo claro. Para tácticas, posiciones
+  y vistas de pájaro.
+- **El estudio** (`luz: 'estudio'`, fondo degradado azul → turquesa, contraluz naranja, `suelo: '#2a3340'`): solo para
+  la **ficha**, los **cortes y rayos X** de la pieza suelta y el **dato final**; como mucho uno de cada cuatro planos.
+  Nunca un vídeo entero en el estudio.
+- Dos o tres platós por vídeo; cada cambio de mundo, con un corte seco o un `destello`.
 
 ### 5.3 Cómo se enseña el mecanismo
 
@@ -171,14 +178,19 @@ rótulos), y el canal no se nombra nunca.
 
 ### 5.4 La luz y el color
 
-- Gradación desaturada, contraste algo alto, viñeta: lo traen las luces del modo realista. Sin colores de dibujos.
+- **Luz de día y color vivo**: cielos azules con nubes, sol cálido, contraluz que recorta la máquina; las luces del modo
+  realista ya traen la saturación y la exposición subidas. Nada de fondos negros ni grises, ni de gradaciones lavadas: el
+  pulgar se para con color. Los acentos (resaltes, flujo, rótulos) en cian, naranja y amarillo saturados.
+- Realista no es dibujo: los colores son los de la cosa de verdad (verde oliva, gris naval, cielo, hierba), pero limpios
+  y luminosos, como un anuncio, no como un documental antiguo.
 - Nada de sangre, heridos ni muertos; ningún combate contra personas. Cuando el guion habla de un impacto o una explosión,
   se ve contra un edificio, un blanco de pruebas o una máquina vacía, con `humo`, `polvo` y `chispas`, nunca con gente.
 
 ### 5.5 La cámara
 
-- **De 12 a 20 planos** en 35 s, de 1,2 a 3 s cada uno (la referencia corta cada 1,5 a 3 s). Dentro de cada plano algo se
-  mueve siempre: la pieza, la cámara que rodea la máquina, un empuje.
+- **De 12 a 20 planos** en 35 s, de 1,2 a 3 s cada uno (la referencia corta cada 1,5 a 3 s). **Ningún plano quieto**: cada
+  clave de cámara lleva `orbita` (8-15 grados por segundo alrededor de la máquina) o `empuje`, o las dos, y además algo se
+  mueve en el cuadro (una parte, la máquina, partículas). Varía el sentido de la órbita de un plano al siguiente.
 - Cuatro vistas que se alternan: **primerísimo plano** que gira alrededor de la rareza (el gancho), **contrapicado** que
   sigue a la máquina (fuerza y escala), **picado de diorama** o **cenital** (posiciones y ángulos) y **la mira** (lo que ve
   el tirador).
@@ -230,7 +242,9 @@ p. ej. «This tank hits itself. Why?»). Debajo, en inglés:
 - [ ] El mecanismo y cada cifra tienen dos fuentes en `investigacion.md`; los matices van en la descripción.
 - [ ] De 80 a 120 palabras; el vídeo dura de 28 a 45 s y acaba en el clac.
 - [ ] Va en el modo realista; el modelo es la máquina y la versión del guion (mirado en una foto), con licencia válida y su
-      crédito en `creditos.json`.
+      crédito en `creditos.json`. La protagonista no está hecha de primitivas.
+- [ ] Mirando la hoja de contactos: luz de día y color en la mayoría de los planos; estudio en uno de cada cuatro como
+      mucho; nada negro ni gris; cada plano con `orbita` o `empuje` y algo que se mueve.
 - [ ] Cada paso del mecanismo se ve (rayos X, corte, resalte, cámara lenta) con su etiqueta; si hay problema, primero el
       fallo y luego la solución.
 - [ ] De 12 a 20 planos; ninguno quieto más de 3 s; infografía como mucho de dos en dos y nada en la franja de los

@@ -14,10 +14,12 @@ es `V/escena/`.
 ## Antes de escribir
 
 0. **Si `formato` en `V/encargo.json` es `como-funciona`**, el vídeo va en el **modo realista** (`motor/API.md` § 15): luces
-   `estudio`, `diorama`, `ruinas`, `campo` o `nublado`; la máquina es la pieza `modelo` con el `.glb` que ya está en
+   `campo` (la de por defecto), `mar`, `dorado`, `ruinas`, `diorama`, `nublado` y, solo para cortes y fichas, `estudio`
+   (fondo de color, `suelo: '#2a3340'`); la máquina es la pieza `modelo` con el `.glb` que ya está en
    `V/escena/modelos/` (no la construyas con cajas ni bajes otra); la gente, `maniqui`; los alrededores, el kit «guerra»
-   (`muro_ruina`, `fachada_ruina`, `cascotes`, `sacos`, `erizo`, `crater`, `alambrada`, `bidon`). El banco tiene que
-   parecer un render técnico: si algo sale de colores de dibujos, cámbialo.
+   (`muro_ruina`, `fachada_ruina`, `cascotes`, `sacos`, `erizo`, `crater`, `alambrada`, `bidon`) y lo que pida su sitio.
+   El banco tiene que parecer un render realista **luminoso y con color**: cielo azul con nubes, suelo con textura, cosas
+   alrededor. Si la foto sale oscura, gris o vacía, no está terminado.
 
 1. Lee `motor/API.md` entero (§ 3 platós, § 4 luz, § 12 piezas nuevas, § 13 trampas y el catálogo del final: el kit tiene
    más de 150 piezas, cada una con sus opciones). Lo que ya está en el kit no se vuelve a escribir.

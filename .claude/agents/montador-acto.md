@@ -14,6 +14,8 @@ Te dicen: el vídeo (`videos/<nombre>/`, `V`), el nombre de tu acto y sus planos
 0. **Si `formato` en `V/encargo.json` es `como-funciona`**, lee además el § 15 de `motor/API.md` (modo realista): tus planos
    llevan `rayosX`, `corte`, `resalta`, `particulas` y la infografía `hud` que diga el plan, con sus tiempos en palabras
    (`'p12'`). La infografía, en inglés, como mucho dos elementos a la vez y fuera de la franja de los subtítulos.
+   **Ningún plano quieto**: cada clave de cámara lleva `orbita` (8-15 °/s, alternando el sentido) o `empuje`, y en cada
+   plano se mueve algo más (una parte de la máquina con su `animar`, la máquina por el plató, partículas).
 
 1. `motor/API.md` entero (§ 5 actores, § 6 cámara, § 7 planos y transiciones, § 8 efectos, § 9 multitudes, § 13 trampas y
    las listas de nombres del § 14).

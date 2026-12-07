@@ -87,66 +87,100 @@ LUCES.interior_calido.sol.luna = false;
 LUCES.interior_frio.sol.luna = true;
 
 // ---- Luces del modo realista (`crearCorto({ estilo: 'realista' })`) ----
-// Además de lo de arriba llevan `entorno`: la luz que llega de todas partes y se refleja en el metal (tipo 'estudio' o
-// 'cielo', y su fuerza). Cielo y niebla del mismo color oscuro = el fondo negro de estudio o de diorama.
-const OSCURO = (c) => ({ arriba: c, medio: c, horizonte: c, disco: c, tamDisco: 0, halo: 0, estrellas: 0 });
-const BASE_REAL = { nubes: { luz: '#ffffff', sombra: '#9aa0aa' }, tarjeta: { dir: 0.5, amb: 1.4 }, puntuales: 0.4, letrero: '#ffffff', fondo: { tinte: '#ffffff', bruma: 0.4 } };
+// Además de lo de arriba llevan `entorno` (la luz que llega de todas partes y se refleja en el metal: tipo 'estudio' o
+// 'cielo', y su fuerza), `contra` (un contraluz sin sombra que recorta el borde de las cosas) y, en el cielo,
+// `nubosidad` (0 = despejado, 1 = cubierto: nubes de verdad pintadas en el cielo, no tarjetas).
+// La regla: luz de día, color vivo y saturado. Nada de grises ni de fondo negro.
+const BASE_REAL = { nubes: { luz: '#ffffff', sombra: '#9fb0c8' }, tarjeta: { dir: 0.5, amb: 1.4 }, puntuales: 0.4, letrero: '#ffffff', fondo: { tinte: '#ffffff', bruma: 0.4 } };
+const SIN_CONTRA = { az: 0, el: 30, color: [1, 1, 1], fuerza: 0 };
 Object.assign(LUCES, {
-  /** Estudio negro: luz principal de arriba a un lado, contraluz del entorno, suelo gris oscuro. Pesos, escalas, piezas. */
+  /** Estudio de color: fondo degradado azul marino → turquesa, luz principal cálida y contraluz naranja. Piezas sueltas. */
   estudio: {
     ...BASE_REAL,
-    sol: { az: 38, el: 52, color: [1.0, 0.97, 0.92], fuerza: 1.7 },
-    ambiente: { cielo: [0.05, 0.05, 0.06], suelo: [0.03, 0.03, 0.03] },
-    cielo: OSCURO('#0b0c0e'),
-    niebla: { color: '#0b0c0e', cerca: 22, lejos: 75 },
-    entorno: { tipo: 'estudio', fuerza: 1.0 }, vacio: true,
-    grado: { exposicion: 1.0, saturacion: 0.92, contraste: 1.08, vineta: 0.34, resplandor: 0.35 },
+    sol: { az: 38, el: 50, color: [1.0, 0.95, 0.86], fuerza: 2.1 },
+    contra: { az: 215, el: 28, color: [1.0, 0.58, 0.25], fuerza: 1.6 },
+    ambiente: { cielo: [0.2, 0.27, 0.38], suelo: [0.1, 0.12, 0.15] },
+    cielo: { arriba: '#0c1930', medio: '#173a5a', horizonte: '#24627a', disco: '#24627a', tamDisco: 0, halo: 0, estrellas: 0, nubosidad: 0 },
+    niebla: { color: '#24627a', cerca: 20, lejos: 70 },
+    entorno: { tipo: 'estudio', fuerza: 1.25 }, vacio: true,
+    grado: { exposicion: 1.12, saturacion: 1.18, contraste: 1.08, vineta: 0.2, resplandor: 0.55 },
   },
-  /** Diorama: un trozo de campo de batalla que flota en la oscuridad, luz de día nublado (se ve todo, sombras suaves). */
+  /** Diorama: un trozo de mundo que flota en un cielo claro (degradado azul), sol alto, sombras marcadas. */
   diorama: {
     ...BASE_REAL,
-    sol: { az: 42, el: 58, color: [1.0, 0.98, 0.95], fuerza: 1.0 },
-    ambiente: { cielo: [0.2, 0.21, 0.23], suelo: [0.12, 0.11, 0.1] },
-    cielo: OSCURO('#101113'),
-    niebla: { color: '#101113', cerca: 16, lejos: 52 },
-    entorno: { tipo: 'cielo', fuerza: 0.85 }, vacio: true,
-    grado: { exposicion: 1.05, saturacion: 0.84, contraste: 1.06, vineta: 0.3, resplandor: 0.3 },
+    sol: { az: 42, el: 55, color: [1.0, 0.95, 0.86], fuerza: 2.0 },
+    contra: { az: 220, el: 30, color: [0.75, 0.88, 1.0], fuerza: 0.8 },
+    ambiente: { cielo: [0.34, 0.42, 0.55], suelo: [0.2, 0.17, 0.13] },
+    cielo: { arriba: '#3f78b8', medio: '#7fb0dc', horizonte: '#cfe4f3', disco: '#cfe4f3', tamDisco: 0, halo: 0, estrellas: 0, nubosidad: 0 },
+    niebla: { color: '#c3dcef', cerca: 24, lejos: 80 },
+    entorno: { tipo: 'cielo', fuerza: 1.0 }, vacio: true,
+    grado: { exposicion: 1.12, saturacion: 1.16, contraste: 1.08, vineta: 0.16, resplandor: 0.45 },
   },
-  /** Campo de día con sol y bruma: sombras duras, cielo pálido. */
+  /** Campo de día: cielo azul intenso con cúmulos, sol cálido, sombras duras. La luz por defecto de este formato. */
   campo: {
     ...BASE_REAL,
-    sol: { az: 55, el: 36, color: [1.0, 0.93, 0.82], fuerza: 2.3 },
-    ambiente: { cielo: [0.24, 0.27, 0.34], suelo: [0.17, 0.15, 0.13] },
-    cielo: { arriba: '#6c8db3', medio: '#a7bbd0', horizonte: '#d8dbd6', disco: '#fff6e0', tamDisco: 1.4, halo: 0.35, estrellas: 0 },
-    niebla: { color: '#cdd2d1', cerca: 30, lejos: 330 },
-    entorno: { tipo: 'cielo', fuerza: 0.65 }, vacio: false,
-    grado: { exposicion: 1.0, saturacion: 0.88, contraste: 1.07, vineta: 0.2, resplandor: 0.3 },
+    sol: { az: 55, el: 40, color: [1.0, 0.93, 0.8], fuerza: 2.7 },
+    contra: { az: 235, el: 25, color: [0.7, 0.85, 1.0], fuerza: 0.7 },
+    ambiente: { cielo: [0.32, 0.42, 0.6], suelo: [0.2, 0.18, 0.13] },
+    cielo: { arriba: '#1f63c0', medio: '#4f95e0', horizonte: '#b4d6f2', disco: '#fff4d6', tamDisco: 1.4, halo: 0.45, estrellas: 0, nubosidad: 0.45 },
+    niebla: { color: '#b4d2ec', cerca: 40, lejos: 380 },
+    entorno: { tipo: 'cielo', fuerza: 0.9 }, vacio: false,
+    grado: { exposicion: 1.08, saturacion: 1.18, contraste: 1.1, vineta: 0.16, resplandor: 0.45 },
   },
-  /** Nublado gris: luz plana, todo legible. */
+  /** Mar abierto o costa: azul profundo, horizonte limpio, pocas nubes, mucha luz rebotada. */
+  mar: {
+    ...BASE_REAL,
+    sol: { az: 60, el: 45, color: [1.0, 0.95, 0.85], fuerza: 2.6 },
+    contra: { az: 240, el: 22, color: [0.75, 0.9, 1.0], fuerza: 0.8 },
+    ambiente: { cielo: [0.3, 0.45, 0.65], suelo: [0.12, 0.22, 0.3] },
+    cielo: { arriba: '#1857b0', medio: '#3d8be0', horizonte: '#a9d4f5', disco: '#fff6dc', tamDisco: 1.3, halo: 0.5, estrellas: 0, nubosidad: 0.3 },
+    niebla: { color: '#a6cdec', cerca: 50, lejos: 450 },
+    entorno: { tipo: 'cielo', fuerza: 1.0 }, vacio: false,
+    grado: { exposicion: 1.08, saturacion: 1.2, contraste: 1.1, vineta: 0.14, resplandor: 0.5 },
+  },
+  /** Atardecer dorado: sol bajo naranja, cielo de azul a melocotón, sombras largas. Para el plano bonito y el final. */
+  dorado: {
+    ...BASE_REAL,
+    nubes: { luz: '#ffd2a0', sombra: '#8a6b8f' },
+    sol: { az: 110, el: 12, color: [1.0, 0.7, 0.42], fuerza: 2.6 },
+    contra: { az: 290, el: 20, color: [0.55, 0.65, 1.0], fuerza: 0.6 },
+    ambiente: { cielo: [0.34, 0.3, 0.42], suelo: [0.22, 0.15, 0.1] },
+    cielo: { arriba: '#27478c', medio: '#d9846a', horizonte: '#ffc07a', disco: '#fff0c8', tamDisco: 3, halo: 1.0, estrellas: 0, nubosidad: 0.35 },
+    niebla: { color: '#e9ad7c', cerca: 30, lejos: 300 },
+    entorno: { tipo: 'cielo', fuerza: 0.8 }, vacio: false,
+    grado: { exposicion: 1.1, saturacion: 1.22, contraste: 1.1, vineta: 0.2, resplandor: 0.8 },
+  },
+  /** Nublado claro: luz suave y legible, pero con color (no gris). */
   nublado: {
     ...BASE_REAL,
-    sol: { az: 30, el: 70, color: [0.95, 0.97, 1.0], fuerza: 0.75 },
-    ambiente: { cielo: [0.32, 0.34, 0.37], suelo: [0.18, 0.17, 0.16] },
-    cielo: { arriba: '#7f868f', medio: '#9da3aa', horizonte: '#b6babd', disco: '#b6babd', tamDisco: 0, halo: 0, estrellas: 0 },
-    niebla: { color: '#aeb2b5', cerca: 22, lejos: 230 },
-    entorno: { tipo: 'cielo', fuerza: 1.0 }, vacio: false,
-    grado: { exposicion: 1.0, saturacion: 0.8, contraste: 1.05, vineta: 0.22, resplandor: 0.25 },
+    sol: { az: 30, el: 62, color: [1.0, 0.97, 0.92], fuerza: 1.3 },
+    contra: SIN_CONTRA,
+    ambiente: { cielo: [0.42, 0.47, 0.55], suelo: [0.22, 0.2, 0.17] },
+    cielo: { arriba: '#5f86b4', medio: '#9bb6d3', horizonte: '#d3dfe9', disco: '#ffffff', tamDisco: 0, halo: 0.2, estrellas: 0, nubosidad: 0.8 },
+    niebla: { color: '#c6d4e1', cerca: 30, lejos: 260 },
+    entorno: { tipo: 'cielo', fuerza: 1.1 }, vacio: false,
+    grado: { exposicion: 1.1, saturacion: 1.1, contraste: 1.07, vineta: 0.16, resplandor: 0.35 },
   },
-  /** Ciudad en ruinas: sol bajo y cálido entre humo, bruma parda. */
+  /** Ciudad en ruinas: sol bajo y cálido entre humo, bruma ámbar (cálida, no parda). */
   ruinas: {
     ...BASE_REAL,
-    sol: { az: 125, el: 28, color: [1.0, 0.86, 0.68], fuerza: 2.0 },
-    ambiente: { cielo: [0.22, 0.22, 0.25], suelo: [0.16, 0.13, 0.11] },
-    cielo: { arriba: '#7a7e85', medio: '#a39d93', horizonte: '#c8b9a2', disco: '#ffe9c4', tamDisco: 2.2, halo: 0.6, estrellas: 0 },
-    niebla: { color: '#b8aa96', cerca: 14, lejos: 190 },
-    entorno: { tipo: 'cielo', fuerza: 0.6 }, vacio: false,
-    grado: { exposicion: 1.0, saturacion: 0.82, contraste: 1.08, vineta: 0.26, resplandor: 0.35 },
+    nubes: { luz: '#ffe0b8', sombra: '#8f7a70' },
+    sol: { az: 125, el: 26, color: [1.0, 0.8, 0.55], fuerza: 2.5 },
+    contra: { az: 300, el: 25, color: [0.6, 0.75, 1.0], fuerza: 0.6 },
+    ambiente: { cielo: [0.3, 0.3, 0.36], suelo: [0.2, 0.15, 0.11] },
+    cielo: { arriba: '#4a6d9c', medio: '#c79f7a', horizonte: '#f2c48c', disco: '#fff0d0', tamDisco: 2.2, halo: 0.8, estrellas: 0, nubosidad: 0.3 },
+    niebla: { color: '#e0b88a', cerca: 18, lejos: 220 },
+    entorno: { tipo: 'cielo', fuerza: 0.75 }, vacio: false,
+    grado: { exposicion: 1.06, saturacion: 1.14, contraste: 1.1, vineta: 0.22, resplandor: 0.55 },
   },
 });
-// las de dibujos no llevan luz de entorno (su material no la usa)
-for (const l of Object.values(LUCES)) { if (!l.entorno) l.entorno = { tipo: 'cielo', fuerza: 0 }; if (l.vacio === undefined) l.vacio = false; }
+// las de dibujos no llevan luz de entorno (su material no la usa), ni contraluz ni nubes en el cielo
+for (const l of Object.values(LUCES)) {
+  if (!l.entorno) l.entorno = { tipo: 'cielo', fuerza: 0 }; if (l.vacio === undefined) l.vacio = false;
+  if (!l.contra) l.contra = SIN_CONTRA; if (l.cielo.nubosidad === undefined) l.cielo.nubosidad = 0;
+}
 /** Las luces del modo realista. */
-export const LUCES_REALISTAS = ['estudio', 'diorama', 'campo', 'nublado', 'ruinas'];
+export const LUCES_REALISTAS = ['campo', 'mar', 'dorado', 'diorama', 'estudio', 'nublado', 'ruinas'];
 /** Nombres de los preajustes. */
 export const NOMBRES_LUZ = Object.keys(LUCES);
 

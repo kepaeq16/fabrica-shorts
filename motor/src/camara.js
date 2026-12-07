@@ -66,9 +66,18 @@ function poseDe(clave, t, sujeto, aspecto) {
 
 function empuja(p, clave, dt) {
   const e = clave.empuje ?? 0.045;
-  if (!e || dt <= 0) return p;
+  const orb = clave.orbita || 0, sube = clave.sube || 0;
+  if ((!e && !orb && !sube) || dt <= 0) return p;
   const k = Math.exp(-e * dt);
-  return { ...p, pos: [p.mira[0] + (p.pos[0] - p.mira[0]) * k, p.mira[1] + (p.pos[1] - p.mira[1]) * k, p.mira[2] + (p.pos[2] - p.mira[2]) * k] };
+  let vx = (p.pos[0] - p.mira[0]) * k, vy = (p.pos[1] - p.mira[1]) * k, vz = (p.pos[2] - p.mira[2]) * k;
+  if (orb || sube) { // órbita: gira alrededor de la mira (grados por segundo; positivo = la cámara se va a la derecha)
+    const r = Math.hypot(vx, vy, vz), rh = Math.hypot(vx, vz);
+    const az = Math.atan2(vx, vz) + rad(orb) * dt;
+    const el = Math.max(rad(-30), Math.min(rad(85), Math.atan2(vy, rh) + rad(sube) * dt));
+    vx = Math.sin(az) * Math.cos(el) * r; vy = Math.sin(el) * r; vz = Math.cos(az) * Math.cos(el) * r;
+  }
+  const y = Math.max(0.12, p.mira[1] + vy);
+  return { ...p, pos: [p.mira[0] + vx, y, p.mira[2] + vz] };
 }
 
 /**

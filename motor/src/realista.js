@@ -409,7 +409,7 @@ export class Particulas {
           const j = e.ancho * 0.5;
           const tam = e.ancho * (2.2 + ruido1(i, 3)) * (1 - 0.3 * k);
           const cabeza = frente < largo && fase < 0.08;
-          this._pon(p.x + (ruido1(i, 7) - 0.5) * j, p.y + (ruido1(i, 8) - 0.5) * j, p.z + (ruido1(i, 9) - 0.5) * j, tam * (cabeza ? 1.5 : 1), cabeza || ruido1(i, 4) < 0.25 ? '#ffe7b0' : e.color, (0.55 + 0.35 * ruido1(i, 5)) * apaga, true);
+          this._pon(p.x + (ruido1(i, 7) - 0.5) * j, p.y + (ruido1(i, 8) - 0.5) * j, p.z + (ruido1(i, 9) - 0.5) * j, tam * (cabeza ? 1.5 : 1), cabeza || ruido1(i, 4) < 0.25 ? e.cabeza || '#ffe7b0' : e.color, (0.55 + 0.35 * ruido1(i, 5)) * apaga, true);
         }
       } else if (e.tipo === 'fogonazo') {
         const k = s / 0.18; if (k > 1) continue;

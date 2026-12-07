@@ -13,9 +13,9 @@ const _v = new THREE.Vector3();
 
 // En el modo realista, las texturas de suelo y pared por nombre salen con colores de verdad (sin el violeta de los dibujos)
 const REALES = {
-  adoquin: { color: '#7c776e', junta: '#3a3631' }, hierba: { color: '#5d6b3c' }, tierra: { color: '#7a6a55', piedras: 60 },
-  hormigon: { color: '#8f8c86' }, ladrillo: { color: '#8e5443', junta: '#4a4038' }, enlucido: { color: '#b3a893' },
-  baldosa: { color: '#8a857c', junta: '#45413b' }, tablones: { color: '#6e5440' }, chapa: { color: '#5b5f5a', junta: '#2c2e2c' },
+  adoquin: { color: '#8a8073', junta: '#3f3830' }, hierba: { color: '#5f8a34' }, tierra: { color: '#8e7352', piedras: 60 },
+  hormigon: { color: '#a39e95' }, ladrillo: { color: '#a65a43', junta: '#4f4339' }, enlucido: { color: '#cdbb98' },
+  baldosa: { color: '#9a9184', junta: '#4a443c' }, tablones: { color: '#8a6440' }, chapa: { color: '#6f7a72', junta: '#2f3330' },
 };
 
 function texturaDe(x, porDefecto) {
@@ -119,7 +119,9 @@ export class Plato {
     this.sol.shadow.mapSize.set(n, n);
     this.sol.shadow.bias = -0.0005; this.sol.shadow.normalBias = 0.035; this.sol.shadow.radius = 2.2;
     this.amb = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
-    this.escena.add(this.sol, this.sol.target, this.amb);
+    // contraluz (modo realista): una segunda luz sin sombra, por detrás, que recorta el borde de los objetos
+    this.contra = new THREE.DirectionalLight(0xffffff, 0);
+    this.escena.add(this.sol, this.sol.target, this.amb, this.contra, this.contra.target);
     this.escena.fog = new THREE.Fog(0xffffff, 50, 400);
 
     // cielo, nubes, fondos
@@ -256,6 +258,12 @@ export class Plato {
     this.dirSol = (this.dirSol || new THREE.Vector3()).set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
     this.sol.color.setRGB(s.color[0], s.color[1], s.color[2]); this.sol.intensity = s.fuerza;
     this.amb.color.setRGB(...luz.ambiente.cielo); this.amb.groundColor.setRGB(...luz.ambiente.suelo); this.amb.intensity = 1;
+    const co = luz.contra;
+    if (co && co.fuerza > 0) {
+      const ca = rad(co.az), ce = rad(co.el);
+      this.contra.position.set(Math.sin(ca) * Math.cos(ce), Math.sin(ce), Math.cos(ca) * Math.cos(ce)).multiplyScalar(100);
+      this.contra.color.setRGB(co.color[0], co.color[1], co.color[2]); this.contra.intensity = co.fuerza;
+    } else this.contra.intensity = 0;
     this.escena.fog.color.set(luz.niebla.color); this.escena.fog.near = luz.niebla.cerca; this.escena.fog.far = luz.niebla.lejos;
     // luz de entorno (modo realista): el corto pone `this.entornos` cuando tiene el renderer
     const en = luz.entorno || { fuerza: 0 };
@@ -279,7 +287,7 @@ export class Plato {
     this.sol.position.set(cx, cy, cz).addScaledVector(this.dirSol, 120);
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = 260; sc.updateProjectionMatrix();
     this.sol.target.updateMatrixWorld(); this.sol.updateMatrixWorld();
-    this.cielo.seguir(camara);
+    this.cielo.seguir(camara, t);
     if (this.nubes) this.nubes.mover(t);
     for (const l of this._puntuales) {
       const a = l.userData.parpadea || 0;
