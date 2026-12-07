@@ -2,6 +2,7 @@
 
     python fabrica.py nuevo <nombre> --idioma es-ES|es-MX|en --nicho "<de qué>" [--idea "<la idea>"] [--fuente <url o fichero>]
                                      [--duracion 58] [--voz <nombre>] [--modelo claude-fable-5-2|claude-opus-5-5]
+                                     [--formato historia|como-funciona]
         crea videos/<nombre>/ con su encargo y su escena (una copia del motor y la plantilla). El modelo queda en el encargo:
         el vídeo entero (subagentes incluidos) se hace con él, y quien lo retome sigue con el mismo
     python fabrica.py producir <nombre> [--modelo <el del encargo>] [--esfuerzo high] [--cuenta <carpeta>] [--max-min 300]
@@ -26,7 +27,8 @@
         producción de horas no muere si se cierra la terminal o la sesión desde la que se lanzó (20-11-2026: los tres vídeos
         de la prueba de Opus murieron a la vez al cerrarse la sesión de escritorio que los había lanzado)
 
-El agente trabaja con la skill `.claude/skills/short-animado` (el procedimiento), `formato/BIBLIA.md` (el formato) y
+El agente trabaja con la skill `.claude/skills/short-animado` (el procedimiento), la biblia de su formato (`FORMATOS`:
+`formato/BIBLIA.md`, la historia con un giro, o `formato/COMO-FUNCIONA.md`, cómo funciona una máquina) y
 `motor/API.md` (el motor), y con las herramientas de `herramientas/` (voz, sonido, fotos, manos, mezcla, hoja). No pregunta
 nada: decide con lo que dice la skill y lo deja todo apuntado en `videos/<nombre>/INFORME.md`.
 
@@ -63,6 +65,18 @@ MODELO = "claude-fable-5-2"
 # Los dos modelos de la fábrica (el dueño, 20-11-2026): el sistema con Fable no se desecha; quien lo use elige en el panel
 # entre Fable 5.2 y Opus 5.5. Fable gasta su propio cupo (la mitad del semanal) y Opus el semanal general (herramientas/cupo.py).
 MODELOS = {"claude-fable-5-2": "Fable 5.2", "claude-opus-5-5": "Opus 5.5"}
+# Los formatos (el dueño, 07-12-2026: «un formato que sea cómo funciona», para vídeos militares en inglés). Cada uno, su biblia
+# y sus duraciones: la objetivo y el tope (`duracion_objetivo` y `duracion_max` del encargo). «historia» es el de siempre.
+FORMATOS = {
+    "historia": {"nombre": "Historia con un giro", "biblia": "formato/BIBLIA.md", "duracion": 58, "tope": 59.5},
+    "como-funciona": {"nombre": "Cómo funciona", "biblia": "formato/COMO-FUNCIONA.md", "duracion": 35, "tope": 45.0},
+}
+FORMATO = "historia"
+
+
+def formato_de(e: dict) -> dict:
+    """El formato de un encargo (los encargos de antes de que hubiera formatos son todos «historia»)."""
+    return FORMATOS.get(e.get("formato") or FORMATO) or FORMATOS[FORMATO]
 # solo en el PC del dueño (Windows): fuera, sería una ruta relativa a la carpeta en curso, y mirarla puede dar un error
 ROTACION = Path(r"C:\Servidor\cuentas-claude") if os.name == "nt" else Path("/nonexistent/cuentas-claude")
 import idiomas  # noqa: E402
@@ -110,12 +124,17 @@ def nuevo() -> int:
         video.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ruta, video / f"fuente{ruta.suffix or '.txt'}")
         texto_fuente = f"fuente{ruta.suffix or '.txt'}"
-    encargo = {"nombre": nombre, "idioma": idioma, "idioma_nombre": IDIOMAS[idioma], "nicho": _arg("--nicho") or "",
+    formato = _arg("--formato", FORMATO) or FORMATO
+    if formato not in FORMATOS:
+        sys.exit(f"--formato: {', '.join(FORMATOS)}")
+    f = FORMATOS[formato]
+    encargo = {"nombre": nombre, "idioma": idioma, "idioma_nombre": IDIOMAS[idioma], "formato": formato,
+               "nicho": _arg("--nicho") or "",
                "idea": _arg("--idea") or "", "fuente_url": fuente if fuente and not texto_fuente else "",
-               "fuente_fichero": texto_fuente or "", "duracion_objetivo": int(_arg("--duracion", "58") or 58),
+               "fuente_fichero": texto_fuente or "", "duracion_objetivo": int(_arg("--duracion", str(f["duracion"])) or f["duracion"]),
                # el tope: ningún vídeo llega a 60 s (el dueño, 19-11-2026), para poder publicarse en todas las plataformas.
                # Lo hacen cumplir voz.py (acelera un poco o manda recortar), mezcla.py y el control de calidad. 0: sin tope.
-               "duracion_max": float(_arg("--duracion-max", "59.5") or 59.5),
+               "duracion_max": float(_arg("--duracion-max", str(f["tope"])) or f["tope"]),
                "voz": _arg("--voz") or "", "modelo": _arg("--modelo", MODELO) or MODELO,
                "creado": datetime.now().strftime("%Y-%m-%d %H:%M")}
     if encargo["modelo"] not in MODELOS:
@@ -213,14 +232,17 @@ def _entorno(cuenta: Path | None, modelo: str = MODELO) -> dict:
 def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
     e = json.loads((video / "encargo.json").read_text(encoding="utf-8"))
     rel = video.relative_to(RAIZ).as_posix()
+    f = formato_de(e)
+    ritmo = 3.0 if f["biblia"].endswith("COMO-FUNCIONA.md") else 3.7
     lineas = [
         "Eres la fábrica de shorts animados. Nadie va a contestarte: decides tú, con lo que dicen tu skill y la biblia del formato.",
         "",
         f"Tu encargo es el vídeo `{rel}/` (su `encargo.json`): un short de unos {e['duracion_objetivo']} s en {e['idioma_nombre']}"
-        f" (`{e['idioma']}`), del nicho «{e['nicho'] or 'libre'}»."
-        + (f" **Nunca pasa de {e['duracion_max']:g} s**: se escribe para que quepa (unas {int((e['duracion_max'] - 2) * 3.7)} "
+        f" (`{e['idioma']}`), del nicho «{e['nicho'] or 'libre'}», con el formato «{f['nombre']}»: su biblia es `{f['biblia']}`"
+        " (la vara con la que se mide todo; donde la skill dice «la biblia», es esa)."
+        + (f" **Nunca pasa de {e['duracion_max']:g} s**: se escribe para que quepa (unas {int((e['duracion_max'] - 2) * ritmo)} "
            "palabras como mucho), y `voz.py` lo comprueba." if e.get("duracion_max") else "")
-        + (f" La idea: «{e['idea']}»." if e["idea"] else " No hay idea dada: la historia la eliges tú dentro del nicho.")
+        + (f" La idea: «{e['idea']}»." if e["idea"] else " No hay idea dada: el tema lo eliges tú dentro del nicho.")
         + (f" La fuente de partida: {e['fuente_url']}." if e["fuente_url"] else "")
         + (f" La fuente de partida está en `{rel}/{e['fuente_fichero']}`." if e["fuente_fichero"] else ""),
         "",

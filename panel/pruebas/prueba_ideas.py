@@ -129,8 +129,11 @@ comprueba(f"{n} ideas de Inventos, {n} temas distintos", len(set(temas)) == n, l
 angulos = [re.search(r"que sea una historia (.+?); si no", p).group(1) for p in pedidos]
 comprueba("y los empujones también rotan", len(set(angulos)) >= min(n, len(ideas._angulos("inventos"))) - 1, len(set(angulos)))
 pedidos.clear()
-vistos = {ideas.genera(Path("."), "claude", {}, "sorpresa", "es-ES", "claude-opus-5-5", [])["nicho"] for _ in range(len(ideas.NICHOS))}
-comprueba("«sorpresa» pasa por todos los nichos", vistos == set(ideas.NICHOS), vistos)
+vistos = {ideas.genera(Path("."), "claude", {}, "sorpresa", "es-ES", "claude-opus-5-5", [])["nicho"] for _ in range(len(ideas.SORPRESA))}
+comprueba("«sorpresa» pasa por todos los nichos del formato de siempre", vistos == set(ideas.SORPRESA), vistos)
+comprueba("y nunca por uno de otro formato (el militar se elige a propósito)", not vistos & set(ideas.FORMATO_NICHO), vistos)
+comprueba("el nicho militar va con el formato «como-funciona»",
+          ideas.formato_por_nombre(ideas.NICHOS["militar"][0]) == "como-funciona" and ideas.formato_por_nombre("Animales") == "historia")
 
 print("\n" + ("TODO BIEN" if not fallos else f"{len(fallos)} FALLOS: " + "; ".join(fallos)))
 sys.exit(1 if fallos else 0)

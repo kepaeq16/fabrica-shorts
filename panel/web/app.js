@@ -592,6 +592,8 @@ function eligeNicho(i, clave) {
   $(".em", b).textContent = n.emoji; $(".nom", b).textContent = n.nombre;
   b.animate([{ transform: "scale(.9)" }, { transform: "scale(1.06)" }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.3,1.4,.5,1)" });
   $(`[data-genidea="${i}"]`)?.focus();
+  // el formato «cómo funciona» (nicho militar) se hace en inglés: se propone solo, y se puede cambiar después
+  if (n.formato === "como-funciona" && S.borrador.idioma !== "en" && S.ini.idiomas?.en) eligeIdioma("en");
 }
 // Generar una idea. El estado («pensando») va con la idea y no con lo que hay pintado: se pueden pedir varias a la vez, y
 // añadir o quitar otras ideas mientras tanto no corta ninguna ni la deja a medias.

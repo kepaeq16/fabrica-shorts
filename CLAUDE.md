@@ -7,7 +7,8 @@ enlace o solo un nicho. El cerebro corre aquí (y cabrá en una VPS sin tarjeta)
 
 | Qué | Dónde |
 |---|---|
-| Lo que hace que el formato funcione: guion, imagen, sonido, y la lista de comprobación | `formato/BIBLIA.md` |
+| Lo que hace que el formato funcione: guion, imagen, sonido, y la lista de comprobación | `formato/BIBLIA.md` (la historia con un giro, el de siempre) |
+| El segundo formato: cómo funciona una máquina (el nicho militar, en inglés); el `formato` del encargo dice cuál vale | `formato/COMO-FUNCIONA.md` |
 | Si tienes material de estudio propio (ganchos, transcripciones, fotogramas; no viene en el repositorio): se estudia, no se copia | `formato/referencias/` |
 | El procedimiento de un vídeo, de la idea al máster, con sus puertas | `.claude/skills/short-animado/SKILL.md` |
 | El motor de render (three.js sobre HyperFrames) y todo lo que una historia puede usar | `motor/API.md` |
@@ -30,7 +31,7 @@ enlace o solo un nicho. El cerebro corre aquí (y cabrá en una VPS sin tarjeta)
   repaso` cada 5 minutos, que destruye lo que se ha quedado sin dueño).
 - **Aquí el intérprete es `python`** (en Windows `python3` no ejecuta nada), y las órdenes se lanzan desde la raíz de la fábrica.
 - La música y los efectos piden atribución: va en la descripción (`renders/descripcion.txt`), nunca en el vídeo.
-- **Ningún vídeo llega a 60 s** (tope de 59,5 s en su `encargo.json`), para poder publicarse en todas las plataformas. Lo
+- **Ningún vídeo llega a 60 s** (tope de 59,5 s en su `encargo.json`; 45 s en el formato «como-funciona»), para poder publicarse en todas las plataformas. Lo
   hacen cumplir la voz (`voz.py`), la mezcla y el control de calidad.
 - **Dos modelos, a elegir por vídeo** en el panel: Opus 5.5 (por defecto: rinde más con el mismo plan) y Fable 5.2 (la
   mejor calidad medida). El modelo va en el `encargo.json` (`fabrica.py nuevo --modelo`) y el vídeo entero se

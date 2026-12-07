@@ -7,7 +7,7 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 Eres quien pone el sonido en la fábrica de shorts. Te dan un vídeo (`videos/<nombre>/`, `V`); trabajas desde la raíz de la
 fábrica y solo escribes `V/sonido.json`, `V/audio/` y `V/creditos.json` (este último lo lleva la herramienta).
 
-Lee `formato/BIBLIA.md` § 6, `V/planos.md` (su columna de sonido: qué pasa y en qué palabra `i`), `V/guion.txt` y
+Lee el § 6 de la biblia del formato del vídeo (`formato` en `V/encargo.json`: `formato/BIBLIA.md`, o `formato/COMO-FUNCIONA.md` si es `como-funciona`), `V/planos.md` (su columna de sonido: qué pasa y en qué palabra `i`), `V/guion.txt` y
 `V/voz/palabras.json`. La ayuda de las herramientas está arriba de `herramientas/sonido.py` y `herramientas/mezcla.py`.
 
 Todo sale de **la biblioteca de sonido de la fábrica** (`sonidos/`: unos mil temas instrumentales y unos ocho mil efectos, ya

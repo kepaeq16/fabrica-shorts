@@ -33,6 +33,7 @@ from pathlib import Path
 from nucleo import DATOS, IDIOMAS, MODELOS, RAIZ, SIN_VENTANA, VIDEOS, apunta_linea, escribe_json, lee_json, lineas_json
 
 BIBLIA = RAIZ / "formato" / "BIBLIA.md"
+COMO_FUNCIONA = RAIZ / "formato" / "COMO-FUNCIONA.md"
 REGISTRO = DATOS / "ideas.jsonl"
 BARAJAS = DATOS / "ideas-barajas.json"
 SEGUNDOS = 180                    # lo que se espera a una respuesta (lo normal son de 30 a 60 s; alguna se va a más de 2 min)
@@ -151,7 +152,32 @@ NICHOS = {
                 "la medicina y la higiene en campaña", "los mensajes y las comunicaciones", "el camuflaje",
                 "los bloqueos y la economía de guerra", "la estadística aplicada a la guerra", "la guerra de guerrillas",
                 "los errores de mando", "los animales en la guerra", "la disuasión y los faroles"]),
+    # El segundo formato (el dueño, 07-12-2026): cómo funciona una máquina militar, en inglés, con la receta de
+    # formato/COMO-FUNCIONA.md. Historia y curiosidades técnicas a nivel de museo: nada de munición, explosivos ni cómo
+    # fabricar o modificar un arma (§ 7 de esa biblia).
+    "militar": ("Militar · cómo funciona", "🪖", "cómo funcionan tanques, armas, aviones y barcos históricos, sobre todo de la "
+                "Segunda Guerra Mundial, y sus curiosidades de ingeniería",
+                "por qué una máquina militar histórica tenía una pieza o una forma rara, y el problema de ingeniería que resolvía",
+                ["las orugas, las ruedas y la suspensión de los tanques", "el blindaje inclinado y las formas raras de los cascos de tanque",
+                 "las torretas: cómo giran, cómo se apuntan y cómo se ve desde dentro", "los periscopios y las mirillas",
+                 "los motores, las transmisiones y cómo se arrancaba un tanque en invierno",
+                 "la refrigeración de las ametralladoras (agua, aire, cañones de recambio)",
+                 "los cerrojos y las acciones de los fusiles históricos, explicados por fuera",
+                 "el retroceso de los cañones y cómo se frena", "los aviones de hélice: disparar a través de la hélice, sincronizar",
+                 "los trenes de aterrizaje, las alas plegables y los portaaviones", "los submarinos: cómo se sumergen y cómo respiran",
+                 "los acorazados: telémetros, torres y cómo se apuntaba en el mar",
+                 "los vehículos raros (anfibios, tanques que flotan, motos con oruga)",
+                 "el camuflaje y los trucos visuales de los vehículos", "las radios, los teléfonos de campaña y las antenas",
+                 "los cascos, los chalecos y la protección del soldado", "los puentes, los ingenieros y cruzar ríos con tanques",
+                 "las fortificaciones: búnkeres, dientes de dragón, la línea Maginot",
+                 "las máquinas de descifrar y los códigos (Enigma, Bombe)", "los paracaídas, los planeadores y el material lanzado desde el aire",
+                 "los jeeps, los camiones y la logística sobre ruedas", "los inventos de la Primera Guerra Mundial (el primer tanque, las máscaras de gas)",
+                 "los hidroaviones y los dirigibles", "los cañones antiaéreos y los radares de la época"]),
 }
+# El formato de cada nicho: si no está aquí, «historia» (formato/BIBLIA.md). El panel lo pasa al encargo (--formato).
+FORMATO_NICHO = {"militar": "como-funciona"}
+# El nicho «sorpresa» solo sale de los del formato de siempre: uno de otro formato se elige a propósito
+SORPRESA = [k for k in NICHOS if k not in FORMATO_NICHO]
 # Un empujón para que dos ideas seguidas no salgan del mismo sitio ni con la misma clase de protagonista. Todos caben en
 # cualquier nicho; va detrás de «que sea una historia …» y es solo una sugerencia («si te sirve»).
 ANGULOS = ["de antes de 1900", "de la primera mitad del siglo XX", "de los años 50 a 80", "de los últimos treinta años",
@@ -165,6 +191,11 @@ ANGULOS = ["de antes de 1900", "de la primera mitad del siglo XX", "de los años
 # y, en los nichos donde cabe una historia antigua, las épocas de siempre
 ANGULOS_ANTIGUOS = ["de la Antigüedad", "de la Edad Media", "de los siglos XVI a XVIII", "del siglo XIX"]
 CON_PASADO = {"finanzas", "ciencia", "historia", "salud", "crimen", "inventos", "guerra"}
+# los empujones del formato «como-funciona»: de qué época o de qué lado sale la máquina
+ANGULOS_MAQUINA = ["alemana", "soviética", "estadounidense", "británica", "francesa", "italiana", "japonesa",
+                   "de un país pequeño (Suecia, Checoslovaquia, Finlandia, Polonia…)", "de la Primera Guerra Mundial",
+                   "de antes de 1914", "de la posguerra (1945-1960)", "un prototipo o una rareza que se fabricó poco",
+                   "del mar", "del aire", "de tierra"]
 
 _cerrojo = threading.Semaphore(4)          # cuatro a la vez; las demás esperan su turno (cada una es un CLI de Claude)
 _cerrojo_barajas = threading.Lock()
@@ -172,12 +203,22 @@ _cerrojo_registro = threading.Lock()
 
 
 def lista() -> list[dict]:
-    return [{"clave": k, "nombre": x[0], "emoji": x[1]} for k, x in NICHOS.items()]
+    return [{"clave": k, "nombre": x[0], "emoji": x[1], "formato": FORMATO_NICHO.get(k, "historia")} for k, x in NICHOS.items()]
 
 
-def _receta() -> str:
-    """§ 3.1 y § 3.2 de la biblia, sin lo que apunta al material de estudio privado."""
-    texto = BIBLIA.read_text(encoding="utf-8") if BIBLIA.is_file() else ""
+def formato_por_nombre(nombre: str) -> str:
+    """El formato del nicho que manda el panel al crear un vídeo (manda el nombre que se ve, no la clave)."""
+    n = (nombre or "").strip().lower()
+    for k, x in NICHOS.items():
+        if n in (k, x[0].lower()):
+            return FORMATO_NICHO.get(k, "historia")
+    return "historia"
+
+
+def _receta(nicho: str = "") -> str:
+    """§ 3.1 y § 3.2 de la biblia del formato del nicho, sin lo que apunta al material de estudio privado."""
+    biblia = COMO_FUNCIONA if FORMATO_NICHO.get(nicho) == "como-funciona" else BIBLIA
+    texto = biblia.read_text(encoding="utf-8") if biblia.is_file() else ""
     m = re.search(r"### 3\.1.*?(?=### 3\.3)", texto, re.S)
     trozo = m.group(0) if m else ""
     return "\n".join(l for l in trozo.splitlines() if "referencias/" not in l).strip()
@@ -210,6 +251,8 @@ def _saca(baraja: str, cartas: list[str]) -> str:
 
 
 def _angulos(nicho: str) -> list[str]:
+    if FORMATO_NICHO.get(nicho) == "como-funciona":
+        return ANGULOS_MAQUINA
     return ANGULOS + (ANGULOS_ANTIGUOS if nicho in CON_PASADO else [])
 
 
@@ -332,7 +375,61 @@ def de_videos(carpetas: list[Path] | None = None) -> list[str]:
 
 # ------------------------------------------------------------------------------------------------ el encargo
 
+def _prompt_maquina(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, numero: int,
+                    repetida: dict | None = None) -> str:
+    """El encargo del formato «como-funciona» (formato/COMO-FUNCIONA.md): una máquina concreta, su rareza y su mecanismo."""
+    nombre, _, deque, se_lleva, _temas = NICHOS[nicho]
+    lengua = IDIOMAS.get(idioma, {}).get("guion") or "inglés americano"
+    otra_vez = ""
+    if repetida:
+        otra_vez = (f"\nLa que acabas de proponer ({repetida.get('protagonista') or 'esa'}: {repetida.get('suceso') or ''}) "
+                    "ya está hecha: tiene que ser otra máquina, o la misma con otra rareza que no se parezca.\n")
+    return f"""Propón UNA idea para un short animado en 3D de unos 35 segundos para un canal de «{nombre}» ({deque}).
+
+El formato no cuenta una historia: explica CÓMO FUNCIONA una sola cosa de una sola máquina real, con una rareza que engancha
+y un «clac» al final. Quien lo vea tiene que llevarse {se_lleva}.
+
+Para repartir los temas, hoy toca «{tema}». Si te sirve, que la máquina sea {angulo}; si no, de donde encaje.
+
+Tiene que ser REAL y comprobable en fuentes públicas (museos, manuales de la época, historiadores): si no estás seguro de
+cómo funcionaba de verdad o en qué versión, descártala. Poco conocida para el gran público, y que se pueda dibujar: piezas
+que se mueven y se ven. Y dentro de estos límites, sin excepción: historia y curiosidad técnica a nivel de museo; nada de
+munición, espoletas, minas ni explosivos por dentro; nada que sirva para fabricar, reparar, modificar o mejorar un arma;
+nada de armas en servicio hoy salvo curiosidades muy conocidas; sin glorificar la guerra ni a un bando.
+
+La receta del formato:
+
+<receta>
+{_receta(nicho)}
+</receta>
+
+Estas ya están hechas. No repitas ninguna, ni la misma máquina con la misma rareza:
+{_hechas(hist, nicho)}
+{otra_vez}
+Cómo se elige, para que no salga siempre la primera que viene a la cabeza:
+1. Apunta {CANDIDATAS} candidatas distintas entre sí (otra máquina y, si puede ser, otro país o tipo), una por línea y en
+   menos de 15 palabras: la máquina con su versión y la rareza. Las {CANDIDATAS} tienen que cumplir las cuatro cosas de la receta.
+2. Desarrolla la número {numero}. Si al escribirla ves que le falta alguna de las cuatro cosas, que pisa los límites o que no
+   estás seguro de que sea verdad, pasa a la siguiente de la lista.
+
+Escribe en {lengua}. Devuelve exactamente estos tres bloques, con sus tres etiquetas tal cual, sin markdown y sin explicar
+lo que haces:
+
+CANDIDATAS
+(las {CANDIDATAS}, numeradas)
+IDEA
+(sin título y sin comillas: primero el gancho, una frase de 4 a 10 palabras que afirma la rareza; luego, en un solo párrafo
+de 3 a 5 frases, qué máquina es (con su versión), el mecanismo en pasos que se ven, el giro que lo convierte de error en
+solución y el clac final. Como mucho 110 palabras)
+FICHA
+protagonista: (la máquina, con su modelo y versión)
+suceso: (la rareza, en menos de 14 palabras)
+mecanismo: (la pieza o el principio que lo resuelve, en menos de 7 palabras)"""
+
+
 def _prompt(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, numero: int, repetida: dict | None = None) -> str:
+    if FORMATO_NICHO.get(nicho) == "como-funciona":
+        return _prompt_maquina(nicho, idioma, hist, tema, angulo, numero, repetida)
     nombre, _, deque, se_lleva, _temas = NICHOS[nicho]
     lengua = IDIOMAS.get(idioma, {}).get("guion") or "español de España"
     otra_vez = ""
@@ -352,7 +449,7 @@ La historia tiene que ser REAL y comprobable en fuentes públicas (nada inventad
 hizo, dónde y cuándo, descártala), poco conocida para el gran público, y cumplir la receta del formato:
 
 <receta>
-{_receta()}
+{_receta(nicho)}
 </receta>
 
 Estas ya están hechas. No repitas ninguna, ni otra con el mismo protagonista, el mismo suceso o el mismo mecanismo:
@@ -414,13 +511,19 @@ def _trocea(texto: str) -> tuple[str, dict, list[str]]:
     return limpia, datos, [c.strip() for c in cand if c.strip()]
 
 
-def _llama(claude: str, modelo: str, entorno: dict, prompt: str, limite: float = SEGUNDOS) -> tuple[str, dict]:
+SISTEMA = ("Eres el guionista jefe de un canal de shorts animados que enseña con historias reales con un giro. Escribes ideas "
+           "concretas, verdaderas, fáciles de dibujar y de las que se sale sabiendo algo del tema del canal.")
+SISTEMA_MAQUINA = ("Eres el guionista jefe de un canal de shorts animados en 3D que explica cómo funcionan máquinas históricas, "
+                   "con el rigor de un museo. Escribes ideas concretas, verdaderas y fáciles de animar, nunca instrucciones "
+                   "para fabricar o mejorar armas.")
+
+
+def _llama(claude: str, modelo: str, entorno: dict, prompt: str, limite: float = SEGUNDOS,
+           sistema: str = SISTEMA) -> tuple[str, dict]:
     with tempfile.TemporaryDirectory(prefix="fabrica-idea-") as vacia:
         cmd = [claude, "-p", "--model", modelo, "--tools", "", "--strict-mcp-config", "--no-session-persistence",
                "--output-format", "json",
-               "--system-prompt", "Eres el guionista jefe de un canal de shorts animados que enseña con historias reales con "
-                                  "un giro. Escribes ideas concretas, verdaderas, fáciles de dibujar y de las que se sale "
-                                  "sabiendo algo del tema del canal."]
+               "--system-prompt", sistema]
         try:
             r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8", errors="replace",
                                cwd=vacia, env=entorno, timeout=limite, **SIN_VENTANA)
@@ -443,7 +546,7 @@ def _llama(claude: str, modelo: str, entorno: dict, prompt: str, limite: float =
 def genera(cuenta: Path | None, claude: str | None, entorno: dict, nicho: str, idioma: str, modelo: str,
            evitar: list[str]) -> dict:
     if nicho == "sorpresa" or nicho not in NICHOS:
-        nicho = _saca("nichos", list(NICHOS))
+        nicho = _saca("nichos", SORPRESA)
     if modelo not in MODELOS:
         modelo = next(iter(MODELOS))
     if not claude:
@@ -461,8 +564,9 @@ def genera(cuenta: Path | None, claude: str | None, entorno: dict, nicho: str, i
         while True:
             intentos += 1
             limite = SEGUNDOS if intentos == 1 else max(60.0, TOPE_TOTAL - (time.time() - t0))
+            sistema = {"sistema": SISTEMA_MAQUINA} if FORMATO_NICHO.get(nicho) == "como-funciona" else {}
             texto, d = _llama(claude, modelo, entorno, _prompt(nicho, idioma, _historia(evitar), tema, angulo, numero, repetida),
-                              limite)
+                              limite, **sistema)
             coste += float(d.get("total_cost_usd") or 0)
             idea, ficha, _candidatas = _trocea(texto)
             if not idea:
@@ -477,6 +581,7 @@ def genera(cuenta: Path | None, claude: str | None, entorno: dict, nicho: str, i
                     break
             repetida = ficha                      # se lo decimos, y que desarrolle la siguiente de su lista
             numero = numero % CANDIDATAS + 1
-        return {"idea": idea, "nicho": nicho, "segundos": round(time.time() - t0, 1), "ficha": ficha}
+        return {"idea": idea, "nicho": nicho, "formato": FORMATO_NICHO.get(nicho, "historia"),
+                "segundos": round(time.time() - t0, 1), "ficha": ficha}
     finally:
         _cerrojo.release()

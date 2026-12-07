@@ -8,9 +8,40 @@ description: El procedimiento completo de la fábrica de shorts para hacer un sh
 Trabajas desde la raíz de la fábrica. `V` es la carpeta de tu vídeo, `videos/<nombre>/`. Nadie va a contestar una pregunta:
 decides tú con lo que dice esta skill, y lo que decidas y por qué lo dejas escrito.
 
-**Antes de nada, lee enteros** `V/encargo.json`, `formato/BIBLIA.md` (el formato: es la vara con la que se mide todo lo que
-hagas) y, a partir de la puerta 4, `motor/API.md` (lo que el motor sabe hacer y cómo se le pide; su demo, `motor/demo/`, es
-un ejemplo entero que funciona). No sigas sin haberlos leído: lo que viene da por sabido lo que dicen.
+**Antes de nada, lee enteros** `V/encargo.json`, **la biblia de su formato** (el campo `formato` del encargo: sin él o con
+`historia`, `formato/BIBLIA.md`; con `como-funciona`, `formato/COMO-FUNCIONA.md`; es la vara con la que se mide todo lo que
+hagas, y donde esta skill dice «la biblia», es esa) y, a partir de la puerta 4, `motor/API.md` (lo que el motor sabe hacer y
+cómo se le pide; su demo, `motor/demo/`, es un ejemplo entero que funciona). No sigas sin haberlos leído: lo que viene da
+por sabido lo que dicen.
+
+## Si el formato es «como-funciona»
+
+Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto manda sobre lo que digan las puertas:**
+
+- **Puerta 1**: no se busca «el acto absurdo, quién se ríe, el mecanismo y el remate», sino los cuatro requisitos del § 3.1
+  de `COMO-FUNCIONA.md` (la máquina concreta, la rareza que se ve, el mecanismo en tres a cinco pasos, el giro o «clac»), con
+  dos fuentes para el mecanismo. Con solo un nicho, cinco candidatas puntuadas con esos cuatro. Respeta los límites del § 7:
+  si un tema los pisa, se descarta. En `investigacion.md`, además, **los matices** (qué versiones sí y cuáles no, qué se
+  simplifica) para la descripción.
+- **Puerta 2**: el guion sigue la tabla del § 3.3 de esa biblia: gancho, lo que está en juego, qué es, el mecanismo, el giro
+  y el clac. **De 80 a 120 palabras** (no pasa con menos de 75 ni con más de 125). No hay burla ni personaje que se ríe ni
+  frases dichas en personaje: no se piden. En `guion.md`, el tramo de cada frase con esos nombres.
+- **Puerta 3**: `python herramientas/voz.py V --idioma <el del encargo> --pps 3.0 --pausa-max 0.3` (sin apretar la voz).
+  **No pasa si** la duración no está entre 28 y 45 s, o el ritmo baja de 2,6 palabras por segundo.
+- **Puerta 4**: **de 10 a 18 planos**, de 1,5 a 4 s; **uno o dos platós** (la máquina en su sitio y un fondo de taller o de
+  plano técnico para los cortes); al menos **un cambio de luz**. La máquina es una pieza propia (`motor/API.md` § 12) con
+  **partes sueltas** para todo lo que se mueve: escríbela **tú** antes de repartir (5.1), con su foto, porque la usan todos
+  los platós y todos los actos. Apunta en el plan, plano a plano, qué se corta, qué se despieza, qué va a cámara lenta y qué
+  **rótulos** (`cartel`, inglés y mayúsculas, una o dos palabras, fuera de la franja de los subtítulos) y flechas lleva.
+  El «reparto» puede estar vacío o tener un solo personaje de apoyo.
+- **Puerta 5**: lo que se mira en cada foto, además: ¿se reconoce la máquina por su silueta?, ¿se ve la pieza que dice la
+  frase, en su color de acento?, ¿el rótulo se lee y no tapa nada?, ¿ninguna esvástica ni símbolo de odio? **No pasa si**
+  hay menos de 10 planos o alguno de más de 5 s.
+- **Puerta 6**: de 8 a 16 efectos mecánicos (metal, engranajes, motor; el clac, el más fuerte) y música de documental,
+  ligera. **No pasa si** no hay música o hay menos de 6 efectos.
+- **Puertas 7 y 8**: los críticos miden con `COMO-FUNCIONA.md` (díselo en su encargo). La descripción sigue el § 8 de esa
+  biblia: títulos en inglés, el mecanismo en tres o cuatro frases, una pregunta, los matices, las fuentes y la línea
+  «3D animated recreation. Not real footage. Synthetic narration.», y debajo los créditos.
 
 ## Cómo se trabaja aquí
 

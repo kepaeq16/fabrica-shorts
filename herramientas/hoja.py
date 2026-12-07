@@ -132,11 +132,16 @@ def qa(mp4: Path) -> int:
         fallos.append(f"no va a 30 fps ({s['fps']})")
     # el tope del vídeo (encargo.json, dos carpetas más arriba de renders/<máster>.mp4): pasarlo es un fallo, no un aviso
     encargo = mp4.resolve().parent.parent / "encargo.json"
-    tope = json.loads(encargo.read_text(encoding="utf-8")).get("duracion_max") if encargo.is_file() else None
+    e = json.loads(encargo.read_text(encoding="utf-8")) if encargo.is_file() else {}
+    tope = e.get("duracion_max")
+    # el formato «como-funciona» (formato/COMO-FUNCIONA.md) va de 28 a 45 s; el de siempre, de 55 a 59,5
+    corto = e.get("formato") == "como-funciona"
+    minimo, maximo = (25, 50) if corto else (45, 75)
     if tope and s["duracion"] > float(tope) + 0.1:
         fallos.append(f"dura {s['duracion']:.2f} s y su tope es {float(tope):g} s")
-    elif not 45 <= s["duracion"] <= 75:
-        avisos.append(f"dura {s['duracion']:.1f} s: el formato va de 55 a " + (f"{float(tope):g}" if tope else "67"))
+    elif not minimo <= s["duracion"] <= maximo:
+        avisos.append(f"dura {s['duracion']:.1f} s: el formato va de {28 if corto else 55} a "
+                      + (f"{float(tope):g}" if tope else ("45" if corto else "67")))
     # negro: el 99,5 % de los píxeles por debajo del 6 % de luz. Con el 98 % de siempre, un viaje por el espacio con sus
     # estrellas (opus-espacio, 20-11-2026) salía como fotograma negro y costó un render de repuesto; uno que no se pintó
     # sale negro entero y se sigue viendo

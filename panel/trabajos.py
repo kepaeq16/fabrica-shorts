@@ -157,6 +157,11 @@ class Trabajos:
                 args += ["--fuente", fuente]
             if (idea.get("nicho") or "").strip():
                 args += ["--nicho", idea["nicho"].strip()[:200]]
+                # el formato va con el nicho (ideas.FORMATO_NICHO): «Militar · cómo funciona» → como-funciona
+                import ideas as _ideas
+                formato = idea.get("formato") or _ideas.formato_por_nombre(idea["nicho"])
+                if formato and formato != "historia":
+                    args += ["--formato", formato]
             if (idea.get("voz") or "").strip():
                 args += ["--voz", idea["voz"].strip()]
             r = corre(args, timeout=180)

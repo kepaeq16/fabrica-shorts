@@ -23,7 +23,10 @@ Sin enfoque, lo miras todo. Tus hojas van en `videos/<nombre>/renders/critica-<e
 
 ## Qué miras, por este orden
 
-1. **La vara de medir**: `formato/BIBLIA.md` entera (sobre todo § 3, § 5, § 6 y la lista del § 7) y, si existe
+1. **La vara de medir**: la biblia del formato del vídeo, entera (el campo `formato` de `videos/<nombre>/encargo.json`: sin
+   él o con `historia`, `formato/BIBLIA.md`, sobre todo § 3, § 5, § 6 y la lista del § 7; con `como-funciona`,
+   `formato/COMO-FUNCIONA.md`, sobre todo § 3, § 5, § 7 y la lista del § 9, y entonces no se pide burla ni personajes que se
+   rían: lo que manda es que la máquina se reconozca y cada paso del mecanismo se vea) y, si existe
    `formato/referencias/` (no viene en el repositorio), dos o tres de sus hojas. No se copia nada: se compara calidad y ritmo.
 2. **El guion**: `videos/<nombre>/guion.txt` y `videos/<nombre>/voz/voz.json`. Cuenta las palabras, mira la duración, y
    léelo como lo oiría alguien que no sabe nada: ¿la primera frase engancha sola?, ¿hay burla, pregunta, mecanismo con su
