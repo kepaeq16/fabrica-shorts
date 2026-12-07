@@ -58,9 +58,16 @@ def _pide(url: str, token: str | None = None) -> dict:
         sys.exit(f"no llego a Sketchfab: {e.reason}")
 
 
+# la búsqueda solo trae el nombre de la licencia («CC Attribution»); la ficha del modelo, también su código («by»)
+POR_NOMBRE = {"cc attribution": "by", "cc attribution-sharealike": "by-sa", "cc0 public domain": "cc0", "public domain": "cc0"}
+
+
 def licencia_de(m: dict) -> tuple[str, str | None]:
     lic = m.get("license") or {}
-    slug = (lic.get("slug") or lic.get("label") or "").lower() if isinstance(lic, dict) else str(lic).lower()
+    if isinstance(lic, dict):
+        slug = (lic.get("slug") or "").lower() or POR_NOMBRE.get((lic.get("label") or "").strip().lower(), (lic.get("label") or "").lower())
+    else:
+        slug = POR_NOMBRE.get(str(lic).strip().lower(), str(lic).lower())
     return slug, VALIDAS.get(slug)
 
 
