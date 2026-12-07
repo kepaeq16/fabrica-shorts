@@ -58,8 +58,9 @@ IDIOMAS = {k: {"nombre": i["nombre"], "corto": i["corto"], "idioma": i["idioma"]
 # Los planes de Claude por su `rateLimitTier` (lo que guarda el CLI en .credentials.json). El precio es editable en Ajustes.
 PLANES_CLAUDE = {
     "pro": {"nombre": "Pro", "precio": 20.0},
-    "max_5x": {"nombre": "Max 5x", "precio": 100.0},
-    "max_20x": {"nombre": "Max 20x", "precio": 200.0},
+    # desde octubre de 2026, Max 5x se llama Max y Max 20x se llama Ultra (mismo precio; Ultra, 10 veces el semanal de Pro)
+    "max_5x": {"nombre": "Max", "precio": 100.0},
+    "max_20x": {"nombre": "Ultra", "precio": 200.0},
     "otro": {"nombre": "Otro plan", "precio": 0.0},
 }
 # Cartesia: 1 crédito por carácter con Sonic. Las cifras de su web (noviembre de 2026); editables en Ajustes.

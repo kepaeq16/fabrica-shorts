@@ -954,8 +954,13 @@ async function refrescaCostes(b) {
 }
 function htmlClaude(compacto, sinCapacidad) {
   const c = S.costes?.claude;
-  const cab = `<div class="titulo-sec"><h3>${ico("rayo")}Claude ${c?.plan?.precio ? `<span class="chip">${esc(c.plan.nombre)} · ${usd(c.plan.precio, 0)}/mes</span>` : ""}</h3>
-    <button class="btn fant peq" data-acc="refrescar" title="Volver a leer el uso">${ico("recargar")}</button></div>`;
+  // el plan se puede elegir aquí: la sesión guarda el de cuando se conectó y no se entera de un cambio de plan
+  const planes = S.ini.planes_claude || {}, p = c?.plan || {};
+  const elige = compacto || !c || c.sin_cuenta ? "" : `<select class="entrada mini" data-plan-claude title="Tu plan de Claude">
+      <option value="auto" ${p.auto ? "selected" : ""}>Automático${p.nombre_detectado ? ` (${esc(p.nombre_detectado)})` : ""}</option>
+      ${Object.entries(planes).filter(([k]) => k !== "otro").map(([k, x]) => `<option value="${k}" ${!p.auto && p.clave === k ? "selected" : ""}>${esc(x.nombre)} · ${usd(x.precio, 0)}/mes</option>`).join("")}</select>`;
+  const cab = `<div class="titulo-sec"><h3>${ico("rayo")}Claude ${c?.plan?.precio && !elige ? `<span class="chip">${esc(c.plan.nombre)} · ${usd(c.plan.precio, 0)}/mes</span>` : ""}</h3>
+    <span style="display:flex;gap:8px;align-items:center">${elige}<button class="btn fant peq" data-acc="refrescar" title="Volver a leer el uso">${ico("recargar")}</button></span></div>`;
   if (!c || c.sin_cuenta) return cab + `<p class="muted" style="margin:0 0 12px">Conecta Claude para empezar.</p><button class="btn prim peq" data-acc="conectar">Conectar Claude</button>`;
   if (!c.barras.length) return cab + `<p class="muted" style="margin:0">${esc(c.error || "Leyendo tu uso…")}</p>`;
   const barras = c.barras.map((b) => {
@@ -1555,6 +1560,12 @@ function vistaGasto(soloRefresco) {
   animaNumeros($("#vista"));
   $("#vista").onclick = (e) => { const b = e.target.closest("[data-acc]"); if (b?.dataset.acc === "conectar") abreBienvenida(1); if (b?.dataset.acc === "refrescar") refrescaCostes(b); };
   $("#vista").onchange = async (e) => {
+    if (e.target.matches("[data-plan-claude]")) {
+      try { const r = await api("/api/ajustes", { cambios: { claude: { plan: e.target.value } } }); S.ini.ajustes = r.ajustes; tostada("Plan de Claude cambiado", "idle");
+        await api("/api/costes/actualizar", {}).catch(() => {}); await refresca(); }
+      catch (er) { tostada(er.message, "err"); }
+      return;
+    }
     if (!e.target.matches("[data-plan-car]")) return;
     try { const r = await api("/api/ajustes", { cambios: { cartesia: { plan: e.target.value } } }); S.ini.ajustes = r.ajustes; tostada("Plan de Cartesia cambiado", "idle"); await refresca(); }
     catch (er) { tostada(er.message, "err"); }

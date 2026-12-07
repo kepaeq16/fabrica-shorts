@@ -62,8 +62,8 @@ def plan_detectado(carpeta: Path | None) -> dict:
     o = credenciales(carpeta) if carpeta else {}
     tier = str(o.get("rateLimitTier") or "").lower()
     tipo = str(o.get("subscriptionType") or "").lower()
-    clave = "max_20x" if "20x" in tier else "max_5x" if "5x" in tier else "pro" if tipo == "pro" or "pro" in tier else \
-        "max_5x" if tipo == "max" else "otro"
+    clave = "max_20x" if "20x" in tier or "ultra" in tier or tipo == "ultra" else "max_5x" if "5x" in tier else \
+        "pro" if tipo == "pro" or "pro" in tier else "max_5x" if tipo == "max" else "otro"
     return {"clave": clave, "detectado": bool(tier or tipo), "tipo": tipo, "tier": tier}
 
 
@@ -88,16 +88,23 @@ def carpeta_de_cuenta(nombre: str | None) -> Path | None:
 
 
 def plan_actual(carpeta: Path | None, propia: bool = True) -> dict:
-    """El plan de una cuenta: el que dice su sesión. Desde el 21-11-2026 no se elige a mano (el dueño lo quitó de Ajustes):
-    un plan puesto a mano antes en `ajustes.json` ya no cuenta, para que nadie se quede con uno que no puede cambiar."""
+    """El plan de una cuenta: el que dice su sesión o, si se elige en Gasto, ese.
+
+    El 21-11-2026 se quitó la elección a mano, pero la sesión guarda el plan que tenía la cuenta al conectarse y no se
+    entera de un cambio de plan (el dueño, 07-12-2026: subió de Pro a Ultra y la fábrica seguía con Pro y calculaba cinco
+    vídeos cuando ya llevaba veinte). Vuelve la elección en Gasto, con «Automático» por defecto."""
     a = AJUSTES.get("claude") if propia else {}
     det = plan_detectado(carpeta)
-    clave = det["clave"]
+    elegido = str(a.get("plan") or "auto")
+    manual = elegido in PLANES_CLAUDE and elegido != "otro"
+    clave = elegido if manual else det["clave"]
     base = PLANES_CLAUDE.get(clave) or PLANES_CLAUDE["otro"]
     precio = base["precio"]
     semanas = float(a.get("semanas_mes") or 4)
-    return {"clave": clave, "nombre": base["nombre"], "precio": float(precio or 0), "auto": True,
-            "detectado": det["detectado"], "usd_punto": float(precio or 0) / semanas / 100}
+    return {"clave": clave, "nombre": base["nombre"], "precio": float(precio or 0), "auto": not manual,
+            "detectado": det["detectado"], "clave_detectada": det["clave"],
+            "nombre_detectado": (PLANES_CLAUDE.get(det["clave"]) or PLANES_CLAUDE["otro"])["nombre"],
+            "usd_punto": float(precio or 0) / semanas / 100}
 
 
 def lee_uso(carpeta: Path) -> dict:
