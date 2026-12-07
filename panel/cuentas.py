@@ -37,6 +37,8 @@ SERVICIOS = {
     "VAST_API_KEY": {"nombre": "Vast.ai", "para": "El render en GPU", "obligatoria": True, "donde": "https://cloud.vast.ai/manage-keys/"},
     "CARTESIA_ADMIN_KEY": {"nombre": "Cartesia (admin)", "para": "El uso de toda la cuenta", "obligatoria": False,
                            "donde": "https://play.cartesia.ai/keys/admin"},
+    "SKETCHFAB_API_TOKEN": {"nombre": "Sketchfab", "para": "Los modelos 3D del formato «Cómo funciona» (cuenta gratis)", "obligatoria": False,
+                            "donde": "https://sketchfab.com/settings/password"},
 }
 
 
@@ -207,6 +209,11 @@ def prueba_clave(nombre: str, valor: str) -> tuple[bool, str]:
             total = sum(int(x.get("credits") or 0) for x in d.get("data") or [] if isinstance(x, dict))
             return True, f"Funciona: la cuenta lleva {total:,} créditos hoy".replace(",", ".")
         return False, ("Cartesia no acepta esta clave de administración" if c in (401, 403) else f"Cartesia no contesta ({c})")
+    if nombre == "SKETCHFAB_API_TOKEN":
+        c, d = _pide("https://api.sketchfab.com/v3/me", {"Authorization": f"Token {valor}"})
+        if c == 200 and isinstance(d, dict):
+            return True, f"Funciona: cuenta {d.get('username') or d.get('displayName') or ''}".strip()
+        return False, "Sketchfab no acepta este token" if c in (401, 403) else f"Sketchfab no contesta ({c})"
     return False, "servicio desconocido"
 
 

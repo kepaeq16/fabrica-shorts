@@ -11,11 +11,16 @@ import { Efectos } from './efectos.js';
 import { Multitud } from './multitud.js';
 import { resolverLuz, mezclarLuz } from './luces.js';
 import { limita } from './util.js';
+import { ESTILO } from './materiales.js';
+import { crearEntornos, modelosDe, cargarModelos, EfectosReales, Particulas, prepararParticulas } from './realista.js';
+import { Hud, prepararHud } from './hud.js';
 
 export { Pieza, pieza, medidas } from './ayudas.js';
 export { tex, texturaPropia, TEXTURAS } from './pintura.js';
 export { registrar, hacer, KIT, FICHAS } from './registro.js';
-export { LUCES, NOMBRES_LUZ } from './luces.js';
+export { LUCES, NOMBRES_LUZ, LUCES_REALISTAS } from './luces.js';
+export { nodosDe } from './realista.js';
+export { TIPOS_HUD } from './hud.js';
 export { PLANOS } from './camara.js';
 export { EXPRESIONES, POSES, SOMBREROS, PELOS, PATRONES, OBJETOS } from './personaje.js';
 export { EFECTOS } from './efectos.js';
@@ -48,9 +53,14 @@ class Corto {
     const estilo = 'position:absolute;inset:0;width:100%;height:100%;display:block';
     this.lienzo = document.createElement('canvas'); this.lienzo.width = this.ancho; this.lienzo.height = this.alto; this.lienzo.id = 'corto-3d';
     this.lienzo.setAttribute('style', estilo); this.lienzo.setAttribute('data-layout-allow-overflow', '');
+    this.lienzoHud = document.createElement('canvas'); this.lienzoHud.width = this.ancho; this.lienzoHud.height = this.alto; this.lienzoHud.id = 'corto-hud';
+    this.lienzoHud.setAttribute('style', estilo + ';pointer-events:none'); this.lienzoHud.setAttribute('data-layout-allow-overflow', '');
     this.lienzoSub = document.createElement('canvas'); this.lienzoSub.width = this.ancho; this.lienzoSub.height = this.alto; this.lienzoSub.id = 'corto-subtitulos';
     this.lienzoSub.setAttribute('style', estilo + ';pointer-events:none'); this.lienzoSub.setAttribute('data-layout-allow-overflow', '');
-    this.raiz.append(this.lienzo, this.lienzoSub);
+    this.raiz.append(this.lienzo, this.lienzoHud, this.lienzoSub);
+    this.realista = def.estilo === 'realista';
+    if (def.estilo && !['realista', 'dibujos'].includes(def.estilo)) console.warn(`[motor] estilo desconocido «${def.estilo}» (realista o dibujos)`);
+    ESTILO.realista = this.realista;   // antes de montar nada: decide el material del mundo
     window.addEventListener('hf-seek', (e) => { if (this.montado) this.render(e.detail.time); else this.pendiente = e.detail.time; });
     this.listo = this._montar().catch((err) => { this._falla(err); throw err; });
   }
@@ -76,6 +86,10 @@ class Corto {
     // con las letras de este guion: así se cargan también los alfabetos que no son el latino (fuentes.css los reparte por letras)
     const letras = 'Añoñí ¿¡' + [...new Set(this.palabras.map((w) => w.texto + w.texto.toUpperCase()).join(''))].join('');
     try { await Promise.race([document.fonts.load('900 72px Nunito', letras), new Promise((r) => setTimeout(r, 4000))]); } catch (e) { /* sin tipografía: sans del sistema */ }
+    if (this.realista) { try { await Promise.race([document.fonts.load("600 48px 'Barlow Condensed'", 'ABC 0123456789°'), new Promise((r) => setTimeout(r, 4000))]); } catch (e) { /* sin letra técnica: la condensada del sistema */ } }
+    // modelos .glb (antes de montar los platós que los usan)
+    const modelos = modelosDe(def);
+    if (modelos.length) { const t2 = performance.now(); await cargarModelos(modelos); this.tiempos.modelos = Math.round(performance.now() - t2); }
     if (!document.fonts.check('900 72px Nunito')) console.warn('[motor] no está cargada la tipografía Nunito: falta <link rel="stylesheet" href="./motor/fuentes/fuentes.css"> en el index.html');
 
     // three
@@ -92,12 +106,21 @@ class Corto {
     this.camara = new THREE.PerspectiveCamera(40, this.ancho / this.alto, 0.12, 1400);
     this.tuberia = new Tuberia(r, this.ancho, this.alto, { calidad: this.calidad });
     if (def.tinta) Object.assign(this.tuberia.tinta, def.tinta);
+    if (this.realista) {
+      r.shadowMap.type = THREE.PCFSoftShadowMap; r.localClippingEnabled = true;
+      this.tuberia.tinta.activa = false;
+      this.tuberia.ao.activa = def.ao !== false; if (def.ao && typeof def.ao === 'object') Object.assign(this.tuberia.ao, def.ao);
+      this.entornos = crearEntornos(r);
+      this.efReal = new EfectosReales();
+    }
+    this.hud = new Hud(this.lienzoHud, this.ancho, this.alto);
 
     // platós
     this.platos = {};
     for (const [nombre, pd] of Object.entries(def.platos || {})) {
       const t1 = performance.now();
       this.platos[nombre] = new Plato(nombre, pd, { calidad: this.calidad });
+      if (this.entornos) { const p = this.platos[nombre]; p.entornos = this.entornos; p.aplicarLuz(p.luz); p.particulas = new Particulas(); p.escena.add(p.particulas.grupo); }
       this.tiempos['plato:' + nombre] = Math.round(performance.now() - t1);
     }
     // reparto
@@ -170,8 +193,17 @@ class Corto {
       if (p.luz && typeof p.luz === 'object' && p.luz.de && p.luz.a) luz = { de: resolverLuz(p.luz.de), a: resolverLuz(p.luz.a), desde: T(p.luz.desde ?? p.de), hasta: p.luz.hasta !== undefined ? T(p.luz.hasta) : a };
       else if (p.luz) luz = { fija: resolverLuz(p.luz) };
       const multitudes = (p.multitudes || Object.keys(plato.def.multitudes || {})).slice();
+      const fin = a, base = { i, de: p.de, a: fin };
+      const deTiempo = (lista) => (lista || []).map((e) => ({ ...e, desde: T(e.desde ?? e.t ?? p.de), hasta: e.hasta !== undefined ? T(e.hasta) : fin }));
+      if ((p.rayosX || p.corte || p.resalta || p.particulas) && !this.realista) throw new Error(`el plano ${i} usa rayosX, corte, resalta o particulas: son del modo realista (crearCorto({ estilo: 'realista', ... }))`);
+      const extra = {
+        hud: prepararHud(p.hud, T, base),
+        rayosX: deTiempo(p.rayosX), corte: deTiempo(p.corte), resalta: deTiempo(p.resalta),
+        particulas: this.realista ? prepararParticulas(p.particulas, T, (x) => this._punto3(plato, x, null, p.de), base) : [],
+      };
       return {
-        ...p, i, de: p.de, a, plato: p.plato, actores, camara, luz, multitudes,
+        ...extra,
+        ...p, ...extra, i, de: p.de, a, plato: p.plato, actores, camara, luz, multitudes,
         transicion: { tipo: tr.tipo, dur: (tr.fotogramas ?? TRANSICIONES[tr.tipo]) / this.fps, sentido: tr.sentido === 'izq' ? -1 : 1 },
         sacudidas: (p.sacudidas || []).map((s) => (typeof s === 'object' ? { t: T(s.t), fuerza: s.fuerza ?? 1 } : { t: T(s), fuerza: 1 })),
         efectos: (p.efectos || []).map((e) => ({ ...e, t: T(e.t ?? p.de), dur: e.hasta !== undefined ? T(e.hasta) - T(e.t ?? p.de) : e.dur, en: Array.isArray(e.en) || e.en === undefined ? e.en : (plato.marcas[e.en] ? plato.marcas[e.en] : e.en) })),
@@ -188,6 +220,48 @@ class Corto {
   }
 
   // -------------------------------------------------------------------------------------------------------------------
+  /** Una pieza o una parte por nombre: 'tanque' o 'tanque.torreta'. */
+  _objeto(plato, nombre) {
+    const [pz, ...resto] = String(nombre).split('.');
+    const g = plato.piezas[pz];
+    if (!g) return null;
+    if (!resto.length) return g;
+    const parte = (g.userData.partes || {})[resto.join('.')];
+    if (!parte) console.warn(`[motor] la pieza «${pz}» no tiene la parte «${resto.join('.')}» (tiene: ${Object.keys(g.userData.partes || {}).join(', ') || 'ninguna'})`);
+    return parte || null;
+  }
+
+  /**
+   * Un punto del mundo (Vector3) a partir de: [x, y, z]; una marca; un actor del plano; 'pieza' o 'pieza.parte' (el
+   * centro de su caja); o { en: <lo anterior>, lado: '+x' | '-y' ... (el centro de esa cara de la caja), mas: [dx, dy, dz] }.
+   */
+  _punto3(plato, x, pl, t) {
+    const V = new THREE.Vector3();
+    if (x && x.isVector3) return V.copy(x);
+    if (Array.isArray(x)) return V.set(x[0], x[1], x[2]);
+    if (x && typeof x === 'object') {
+      const p = this._punto3(plato, x.en, pl, t);
+      if (x.lado) {
+        const o = typeof x.en === 'string' ? this._objeto(plato, x.en) : null;
+        if (o) {
+          const b = new THREE.Box3().setFromObject(o), m = /^([+-])([xyz])$/.exec(x.lado);
+          if (!m) throw new Error(`punto: «lado» tiene que ser '+x', '-x', '+y', '-y', '+z' o '-z' (es «${x.lado}»)`);
+          p[m[2]] = m[1] === '+' ? b.max[m[2]] : b.min[m[2]];
+        }
+      }
+      if (x.mas) p.add(new THREE.Vector3(...x.mas));
+      return p;
+    }
+    if (typeof x === 'string') {
+      if (pl && pl.actores[x]) { const s = this._sujeto(pl, plato, x, t); return V.set(s.pos[0], s.pos[1] + s.altura * 0.8, s.pos[2]); }
+      const o = this._objeto(plato, x);
+      if (o) return new THREE.Box3().setFromObject(o).getCenter(V);
+      if (plato.marcas[x]) return V.set(...plato.marcas[x]);
+      throw new Error(`no encuentro «${x}»: ni pieza con id, ni parte, ni marca del plató «${plato.nombre}», ni actor del plano`);
+    }
+    throw new Error('punto vacío');
+  }
+
   _sujeto(pl, plato, nombre, t) {
     if (Array.isArray(nombre)) return { pos: nombre, altura: 0 };
     if (pl.actores[nombre]) {
@@ -247,6 +321,11 @@ class Corto {
     for (const [clave, m] of Object.entries(this.multitudes)) if (clave.startsWith(pl.plato + '/')) { m.grupo.visible = pl.multitudes.includes(clave.split('/')[1]); if (m.grupo.visible) m.actualizar(t, cam, plato); }
     this.efectos[pl.plato].actualizar(pl.efectos, t, cam, (nombre, ancla, v) => { const a = this.reparto[nombre]; return a && estados[nombre] ? a.ancla(ancla, v) : null; });
     if (typeof pl.alFotograma === 'function') pl.alFotograma(t - pl.de, { t, plato, piezas: plato.piezas, camara: cam, actores: estados, THREE });
+    if (this.realista) {
+      plato.escena.updateMatrixWorld(true);
+      this.efReal.aplicar(pl, t, (n) => this._objeto(plato, n), (x) => this.tiempo(x, pl.de));
+      plato.particulas.actualizar(pl.particulas, t);
+    }
     // foco: cada clave de cámara enfoca a su sujeto (o a `foco`); al moverse la cámara, se pasa de uno a otro
     const _f = new THREE.Vector3(), _adelante = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
     const focoDe = (c) => {
@@ -262,7 +341,7 @@ class Corto {
     let fc = focoDe(pl.camara[pose.i]);
     if (pose.e < 1 && pose.i > 0) { const fa = focoDe(pl.camara[pose.i - 1]); fc = { dist: fa.dist + (fc.dist - fa.dist) * pose.e, px: fa.px + (fc.px - fa.px) * pose.e }; }
     const foco = fc.dist, desenfoque = fc.px;
-    this.tuberia.pintar(destino, { escena: plato.escena, camara: cam, foco, desenfoque, grado: { ...luz.grado, ...(this.def.grado || {}), ...(pl.grado || {}) } });
+    this.tuberia.pintar(destino, { escena: plato.escena, camara: cam, foco, desenfoque, ao: pl.ao, grado: { ...luz.grado, ...(this.def.grado || {}), ...(pl.grado || {}) } });
   }
 
   /** Pinta el instante t (segundos). */
@@ -287,6 +366,12 @@ class Corto {
       salida = { tipo: tr.B.transicion.tipo === 'fundido' ? 1 : 2, mezcla: k, sentido: tr.B.transicion.sentido };
     } else this._pintaPlano(pl, t, 0);
     this.tuberia.presentar(salida);
+    // infografía del plano que se ve (en una transición, la del que entra, ya con su cámara)
+    const conHud = !tr || tr.B.transicion.tipo === 'destello' ? pl : pl === tr.B ? pl : null;
+    if (conHud && conHud.hud.length) {
+      const plato = this.platos[conHud.plato];
+      this.hud.pintar(conHud.hud, t, this.camara, (x) => this._punto3(plato, x, conHud, t));
+    } else this.hud.limpiar();
     this.subtitulos.pintar(t);
     this.tiempos.fotograma = Math.round((performance.now() - t0) * 10) / 10;
     this.t = t;

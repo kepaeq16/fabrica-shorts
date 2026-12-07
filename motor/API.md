@@ -53,6 +53,7 @@ crearCorto({
   grado: { saturacion: 1.14, contraste: 1.06, vineta: 0.16, resplandor: 0.5, exposicion: 1 },   // corrige a todos los planos
   tinta: { color: '#0d0a12', cerca: 3.5, lejos: 2.3 },       // ancho de la línea en px (a 1080 de ancho) cerca y lejos
   calidad: 'alta',              // 'baja' se elige sola en un Chrome sin tarjeta (mismo encuadre y colores)
+  estilo: 'realista',           // modo realista (formato «como-funciona»): PBR, estudio, modelos .glb, rayos X, infografía (§15)
 });
 ```
 
@@ -383,7 +384,7 @@ Se regeneran con `node herramientas/catalogo.mjs` (en la carpeta del motor).
 <!-- CATALOGO:INICIO -->
 ### Listas de nombres
 
-- **Luces** (6): dia, amanecer, atardecer, noche, interior_calido, interior_frio
+- **Luces** (11): dia, amanecer, atardecer, noche, interior_calido, interior_frio, estudio, diorama, campo, nublado, ruinas
 - **Planos de cámara**: detalle (0.7 m), primer (1.3 m), medio (2.1 m), americano (2.9 m), entero (3.8 m), conjunto (5.6 m), general (9 m), gran_general (18 m)
 - **Expresiones** (22): neutro, contento, risa, sorpresa, miedo, enfado, triste, pensativo, sospecha, dormido, guino, pillo, llorando, mareado, serio, grito, asco, dolor, aburrido, orgulloso, nervioso, codicia
 - **Poses** (20): abajo, jarras, senalar, arriba, sostener, teclear, empujar, cruzados, saludar, pensar, encoger, taparse, celebrar, atras, ofrecer, llamar, frotar, rascar, alto, abrir
@@ -395,7 +396,7 @@ Se regeneran con `node herramientas/catalogo.mjs` (en la carpeta del motor).
 - **Texturas** `tex.*` (23): sillares, ladrillo, tablones, madera, tejas, paja, enlucido, hierba, tierra, adoquin, baldosa, chapa, hormigon, papel, marmol, agua, roca, tela, alfombra, pantalla, cartel, estandarte, cuadro
 - **Fondos** (7): montanas, colinas, bosque, ciudad, muralla, pueblo, dunas
 
-### Catálogo del kit (153 piezas)
+### Catálogo del kit (163 piezas)
 
 Cada línea: **nombre** — qué es y cómo va colocada · `opciones con su valor por defecto`. Además, todas aceptan `en`, `gira`, `escala`, `id` y las repeticiones.
 
@@ -567,4 +568,133 @@ Cada línea: **nombre** — qué es y cómo va colocada · `opciones con su valo
 - **valla** — Tramo de valla a lo largo de X (`largo` 4 m, `alto` 1,1). `tipo`: "madera" (postes y dos travesaños), "estacas" (blanca de jardín), "metal" (barrotes) o "obra" (rayas rojas y blancas). · `largo: 4, alto: 1.1, tipo: "madera", color: null`
 - **vela** — Vela encendida en palmatoria (0,3 m): la llama emite, parpadea y da un charco de luz pequeño. `luz: false` la deja sin luz puntual. · `alto: 0.3, color: "#fff3d6", luz: true, fuerza: 0.6, alcance: 3.5`
 
+#### Guerra (modo realista) (8)
+
+- **alambrada** — Alambrada de espino a lo largo de X: postes de madera cada 2,5 m y tres hilos (`largo` 7,5 m). · `largo: 7.5, alto: 1.3, color: "#6b5a48"`
+- **bidon** — Bidón de combustible de 200 l (0,9 m) con aros. `color`; `tumbado: true`. · `color: "#4f5a3c", tumbado: false`
+- **cascotes** — Montón de escombros (3 m de diámetro y 1 de alto): tierra, ladrillos, trozos de hormigón y alguna viga. `tam` escala el montón. · `tam: 3, alto: 1, color: "#8a7a68", ladrillo: "#93594a", semilla: 3`
+- **crater** — Cráter de obús: hoyo con el borde levantado (4 m de diámetro). `tam` = diámetro. · `tam: 4, color: "#6f5f4c", semilla: 6`
+- **erizo** — Erizo checo antitanque: tres perfiles de acero cruzados (1,8 m). · `tam: 1.8, color: "#4a4540", semilla: 5`
+- **fachada_ruina** — Fachada de edificio de pisos destripado (10 m de ancho, 3 pisos de 3,2 m): ventanas vacías en rejilla, arriba rota, forjados asomando. Mira a +Z. `pisos`, `ancho`, `color` (enlucido) y `ladrillo` (lo que se ve donde falta el enlucido). · `ancho: 10, pisos: 3, altoPiso: 3.2, grosor: 0.45, color: "#b9ab95", ladrillo: "#8f5a45", semilla: 2`
+- **muro_ruina** — Muro de ladrillo roto (6 × 4 m, 0,4 de grueso) con el borde de arriba mellado y huecos de ventana. A lo largo de X. `ventanas`: cuántas; `roto`: 0..1 (cuánto le falta arriba); `color` del ladrillo. · `ancho: 6, alto: 4, grosor: 0.4, ventanas: 2, roto: 0.5, color: "#9a5a44", semilla: 1`
+- **sacos** — Parapeto de sacos terreros a lo largo de X (3 m de largo, 3 filas al tresbolillo, 0,75 m de alto). `largo`, `filas`, `curva` (grados de curvatura). · `largo: 3, filas: 3, color: "#a3916b", curva: 0, semilla: 4`
+
+#### Modo realista: modelos y maniquíes (2)
+
+- **maniqui** — Persona sin cara (1,75 m) para la escala y los puestos: `pose`: de_pie, sentado, agachado, cargando (brazos al frente), senala (brazo derecho al frente). Mira a +Z. `color` del uniforme, `casco: true`. · `pose: "de_pie", color: "#5d6650", piel: "#b9a089", casco: true, alto: 1.75`
+- **modelo** — Un modelo 3D de verdad (.glb). Se mide y se apoya en el suelo con el morro hacia +X. `largo` = metros de largo (la medida horizontal mayor); `giro` = grados para que mire a +X si viene girado; `partes: { torreta: "Turret", canon: { nodo: "Gun", pivote: "base" } }` (pivote: base, centro, trasera u origen); `ocultar: ["Nodo"]`; `pintura: "#4b5320"` tiñe los materiales; `rugosidad`. · `archivo: "", largo: 0, giro: 0, partes: {}, ocultar: [], pintura: null, rugosidad: null, sombra: true`
+
 <!-- CATALOGO:FIN -->
+
+## 15. Modo realista (el formato «como-funciona»)
+
+Para explicar máquinas con aspecto de render técnico (vehículo de verdad, metal, estudio negro, rayos X, cotas), no de
+dibujos. Se enciende en la definición: `crearCorto({ estilo: 'realista', ... })`. Cambia, para todo el corto:
+
+- **Material del mundo de PBR** con luz de entorno: el metal refleja, las sombras no son negras, sombras suaves. Las piezas
+  del kit llevan además **suciedad y desgaste** (manchas del mundo, más oscuro a ras de suelo, algo de polvo) y las texturas
+  de suelo y pared por nombre salen con colores de verdad (`suelo: 'adoquin'` ya es gris piedra).
+- **Sin tinta** (sin contorno de cómic) y con **oclusión ambiental** (rincones y contactos oscurecidos): `ao: { radio: 0.6,
+  fuerza: 0.9 }` en la definición o en un plano; `ao: false` la quita.
+- Sin nubes por defecto. Los personajes de tarjeta siguen funcionando, pero aquí la gente es el **`maniqui`**.
+
+### Luces del modo realista
+
+| Luz | Para qué |
+|---|---|
+| `'estudio'` | fondo negro, luz de arriba a un lado y contraluz; suelo gris oscuro (`suelo: '#202124'`). Pesos, escalas, piezas sueltas, comparaciones |
+| `'diorama'` | un trozo de campo de batalla flotando en la oscuridad, luz de día nublado: se ve todo. Tácticas, posiciones, vistas de pájaro |
+| `'campo'` | día de sol con bruma, sombras duras, cielo pálido |
+| `'nublado'` | gris y plano, todo legible |
+| `'ruinas'` | sol bajo y cálido entre humo, bruma parda: la ciudad en guerra |
+
+Llevan `entorno: { tipo: 'estudio' | 'cielo', fuerza }` (la luz que se refleja) y se retocan como las demás
+(`luz: { base: 'estudio', sol: { az: 120 } }`). Para un diorama: `suelo: { textura: 'adoquin', tam: 26 }` (un trozo de
+26 m que se pierde en el negro).
+
+### Modelos 3D de verdad: la pieza `modelo`
+
+```js
+['modelo', { id: 'tanque', archivo: 'modelos/sherman.glb', largo: 5.84, giro: 0,
+             partes: { torreta: { nodo: 'Turret', pivote: 'base' }, canon: { nodo: 'Gun', pivote: 'trasera' } } }]
+```
+
+- El `.glb` va en `escena/modelos/` y se baja con `python herramientas/modelos.py bajar <uid> <vídeo> <nombre>` (solo CC BY,
+  CC BY-SA o CC0; deja el crédito para la descripción). **`python herramientas/modelos.py nodos escena/modelos/x.glb`** enseña
+  sus nodos y medidas: de ahí salen los nombres de las partes.
+- Se mide con lo visible, se escala a `largo` (metros reales: la medida horizontal mayor) y se apoya en y = 0 con el centro
+  en x/z = 0. **El morro tiene que mirar a +X**: si viene girado, `giro` (grados en Y).
+- `partes`: cada una con su **pivote** (`base`: centro de abajo, para torretas; `centro`: ruedas, escotillas; `trasera`: el
+  extremo −X, para cañones que suben; `origen`: el del propio nodo; o `en: [x, y, z]`). Quedan en
+  `piezas.tanque.userData.partes.torreta` para `alFotograma` y se nombran `'tanque.torreta'` en todo lo de abajo.
+- `ocultar: ['Nodo']`, `pintura: '#4b5320'` (tiñe todos sus materiales), `rugosidad: 0.7`.
+- Si un nombre de nodo no existe, el aviso de la consola lista los que hay.
+
+### Lo que se puede hacer en cada plano
+
+```js
+{ plato: 'estudio', de: 'p12', camara: { a: 'tanque', alto: 9, lado: 35, altura: 12, focal: 40 },
+  rayosX:   [{ pieza: 'tanque', desde: 'p13', hasta: 'p18', excepto: ['canon'], color: '#9fd8ff', fuerza: 1 }],
+  corte:    [{ pieza: 'tanque', quita: '+z', desde: 'p19', abre: true, color: '#2b2d31' }],   // o pieza: ['tanque', 'tripulacion']
+  resalta:  [{ pieza: 'tanque', parte: 'torreta', desde: 'p20', color: '#3fd8ff', pulso: true }],
+  particulas: [{ tipo: 'flujo', camino: [[-2, 1.6, 0], [0.5, 1.7, 0], { en: 'tanque.canon', lado: '+x' }], t: 'p21', hasta: 'p23' }],
+  hud: [ /* la infografía, abajo */ ] }
+```
+
+- **`rayosX`**: la pieza se vuelve cristal (borde luminoso, casi transparente) y se ve lo de dentro: pon dentro **maniquíes**
+  (`pose: 'sentado'`, `'cargando'`) y las piezas del mecanismo. `excepto`: partes que siguen opacas (lo que se explica).
+- **`corte`**: sección. `quita`: el lado que desaparece (`'+z'` = la mitad que da a la cámara si mira de frente), `en` o
+  `desplaza` (metros) mueve el plano; `abre: true` lo hace entrar barriendo. Lo de dentro de un modelo hueco sale del
+  `color` del corte (gris oscuro por defecto; rojo `'#b8442f'` para la superficie cortada «de plano técnico»).
+- **`resalta`**: una pieza o una parte brilla en color (contorno y relleno suaves, con pulso). Para nombrar una pieza
+  mientras la etiqueta la señala.
+- **`particulas`**: `flujo` (un chorro que recorre `camino`: gases, fuego, aceite; `ancho`, `color`, `vel`), `fogonazo`
+  (`en`, `dir`), `humo` (`en`, `dir`, `escala`, `color`), `polvo` (`en`, `escala`) y `chispas` (`en`, `dir`). Con bloom.
+- Todo con `desde` / `hasta` (o `t` / `dur`), entra y sale suave, y es función del tiempo.
+
+**Puntos** (en `en`, `de`, `a`, `camino`...): `[x, y, z]`, una marca, un actor, `'pieza'` o `'pieza.parte'` (el centro de su
+caja) o `{ en: 'tanque.canon', lado: '+x', mas: [0, 0.2, 0] }` (el centro de esa cara de la caja, y un desplazamiento).
+
+### Infografía (`hud`)
+
+Un lienzo encima de la imagen, pegado al 3D (se proyecta con la cámara de cada fotograma). Letra técnica condensada
+(Barlow Condensed), en mayúsculas. Colores por nombre: `blanco`, `amarillo` (medidas), `rojo` (peligro), `cian` (piezas),
+`verde`, `naranja`, o `#hex`. Cada elemento se dibuja al entrar (0,35 s) y se va solo al final de su `hasta` (o del plano).
+
+| `tipo` | Qué es | Lo suyo |
+|---|---|---|
+| `etiqueta` | punto + línea guía + nombre | `en`, `texto`, `sub`, `lado: 'der' \| 'izq'`, `largo` (fracción del ancho), `alto` |
+| `cota` | medida entre dos puntos con topes | `de`, `a`, `texto: '4.75 M'`, `separa` (px), `textoAbajo` |
+| `anillo` | círculo discontinuo que gira, alrededor de algo | `en`, `radio` (m), `texto` |
+| `arco` | ángulo en el suelo con sus dos rayos | `en`, `radio` (m), `de`, `a` (grados; 0 = +X, 90 = −Z), `texto: '18°'` |
+| `cono` | zona de visión o de fuego, rayada | `en`, `dir` (grados), `apertura`, `largo` (m), `texto` |
+| `linea` | línea de tiro o de visión, con brillo | `de`, `a`, `discontinua`, `grosor`, `texto` |
+| `flecha` | flecha de movimiento o de fuerza | `de`, `a`, `texto` |
+| `ficha` | ficha técnica con corchetes (arriba o abajo) | `titulo`, `lineas: [...]`, `donde: 'abajo'`, `y` |
+| `aviso` | rótulo grande en caja roja: «WHAT IF», «WRONG» | `texto`, `sub`, `y` (0..1) |
+| `dato` | dato grande en blanco: «18 EVER BUILT», «345 KG» | `texto`, `y` |
+| `mira` | la vista por el visor: negro alrededor y retícula | `y`, `radio` |
+
+```js
+hud: [
+  { tipo: 'ficha', titulo: 'M4A3E8 Sherman', lineas: ['USA · 1944', '76 MM GUN'], desde: 'p2', hasta: 'p6' },
+  { tipo: 'etiqueta', en: 'tanque.canon', texto: 'Muzzle brake', sub: 'cuts recoil', desde: 'p8' },
+  { tipo: 'cota', de: { en: 'tanque', lado: '-x', mas: [0, 0, 2] }, a: { en: 'tanque', lado: '+x', mas: [0, 0, 2] }, texto: '5.84 M' },
+  { tipo: 'cono', en: 'enemigo', dir: 180, apertura: 30, largo: 25, texto: 'Kill zone', color: 'rojo' },
+]
+```
+
+**Cuidado**: la infografía va por encima de todo, también de los subtítulos (al 70 % de la altura): pon etiquetas y fichas
+arriba o en la mitad del cuadro, no a la altura de los subtítulos. Dos etiquetas no deben cruzarse: una a cada `lado`.
+
+### Kit «guerra»
+
+`muro_ruina`, `fachada_ruina`, `cascotes`, `sacos`, `erizo`, `crater`, `alambrada`, `bidon` (en el catálogo, §14).
+Un diorama típico: suelo de adoquín de 26 m, una `fachada_ruina` al fondo, un `muro_ruina` de lado, `cascotes` y `sacos`
+repartidos y la máquina en el centro; luz `diorama` o `ruinas`.
+
+### Fotos y rendimiento
+
+Lo mismo que siempre (`python herramientas/fotos.py`). Un modelo con texturas de 4K sube el montaje unos segundos; más de
+40 MB o 600.000 caras, busca otro. La oclusión ambiental y la luz de entorno cuestan poco en una tarjeta; sin tarjeta las
+fotos tardan algo más.

@@ -3,6 +3,10 @@
 // mismas luces sin ángulo: se tiñen con el plató y las oscurece la sombra arrojada, pero no se modelan.
 import * as THREE from './tres.js';
 
+/** Estilo de imagen del corto: `realista` (lo pone `crearCorto({ estilo: 'realista' })` antes de montar los platós)
+ *  cambia el material del mundo por uno de PBR que recibe la luz de entorno; los dibujos siguen siendo lo de siempre. */
+export const ESTILO = { realista: false };
+
 /** Capas de cámara: lo que está en SIN_TINTA no entra en el pase de tinta (tarjetas, cielo, efectos, cristal). */
 export const CAPA = { MUNDO: 0, SIN_TINTA: 1 };
 /** Clases de tinta (van en `mesh.userData.tinta`). */
@@ -77,6 +81,39 @@ function dibujos(m, tarjeta) {
   return m;
 }
 
+const RUIDO = /* glsl */ `
+float rhash( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
+float rruido( vec3 x ) {
+  vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( mix( rhash( i ), rhash( i + vec3( 1, 0, 0 ) ), f.x ), mix( rhash( i + vec3( 0, 1, 0 ) ), rhash( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
+              mix( mix( rhash( i + vec3( 0, 0, 1 ) ), rhash( i + vec3( 1, 0, 1 ) ), f.x ), mix( rhash( i + vec3( 0, 1, 1 ) ), rhash( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z );
+}
+float rfbm( vec3 p ) { return 0.55 * rruido( p ) + 0.3 * rruido( p * 2.03 + 1.7 ) + 0.15 * rruido( p * 4.1 + 3.1 ); }
+`;
+
+// Material del mundo en el modo realista: el de PBR de three (luz de entorno, sombras suaves, brillo de superficie) con
+// el color y la emisión por vértice de las piezas del kit.
+function realista(m) {
+  m.onBeforeCompile = (sh) => {
+    let v = sh.vertexShader, f = sh.fragmentShader;
+    v = sustituye(v, '#include <common>', '#include <common>\nattribute vec3 emite;\nvarying vec3 vEmite;\nvarying vec3 vMundo;');
+    v = sustituye(v, '#include <color_vertex>', '#include <color_vertex>\nvEmite = emite;');
+    v = sustituye(v, '#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 wp = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\nwp = instanceMatrix * wp;\n#endif\nvMundo = ( modelMatrix * wp ).xyz; }');
+    f = sustituye(f, '#include <common>', '#include <common>\nvarying vec3 vEmite;\nvarying vec3 vMundo;\n' + RUIDO);
+    // suciedad y desgaste: manchas grandes y pequeñas en el espacio del mundo, más oscuro a ras de suelo, algo de polvo
+    f = sustituye(f, '#include <color_fragment>', `#include <color_fragment>
+      float rG = rfbm( vMundo * 0.45 ), rP = rfbm( vMundo * 2.6 + 7.3 );
+      float pie = smoothstep( 0.0, 0.7, vMundo.y );
+      diffuseColor.rgb *= mix( 0.7, 1.06, rG ) * mix( 0.88, 1.05, rP ) * mix( 0.8, 1.0, pie );
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3333 ) ) ) * vec3( 1.03, 0.98, 0.9 ), 0.2 );`);
+    f = sustituye(f, '#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor * mix( 0.82, 1.12, rfbm( vMundo * 3.1 ) ), 0.04, 1.0 );');
+    f = sustituye(f, '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vEmite;');
+    sh.vertexShader = v; sh.fragmentShader = f;
+  };
+  m.customProgramCacheKey = () => 'realista-mundo-2';
+  return m;
+}
+
 const CACHE = new Map();
 /**
  * Material del mundo (caché por opciones).
@@ -87,6 +124,7 @@ const CACHE = new Map();
  */
 export function matMundo({ mapa = null, emiteMapa = false, fuerza = 1.5, alfa = 0, cristal = 0 } = {}) {
   const k = [mapa ? mapa.uuid : '-', emiteMapa ? fuerza : 0, alfa, cristal].join('|');
+  if (ESTILO.realista) return matMundoRealista(k, { mapa, emiteMapa, fuerza, alfa, cristal });
   if (CACHE.has(k)) return CACHE.get(k);
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide });
   if (emiteMapa) {
@@ -96,6 +134,21 @@ export function matMundo({ mapa = null, emiteMapa = false, fuerza = 1.5, alfa = 
   if (alfa) { m.alphaTest = alfa; m.alphaToCoverage = true; }
   if (cristal) { m.transparent = true; m.opacity = cristal; m.depthWrite = false; }
   dibujos(m, false);
+  CACHE.set(k, m);
+  return m;
+}
+
+function matMundoRealista(k, { mapa, emiteMapa, fuerza, alfa, cristal }) {
+  k = 'R|' + k;
+  if (CACHE.has(k)) return CACHE.get(k);
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.FrontSide, roughness: cristal ? 0.08 : 0.8, metalness: 0 });
+  if (emiteMapa) {
+    m.emissiveMap = mapa; m.emissive = new THREE.Color(1, 1, 1); m.emissiveIntensity = fuerza; m.color = new THREE.Color(0, 0, 0);
+    m.map = mapa;
+  } else if (mapa) m.map = mapa;
+  if (alfa) { m.alphaTest = alfa; m.alphaToCoverage = true; }
+  if (cristal) { m.transparent = true; m.opacity = cristal; m.depthWrite = false; }
+  realista(m);
   CACHE.set(k, m);
   return m;
 }

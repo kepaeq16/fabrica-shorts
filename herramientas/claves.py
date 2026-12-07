@@ -18,7 +18,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 FICHEROS = [RAIZ / "claves.env"] + ([Path(r"C:\IA\secrets\.env")] if os.name == "nt" else [])  # el segundo, solo en el PC del dueño
 VAST = Path.home() / ".config" / "vastai" / "vast_api_key"
-TODAS = ("CARTESIA_API_KEY", "VAST_API_KEY")
+TODAS = ("CARTESIA_API_KEY", "VAST_API_KEY", "SKETCHFAB_API_TOKEN")
 
 
 class FaltaClave(RuntimeError):

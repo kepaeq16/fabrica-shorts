@@ -1,6 +1,6 @@
 // Un plató: su escena de three con cielo, suelo, niebla, fondos, luces y piezas. Se declara como un objeto (ver API.md).
 import * as THREE from './tres.js';
-import { CAPA, TINTA, UNI } from './materiales.js';
+import { CAPA, TINTA, UNI, ESTILO } from './materiales.js';
 import { Pieza } from './ayudas.js';
 import { tex } from './pintura.js';
 import { crearCielo, crearNubes, crearFondo } from './cielo.js';
@@ -11,15 +11,22 @@ import { azar, rad, semillaDe } from './util.js';
 const MAX_LUCES = 10;
 const _v = new THREE.Vector3();
 
+// En el modo realista, las texturas de suelo y pared por nombre salen con colores de verdad (sin el violeta de los dibujos)
+const REALES = {
+  adoquin: { color: '#7c776e', junta: '#3a3631' }, hierba: { color: '#5d6b3c' }, tierra: { color: '#7a6a55', piedras: 60 },
+  hormigon: { color: '#8f8c86' }, ladrillo: { color: '#8e5443', junta: '#4a4038' }, enlucido: { color: '#b3a893' },
+  baldosa: { color: '#8a857c', junta: '#45413b' }, tablones: { color: '#6e5440' }, chapa: { color: '#5b5f5a', junta: '#2c2e2c' },
+};
+
 function texturaDe(x, porDefecto) {
   if (!x) return { textura: null, color: porDefecto };
   if (x.isTexture) return { textura: x };
   if (typeof x === 'string') {
     if (x[0] === '#') return { textura: null, color: x };
     if (!tex[x]) throw new Error(`textura desconocida: «${x}»`);
-    return { textura: tex[x]() };
+    return { textura: tex[x](ESTILO.realista ? REALES[x] || {} : {}) };
   }
-  if (typeof x === 'object' && x.tipo) { const { tipo, ...o } = x; if (!tex[tipo]) throw new Error(`textura desconocida: «${tipo}»`); return { textura: tex[tipo](o) }; }
+  if (typeof x === 'object' && x.tipo) { const { tipo, ...o } = x; if (!tex[tipo]) throw new Error(`textura desconocida: «${tipo}»`); return { textura: tex[tipo]({ ...(ESTILO.realista ? REALES[tipo] || {} : {}), ...o }) }; }
   return { textura: null, color: porDefecto };
 }
 
@@ -118,7 +125,7 @@ export class Plato {
     // cielo, nubes, fondos
     this.cielo = crearCielo(); this.escena.add(this.cielo.malla);
     const cd = def.cielo || {};
-    const nNubes = cd.nubes ?? (this.interior ? 4 : 9);
+    const nNubes = cd.nubes ?? (ESTILO.realista ? 0 : this.interior ? 4 : 9);
     this.nubes = nNubes ? crearNubes(nNubes, cd.semilla ?? semillaDe(nombre)) : null;
     if (this.nubes) this.escena.add(this.nubes.grupo);
     this.fondos = (def.fondos || []).map((f) => crearFondo(typeof f === 'string' ? { tipo: f } : f));
@@ -250,6 +257,10 @@ export class Plato {
     this.sol.color.setRGB(s.color[0], s.color[1], s.color[2]); this.sol.intensity = s.fuerza;
     this.amb.color.setRGB(...luz.ambiente.cielo); this.amb.groundColor.setRGB(...luz.ambiente.suelo); this.amb.intensity = 1;
     this.escena.fog.color.set(luz.niebla.color); this.escena.fog.near = luz.niebla.cerca; this.escena.fog.far = luz.niebla.lejos;
+    // luz de entorno (modo realista): el corto pone `this.entornos` cuando tiene el renderer
+    const en = luz.entorno || { fuerza: 0 };
+    this.escena.environment = en.fuerza > 0 && this.entornos ? this.entornos[en.tipo] || null : null;
+    this.escena.environmentIntensity = en.fuerza;
     this.cielo.aplicar(luz, this.dirSol);
     if (this.nubes) this.nubes.aplicar(luz);
     for (const f of this.fondos) f.aplicar(luz);

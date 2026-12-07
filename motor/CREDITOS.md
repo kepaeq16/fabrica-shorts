@@ -40,3 +40,11 @@ reescrito. Lo que sale de ahí:
   lo pintado por debajo de 0,88 sale tal cual.
 - La referencia de estilo (un canal del formato, estudiado en privado) solo ha servido para sacar reglas y números. No se
   ha copiado ninguno de sus personajes, planos ni guiones, y su canal no se nombra.
+
+## Modo realista (07-12-2026)
+
+- `vendor/addons/GLTFLoader.js`, `BufferGeometryUtils.js` y `SkeletonUtils.js`: de three.js r181 (MIT, como el resto de
+  three; ver `vendor/LICENSE-three.txt`). Solo se ha cambiado la ruta de sus `import`.
+- `fuentes/BarlowCondensed-SemiBold.ttf`: Barlow Condensed, de Jeremy Tribby (SIL Open Font License 1.1,
+  `fuentes/OFL-barlow.txt`). La letra de la infografía.
+- Los modelos `.glb` de cada vídeo no son del motor: cada uno lleva su licencia y su autor en el `creditos.json` del vídeo.

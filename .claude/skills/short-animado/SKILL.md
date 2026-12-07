@@ -28,15 +28,20 @@ Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto m
   frases dichas en personaje: no se piden. En `guion.md`, el tramo de cada frase con esos nombres.
 - **Puerta 3**: `python herramientas/voz.py V --idioma <el del encargo> --pps 3.0 --pausa-max 0.3` (sin apretar la voz).
   **No pasa si** la duración no está entre 28 y 45 s, o el ritmo baja de 2,6 palabras por segundo.
-- **Puerta 4**: **de 10 a 18 planos**, de 1,5 a 4 s; **uno o dos platós** (la máquina en su sitio y un fondo de taller o de
-  plano técnico para los cortes); al menos **un cambio de luz**. La máquina es una pieza propia (`motor/API.md` § 12) con
-  **partes sueltas** para todo lo que se mueve: escríbela **tú** antes de repartir (5.1), con su foto, porque la usan todos
-  los platós y todos los actos. Apunta en el plan, plano a plano, qué se corta, qué se despieza, qué va a cámara lenta y qué
-  **rótulos** (`cartel`, inglés y mayúsculas, una o dos palabras, fuera de la franja de los subtítulos) y flechas lleva.
-  El «reparto» puede estar vacío o tener un solo personaje de apoyo.
-- **Puerta 5**: lo que se mira en cada foto, además: ¿se reconoce la máquina por su silueta?, ¿se ve la pieza que dice la
-  frase, en su color de acento?, ¿el rótulo se lee y no tapa nada?, ¿ninguna esvástica ni símbolo de odio? **No pasa si**
-  hay menos de 10 planos o alguno de más de 5 s.
+- **Puerta 4**: el vídeo va en el **modo realista** (`estilo: 'realista'` en la historia; `motor/API.md` § 15; el § 5 de
+  la biblia). **Antes de repartir**, tú: (1) buscas y bajas el modelo de la máquina con `python herramientas/modelos.py
+  buscar "<máquina y versión>"` y `bajar <uid> V <nombre>` (licencia CC BY, CC BY-SA o CC0; si no hay uno bueno de esa
+  versión, vuelve a la puerta 1); (2) miras sus nodos (`modelos.py nodos V/escena/modelos/<nombre>.glb`) y fijas su `largo`
+  real, su `giro` (morro a +X) y sus `partes`; (3) le haces una foto en un plató de estudio y la miras: ¿es esa máquina?,
+  ¿ningún símbolo de odio? **De 12 a 20 planos**, de 1,2 a 3 s; **dos o tres platós** (estudio negro y diorama con el kit
+  «guerra»). Apunta en el plan, plano a plano: el mundo y la luz, qué se ve con `rayosX`, `corte`, `resalta` o
+  `particulas`, qué infografía (`hud`: etiqueta, cota, anillo, arco, cono, linea, flecha, ficha, aviso, dato, mira; en
+  inglés, como mucho dos a la vez, fuera de la franja de los subtítulos) y dónde va el «primero el fallo, luego la
+  solución» si lo hay. El «reparto» va vacío: la gente son `maniqui` del plató.
+- **Puerta 5**: lo que se mira en cada foto, además: ¿se reconoce la máquina?, ¿se ve la pieza que dice la frase
+  (resaltada o con su etiqueta)?, ¿la infografía se lee, no tapa los subtítulos y no se cruza?, ¿parece un render técnico y
+  no un dibujo (sin colores chillones, con sombras y suciedad)?, ¿ninguna esvástica ni símbolo de odio, ni gente herida?
+  **No pasa si** hay menos de 12 planos o alguno de más de 4 s.
 - **Puerta 6**: de 8 a 16 efectos mecánicos (metal, engranajes, motor; el clac, el más fuerte) y música de documental,
   ligera. **No pasa si** no hay música o hay menos de 6 efectos.
 - **Puertas 7 y 8**: los críticos miden con `COMO-FUNCIONA.md` (díselo en su encargo). La descripción sigue el § 8 de esa

@@ -155,3 +155,12 @@
   src: url('./noto-sans-georgian-georgian-900-normal.woff2') format('woff2');
   unicode-range: U+0589,U+10A0-10FF,U+1C90-1CBA,U+1CBD-1CBF,U+205A,U+2D00-2D2F,U+2E31;
 }
+
+/* Barlow Condensed SemiBold (SIL OFL 1.1, OFL-barlow.txt): los rótulos técnicos del modo realista (cotas, etiquetas, fichas) */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url('./BarlowCondensed-SemiBold.ttf') format('truetype');
+}

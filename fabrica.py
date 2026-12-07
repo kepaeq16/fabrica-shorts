@@ -244,7 +244,10 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
            "palabras como mucho), y `voz.py` lo comprueba." if e.get("duracion_max") else "")
         + (f" La idea: «{e['idea']}»." if e["idea"] else " No hay idea dada: el tema lo eliges tú dentro del nicho.")
         + (f" La fuente de partida: {e['fuente_url']}." if e["fuente_url"] else "")
-        + (f" La fuente de partida está en `{rel}/{e['fuente_fichero']}`." if e["fuente_fichero"] else ""),
+        + (f" La fuente de partida está en `{rel}/{e['fuente_fichero']}`." if e["fuente_fichero"] else "")
+        + (" Va en el **modo realista** del motor (`estilo: 'realista'`, `motor/API.md` § 15): la máquina es un modelo 3D de"
+           " verdad con licencia (`herramientas/modelos.py`), en estudio negro o diorama, con rayos X, cortes e infografía."
+           if f["biblia"].endswith("COMO-FUNCIONA.md") else ""),
         "",
         "Carga la skill `short-animado` (`.claude/skills/short-animado/SKILL.md`), léela entera y síguela de principio a fin: "
         "investigar, guion, voz, plan de planos, platós, historia, fotos, sonido, previa, crítica, render final, mezcla y control "

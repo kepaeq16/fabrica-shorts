@@ -13,6 +13,12 @@ es `V/escena/`.
 
 ## Antes de escribir
 
+0. **Si `formato` en `V/encargo.json` es `como-funciona`**, el vídeo va en el **modo realista** (`motor/API.md` § 15): luces
+   `estudio`, `diorama`, `ruinas`, `campo` o `nublado`; la máquina es la pieza `modelo` con el `.glb` que ya está en
+   `V/escena/modelos/` (no la construyas con cajas ni bajes otra); la gente, `maniqui`; los alrededores, el kit «guerra»
+   (`muro_ruina`, `fachada_ruina`, `cascotes`, `sacos`, `erizo`, `crater`, `alambrada`, `bidon`). El banco tiene que
+   parecer un render técnico: si algo sale de colores de dibujos, cámbialo.
+
 1. Lee `motor/API.md` entero (§ 3 platós, § 4 luz, § 12 piezas nuevas, § 13 trampas y el catálogo del final: el kit tiene
    más de 150 piezas, cada una con sus opciones). Lo que ya está en el kit no se vuelve a escribir.
 2. Lee la ficha de tu plató en `V/planos.md` y las filas de los planos que lo usan: el plató se construye **para esas

@@ -16,8 +16,9 @@ motor, los subtítulos, las herramientas) sigue como en `formato/BIBLIA.md`.
   tanque se golpea a sí mismo, cómo un avión dispara a través de su hélice sin romperla, por qué una ametralladora lleva
   agua alrededor del cañón.
 - Una voz de narrador seria y clara, sin prisa pero sin pausas, desde el primer fotograma. Sin intro, sin logo, sin «sígueme».
-- **La máquina es la protagonista**: un modelo 3D de dibujos, reconocible, que se abre, se corta, se despiece y se mueve a
-  cámara lenta para enseñar el mecanismo. Rótulos cortos con el nombre de cada pieza y flechas de movimiento.
+- **La máquina es la protagonista**: un modelo 3D realista de la máquina de verdad (con licencia), en un estudio negro o en
+  un diorama de campo de batalla, que se vuelve de cristal (rayos X), se corta y se mueve a cámara lenta para enseñar el
+  mecanismo. Infografía técnica encima: el nombre de cada pieza, cotas, ángulos, conos de visión.
 - Subtítulos de una palabra, como en el otro formato.
 
 ## 2. Lo medido en la referencia
@@ -29,7 +30,7 @@ motor, los subtítulos, las herramientas) sigue como en `formato/BIBLIA.md`.
 | Palabras por segundo | unas 2,7 | **2,8 a 3,2**: más despacio que el otro formato; la imagen tiene que dar tiempo a entender |
 | Frases | 10-12, de 3 a 12 palabras | frases **cortas**; ninguna de más de 15 palabras |
 | La voz empieza en | 0,0 s | 0,0 s |
-| Personajes | ninguno | ninguno o uno de apoyo (un tanquista, un mecánico) que reacciona; nunca roba el plano a la máquina |
+| Personajes | maniquíes sin cara | maniquíes sin cara (`maniqui`) solo para la escala y los puestos; nunca protagonistas |
 
 - Acaba en la última palabra, y esa palabra (o la anterior) es el **«clac»**: el momento en que el mecanismo se cierra.
 - La descripción del vídeo hace la mitad del trabajo de confianza: explica, matiza y cita fuentes (§ 8).
@@ -119,46 +120,73 @@ ayuda). **De 80 a 120 palabras** para 30-40 s. Con más de 125 se pasa de 45 s; 
 
 ## 5. La imagen
 
+Desde el 07-12-2026 este formato va en el **modo realista** del motor (`motor/API.md` § 15): `crearCorto({ estilo:
+'realista', ... })`. La referencia visual es un segundo canal de animaciones 3D de tanques, estudiado en privado (sus Shorts
+pasaron de 1 a 7 millones de visualizaciones en su primer mes): **realismo técnico estilizado**, unos dos tercios de render
+realista y un tercio de infografía. Se aprende el aspecto; nada se copia (ni sus temas uno a uno, ni planos, ni frases, ni
+rótulos), y el canal no se nombra nunca.
+
 ### 5.1 La máquina
 
-- **Se construye como pieza** (`motor/API.md` § 12) en `V/escena/piezas/`, con cajas, cilindros, tornos y extrusiones, y
-  con **partes sueltas** (`p.parte`) para todo lo que el guion mueve: la oruga, los pasadores, la hélice, el cerrojo, la
-  torreta. Proporciones reconocibles a primera vista (la silueta es lo que la identifica): mira fotos de la máquina antes.
-- **Colores de su época**, saturados a lo dibujo: verde oliva, gris panzer, arena, caqui, con tinta negra. Las piezas del
-  mecanismo, de un **color de acento** (amarillo o naranja) cuando se explican, para que el ojo vaya a ellas.
-- **Insignias**: genéricas y discretas (una estrella, un número de torreta). **Nunca esvásticas ni símbolos de odio**,
-  aunque la máquina los llevara: una cruz de balance o nada.
+- **Un modelo 3D de verdad**, no una pieza de cajas: se busca y se baja con `python herramientas/modelos.py` (solo CC BY,
+  CC BY-SA o CC0; el crédito va solo a la descripción). La pieza `modelo` lo mide a su **largo real** y le pone las
+  **partes** que el guion mueve (torreta, cañón, escotilla, rueda): `python herramientas/modelos.py nodos` enseña cómo se
+  llaman.
+- Antes de usarlo, mírale la cara en una foto del banco: **que sea la máquina y la versión que dice el guion** (un Sherman
+  no es un Sherman cualquiera: M4A1, M4A3E8…). Si no hay un modelo bueno de esa versión, se cambia de tema o se cuenta la
+  versión que sí hay. Nunca un modelo de otra máquina «parecida».
+- **Insignias**: las del modelo, si son las de su ejército y no son de odio; **nunca esvásticas ni símbolos de odio**,
+  aunque la máquina los llevara (se tapa la pieza con `ocultar` o se elige otro modelo). Sin logotipos de terceros.
+- Lo de dentro (tripulación, munición, mecanismo) son **maniquíes** (`maniqui`, sin cara, con uniforme de color neutro) y
+  piezas sencillas del kit o propias, colocadas en su sitio real.
 
-### 5.2 Cómo se enseña el mecanismo
+### 5.2 Los dos mundos
 
-- **Cortes y rayos X**: la carcasa se aparta, se vuelve transparente (`cristal`) o se corta por la mitad para ver dentro.
-- **Despiece**: las piezas se separan en el aire, se ve cada una y vuelven a su sitio.
+- **El estudio** (`luz: 'estudio'`, suelo gris oscuro, fondo negro): la máquina sola, como en un museo. Para presentarla
+  con su **ficha** (nombre, país, año), para **pesos y escalas** (comparar dos cosas una al lado de la otra), para el
+  **dato final** y para cortes y rayos X sin distracciones.
+- **El diorama** (`luz: 'diorama'` o `'ruinas'`, `'campo'`, `'nublado'`): un trozo de campo de batalla de 20 a 30 m con
+  el kit «guerra» (fachadas y muros en ruinas, cascotes, sacos, erizos, cráteres) y suelo de adoquín o tierra. Para el
+  **problema histórico** (dónde y por qué hacía falta esa máquina) y para la **consecuencia** (la máquina haciendo lo suyo).
+- Se alterna: diorama → estudio → diorama. Dos o tres platós por vídeo; cada cambio de mundo, con un corte seco o un
+  `destello`.
+
+### 5.3 Cómo se enseña el mecanismo
+
+- **Rayos X** (`rayosX`): el blindaje se vuelve cristal y se ve dentro (la tripulación, el proyectil, el mecanismo).
+  `excepto` deja opaca la pieza que se explica.
+- **Corte en sección** (`corte`): la mitad de la máquina desaparece con un barrido y se ve el interior; con `particulas:
+  flujo` los gases, el fuego o el aceite recorren el camino que explica la voz (naranja que brilla).
+- **Resaltar** (`resalta`): la pieza de la que se habla se enciende en cian mientras una `etiqueta` la nombra.
+- **Primero el fallo, luego la solución**: cuando el mecanismo resuelve un problema, se enseña antes qué pasaría sin él:
+  rótulo `aviso` rojo («WHAT IF», «WITHOUT IT») y la versión que sale mal; después, la de verdad. Es lo que más engancha de
+  la referencia.
+- **Infografía** (`hud`), en inglés y en mayúsculas, corta: `etiqueta` (una o dos palabras: «MUZZLE BRAKE»), `cota` en
+  amarillo con la medida real («4.75 M»), `anillo` alrededor de la rareza en el gancho, `arco` para ángulos, `cono` rojo
+  para lo que ve o barre el enemigo, `linea` para la línea de tiro, `flecha` para movimientos, `ficha` técnica al presentar
+  la máquina, `dato` grande para la cifra final («18 EVER BUILT») y `mira` para la vista por el visor. Como mucho **dos
+  elementos a la vez**, fuera de la franja de los subtítulos (del 62 al 78 % de la altura).
 - **Cámara lenta y repetición**: el movimiento clave se ve dos veces, la segunda más cerca y más despacio.
-- **Rótulos**: aquí **sí hay texto en pantalla además de los subtítulos**: el nombre de la pieza en una o dos palabras
-  (`cartel`, en inglés y en mayúsculas: «TRACK PIN», «RETURN PLATE»), cerca de la pieza y fuera de la franja de los
-  subtítulos (del 62 al 78 % de la altura). Como mucho dos rótulos a la vez.
-- **Flechas** de movimiento (una pieza propia: flecha plana de color de acento) que dicen hacia dónde se mueve algo.
-- **Cada frase, su imagen**, literal, como en el otro formato. El primer fotograma ya enseña la rareza (la máquina haciendo
-  lo raro), no un plano general vacío.
+- **Cada frase, su imagen**, literal. El primer fotograma ya enseña la rareza en primer plano, con un `anillo` encima.
 
-### 5.3 El mundo y la luz
+### 5.4 La luz y el color
 
-- Uno o dos platós como mucho: la máquina **en su sitio** (un camino de barro, un aeródromo, la cubierta de un barco) y un
-  **fondo neutro de taller o de plano técnico** (suelo de cuadrícula, luz de estudio) para los cortes y los despieces.
-- La luz cambia una o dos veces con sentido: exterior para la máquina en acción, estudio para la explicación, y vuelta al
-  exterior para el clac.
-- Sin sangre, sin heridos, sin muertos, sin escenas de combate contra personas. La máquina funciona; no mata a nadie en
-  pantalla.
+- Gradación desaturada, contraste algo alto, viñeta: lo traen las luces del modo realista. Sin colores de dibujos.
+- Nada de sangre, heridos ni muertos; ningún combate contra personas. Cuando el guion habla de un impacto o una explosión,
+  se ve contra un edificio, un blanco de pruebas o una máquina vacía, con `humo`, `polvo` y `chispas`, nunca con gente.
 
-### 5.4 La cámara
+### 5.5 La cámara
 
-- Más pausada que en el otro formato: **de 10 a 18 planos** en 35 s, de 1,5 a 4 s cada uno. Dentro de cada plano algo se
-  mueve siempre (la pieza, la cámara que rodea la máquina).
-- Órbitas lentas alrededor de la máquina, empujes hacia la pieza que se explica y cortes a primer plano para el clac.
+- **De 12 a 20 planos** en 35 s, de 1,2 a 3 s cada uno (la referencia corta cada 1,5 a 3 s). Dentro de cada plano algo se
+  mueve siempre: la pieza, la cámara que rodea la máquina, un empuje.
+- Cuatro vistas que se alternan: **primerísimo plano** que gira alrededor de la rareza (el gancho), **contrapicado** que
+  sigue a la máquina (fuerza y escala), **picado de diorama** o **cenital** (posiciones y ángulos) y **la mira** (lo que ve
+  el tirador).
+- El último plano vuelve al del gancho, más cerca: el círculo se cierra.
 
-### 5.5 Los subtítulos
+### 5.6 Los subtítulos
 
-Como en `formato/BIBLIA.md` § 5.4.
+Como en `formato/BIBLIA.md` § 5.4. La infografía nunca los tapa.
 
 ## 6. El sonido
 
@@ -192,7 +220,8 @@ p. ej. «This tank hits itself. Why?»). Debajo, en inglés:
 4. **Las fuentes consultadas** (sin enlaces de afiliados): el manual, el museo, el libro.
 5. Una línea: «3D animated recreation. Not real footage. Synthetic narration.»
 6. Hashtags: de 5 a 8 (#history #ww2 #tanks #engineering #military… los que toquen).
-7. Debajo, los créditos de música y efectos que pone la mezcla.
+7. Debajo, los créditos de música, efectos y **modelos 3D** que pone la mezcla (de `creditos.json`: los modelos los apunta
+   `herramientas/modelos.py` al bajarlos).
 
 ## 9. Antes de dar un vídeo por bueno
 
@@ -200,8 +229,12 @@ p. ej. «This tank hits itself. Why?»). Debajo, en inglés:
 - [ ] Hay lo que está en juego, la máquina con su versión, de tres a cinco pasos del mecanismo, el giro y el clac.
 - [ ] El mecanismo y cada cifra tienen dos fuentes en `investigacion.md`; los matices van en la descripción.
 - [ ] De 80 a 120 palabras; el vídeo dura de 28 a 45 s y acaba en el clac.
-- [ ] La máquina se reconoce, y cada paso del mecanismo se ve (corte, despiece, cámara lenta) con su rótulo si hace falta.
-- [ ] De 10 a 18 planos; ninguno quieto más de 3 s; nada importante en la franja de los subtítulos.
+- [ ] Va en el modo realista; el modelo es la máquina y la versión del guion (mirado en una foto), con licencia válida y su
+      crédito en `creditos.json`.
+- [ ] Cada paso del mecanismo se ve (rayos X, corte, resalte, cámara lenta) con su etiqueta; si hay problema, primero el
+      fallo y luego la solución.
+- [ ] De 12 a 20 planos; ninguno quieto más de 3 s; infografía como mucho de dos en dos y nada en la franja de los
+      subtítulos.
 - [ ] Sin esvásticas ni símbolos de odio, sin sangre, sin nada de lo que prohíbe el § 7.
 - [ ] Cada cosa que se mueve suena; el clac es el golpe más fuerte.
 - [ ] La descripción lleva explicación, pregunta, matices, fuentes y el aviso de recreación animada.

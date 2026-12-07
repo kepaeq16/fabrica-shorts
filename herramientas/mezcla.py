@@ -184,6 +184,10 @@ def descripcion(video: Path) -> str:
     usados = {Path((plan.get("musica") or {}).get("archivo") or "").name} | {Path(e["archivo"]).name for e in plan.get("efectos") or []}
     lineas = []
     for c in json.loads(cred_ruta.read_text(encoding="utf-8")):
+        if c.get("tipo") == "modelo":   # los modelos 3D (herramientas/modelos.py): si están en la escena, se citan
+            if (video / "escena" / "modelos" / c["archivo"]).exists() and c["licencia"] != "CC0":
+                lineas.append(f"3D model: \"{c['titulo']}\" by {c['autor']}, {c['licencia']}" + (f" - {c['pagina']}" if c.get("pagina") else ""))
+            continue
         if c["archivo"] not in usados or c["licencia"] == "CC0":
             continue
         que = "Music" if c["tipo"] == "musica" else "Sound"

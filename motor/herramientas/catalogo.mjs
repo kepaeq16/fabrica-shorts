@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { KIT, FICHAS } = await import('../kit/index.js');
+await import('../src/realista.js');   // registra modelo y maniqui
 const P = await import('../src/personaje.js');
 const { EFECTOS } = await import('../src/efectos.js');
 const { TEXTURAS } = await import('../src/pintura.js');
@@ -14,7 +15,7 @@ const { FONDOS } = await import('../src/cielo.js');
 const { NOMBRES_LUZ } = await import('../src/luces.js');
 const { PLANOS } = await import('../src/camara.js');
 
-const MUNDOS = [['medieval', 'Antiguo y medieval'], ['actual', 'Actual y tecnológico'], ['dinero', 'Dinero y finanzas'], ['naturaleza', 'Naturaleza'], ['comun', 'Común']];
+const MUNDOS = [['medieval', 'Antiguo y medieval'], ['actual', 'Actual y tecnológico'], ['dinero', 'Dinero y finanzas'], ['naturaleza', 'Naturaleza'], ['comun', 'Común'], ['guerra', 'Guerra (modo realista)'], ['realista', 'Modo realista: modelos y maniquíes']];
 const corto = (v) => { const s = JSON.stringify(v); return s.length > 60 ? s.slice(0, 57) + '…' : s; };
 let md = '';
 md += `### Listas de nombres\n\n`;
@@ -49,5 +50,5 @@ let api = readFileSync(ruta, 'utf8');
 const a = '<!-- CATALOGO:INICIO -->', b = '<!-- CATALOGO:FIN -->';
 if (!api.includes(a) || !api.includes(b)) throw new Error('API.md no tiene las marcas del catálogo');
 api = api.slice(0, api.indexOf(a) + a.length) + '\n' + md + api.slice(api.indexOf(b));
-writeFileSync(ruta, api);
+writeFileSync(ruta, api.includes('\r\n') ? api.replace(/\r?\n/g, '\r\n') : api);   // el fichero va con CRLF: el catálogo también
 console.log(`catálogo regenerado: ${Object.keys(KIT).length} piezas`);

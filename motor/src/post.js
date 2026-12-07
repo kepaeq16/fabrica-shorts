@@ -188,6 +188,47 @@ void main() {
   gl_FragColor = vec4( clamp( c, 0.0, 1.0 ), 1.0 );
 }`;
 
+// Oclusión ambiental (modo realista): oscurece rincones y contactos a partir de la profundidad. Se calcula a media
+// resolución con 14 muestras en espiral girada por píxel y se aplica con un pequeño filtro.
+const F_AO = /* glsl */ `
+uniform sampler2D tProf; uniform vec2 texel; uniform float p00; uniform float p11; uniform float uRadio; uniform float uFuerza;
+varying vec2 vUv;
+${PROF}
+vec3 posDe( vec2 uv, float z ) { vec2 n = uv * 2.0 - 1.0; return vec3( n.x * z / p00, n.y * z / p11, -z ); }
+float zEn( vec2 uv ) { return zLineal( textureLod0( tProf, uv ).x ); }
+void main() {
+  float d = textureLod0( tProf, vUv ).x;
+  if ( d >= 0.99999 ) { gl_FragColor = vec4( 1.0 ); return; }
+  float z = zLineal( d ); vec3 P = posDe( vUv, z );
+  vec3 Px = posDe( vUv + vec2( texel.x, 0.0 ), zEn( vUv + vec2( texel.x, 0.0 ) ) ) - P;
+  vec3 Py = posDe( vUv + vec2( 0.0, texel.y ), zEn( vUv + vec2( 0.0, texel.y ) ) ) - P;
+  vec3 N = normalize( cross( Px, Py ) ); if ( dot( N, -P ) < 0.0 ) N = -N;
+  float ruv = min( uRadio * p11 / z * 0.5, 0.06 );
+  float ruido = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
+  float occ = 0.0;
+  for ( int i = 0; i < 14; i++ ) {
+    float fi = float( i ) + 0.5;
+    float an = fi * 2.39996 + ruido * 6.2832, rr = sqrt( fi / 14.0 ) * ruv;
+    vec2 uv = vUv + vec2( cos( an ) * rr * p00 / p11, sin( an ) * rr );
+    vec3 Q = posDe( uv, zEn( uv ) ) - P;
+    float L = length( Q ) + 1e-4;
+    float c = max( 0.0, dot( Q, N ) / L - 0.12 ) * ( 1.0 - smoothstep( uRadio * 0.5, uRadio, L ) );
+    occ += c;
+  }
+  gl_FragColor = vec4( vec3( clamp( 1.0 - uFuerza * occ / 14.0 * 1.6, 0.0, 1.0 ) ), 1.0 );
+}`;
+const F_APLICA_AO = /* glsl */ `
+uniform sampler2D tColor; uniform sampler2D tAO; uniform vec2 texelAO;
+varying vec2 vUv;
+void main() {
+  float ao = 0.0;
+  ao += texture2D( tAO, vUv + vec2( -1.0, -1.0 ) * texelAO ).r; ao += texture2D( tAO, vUv + vec2( 1.0, -1.0 ) * texelAO ).r;
+  ao += texture2D( tAO, vUv + vec2( -1.0, 1.0 ) * texelAO ).r; ao += texture2D( tAO, vUv + vec2( 1.0, 1.0 ) * texelAO ).r;
+  ao += texture2D( tAO, vUv ).r * 2.0;
+  ao /= 6.0;
+  gl_FragColor = vec4( texture2D( tColor, vUv ).rgb * ao, 1.0 );
+}`;
+
 const F_SALIDA = /* glsl */ `
 uniform sampler2D tA; uniform sampler2D tB; uniform float uMezcla; uniform int uTipo; uniform float uDestello; uniform float uSentido;
 varying vec2 vUv;
@@ -247,12 +288,17 @@ export class Tuberia {
     this.mBaja = mat(F_BAJA, { tColor: { value: null }, texel: { value: new THREE.Vector2() }, uUmbral: { value: 0 } });
     this.mSube = mat(F_SUBE, { tColor: { value: null }, tSuma: { value: null }, texel: { value: new THREE.Vector2() } });
     this.mFinal = mat(F_FINAL, { tColor: { value: null }, tBrillo: { value: null }, uResplandor: { value: 0.5 }, uExposicion: { value: 1 }, uSat: { value: 1.1 }, uContraste: { value: 1.05 }, uVineta: { value: 0.2 }, uAspecto: { value: alto / ancho } });
+    this.rtAO = rt(Math.ceil(ancho / 2), Math.ceil(alto / 2), { type: THREE.UnsignedByteType });
+    this.mAO = mat(F_AO, { tProf: { value: this.rtColor.depthTexture }, texel: { value: new THREE.Vector2(1 / ancho, 1 / alto) }, cNear: { value: 0.1 }, cFar: { value: 1000 }, p00: { value: 1 }, p11: { value: 1 }, uRadio: { value: 0.6 }, uFuerza: { value: 0.9 } });
+    this.mAplicaAO = mat(F_APLICA_AO, { tColor: { value: null }, tAO: { value: this.rtAO.texture }, texelAO: { value: new THREE.Vector2(1 / Math.ceil(ancho / 2), 1 / Math.ceil(alto / 2)) } });
     this.mSalida = mat(F_SALIDA, { tA: { value: this.rtFinal[0].texture }, tB: { value: this.rtFinal[1].texture }, uMezcla: { value: 0 }, uTipo: { value: 0 }, uDestello: { value: 0 }, uSentido: { value: 1 } });
 
     this.escenaP = new THREE.Scene(); this.camP = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.cuadro = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mFinal); this.cuadro.frustumCulled = false; this.escenaP.add(this.cuadro);
     /** Ajustes de tinta que se pueden tocar: ancho cerca/lejos en px a 1080 de ancho, color. */
     this.tinta = { color: '#0d0a12', cerca: 3.5, lejos: 2.3, ver: false, activa: true };
+    /** Oclusión ambiental (la enciende el modo realista): radio en metros y fuerza. */
+    this.ao = { activa: false, radio: 0.6, fuerza: 0.9 };
   }
 
   _pase(material, destino) {
@@ -290,6 +336,15 @@ export class Tuberia {
       this._pase(this.mMasc, this.rtMasc);
       this.mPinta.uniforms.tColor.value = actual.texture; this.mPinta.uniforms.uTinta.value.set(this.tinta.color); this.mPinta.uniforms.uVer.value = this.tinta.ver ? 1 : 0;
       this._pase(this.mPinta, this.rtA); actual = this.rtA;
+    }
+    // 2b) oclusión ambiental
+    if (this.ao.activa) {
+      const u = this.mAO.uniforms, e = camara.projectionMatrix.elements;
+      u.cNear.value = camara.near; u.cFar.value = camara.far; u.p00.value = e[0]; u.p11.value = e[5]; u.uRadio.value = op.ao?.radio ?? this.ao.radio; u.uFuerza.value = op.ao?.fuerza ?? this.ao.fuerza;
+      this._pase(this.mAO, this.rtAO);
+      this.mAplicaAO.uniforms.tColor.value = actual.texture;
+      const destino = actual === this.rtA ? this.rtB : this.rtA;
+      this._pase(this.mAplicaAO, destino); actual = destino;
     }
     // 3) lente
     const cinf = (op.desenfoque || 0) * this.px;
