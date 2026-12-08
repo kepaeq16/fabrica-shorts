@@ -1,0 +1,204 @@
+"""Los planos de Blender de un vídeo: de su lista (blender/planos.json) a clips en la escena, en máquinas alquiladas.
+
+    python blender/clips.py <carpeta del vídeo> [--fotos] [--maquinas 2] [--solo p03,p07]
+
+- --fotos: un fotograma de cada plano (el del 60 %) en <vídeo>/blender/fotos/<nombre>.png, para mirarlos antes del vídeo
+  (una máquina, unos 5-10 min). Sin --fotos: los clips de verdad, repartidos entre --maquinas máquinas a la vez.
+- Deja en la escena: escena/clips/<nombre>.mp4 y <nombre>.json (cámara y anclas por fotograma), escena/clips.json (lo que
+  lee el motor) y un <video class="clip"> por clip en escena/index.html (lo que pone HyperFrames debajo de los lienzos).
+- Los tiempos se atan a la voz: «de» y «a» de cada plano valen 3.2 (segundos), 'p12' (inicio de la palabra 12), 'p12f' (su
+  final) o 'p12+0.2', como en el motor; «disparo» igual (el segundo del vídeo en que dispara).
+
+<vídeo>/blender/planos.json (formato/BLENDER.md § 6):
+  { "modelo": "modelo.json",
+    "planos": [ { "nombre": "p01", "tipo": "marcha", "camara": "avance", "de": 0, "a": "p9f", "velocidad": 2.5,
+                  "torreta": [1.0, 2.2, -20], "hud": [ ... la infografía del motor, con anclas «canon», «oruga»... ] }, ... ] }
+<vídeo>/blender/modelo.json: el tanque (blender/kit/tanque.py, arriba); su «glb» se busca en <vídeo>/blender/ y luego en
+blender/modelos/.
+"""
+import argparse, json, re, shutil, subprocess, sys, tarfile, time
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+
+RAIZ = Path(__file__).resolve().parent.parent
+B = RAIZ / "blender"
+sys.path.insert(0, str(RAIZ / "herramientas"))
+
+
+def _palabras(V: Path) -> list:
+    for f in (V / "voz/palabras.json", V / "escena/palabras.json"):
+        if f.exists():
+            return json.loads(f.read_text(encoding="utf-8"))
+    return []
+
+
+def tiempo(x, P: list, t0: float = 0.0) -> float:
+    """El mismo lenguaje de tiempos que el motor (motor.js, tiempo())."""
+    if isinstance(x, (int, float)):
+        return float(x)
+    if isinstance(x, dict):
+        w = P[int(x["p"])]; return (w["fin"] if x.get("fin") else w["ini"]) + float(x.get("mas", 0))
+    s = str(x).strip()
+    m = re.match(r"^p(\d+)(f)?\s*([+-]\s*\d*\.?\d+)?$", s, re.I)
+    if m:
+        i = int(m[1])
+        if i >= len(P):
+            raise SystemExit(f"un plano pide la palabra {i} y palabras.json tiene {len(P)}")
+        return (P[i]["fin"] if m[2] else P[i]["ini"]) + (float(m[3].replace(" ", "")) if m[3] else 0.0)
+    m = re.match(r"^([+-]\s*\d*\.?\d+)$", s)
+    if m:
+        return t0 + float(m[1].replace(" ", ""))
+    return float(s)
+
+
+def fichas(V: Path, solo: set | None) -> tuple[list, dict, Path]:
+    D = json.loads((V / "blender/planos.json").read_text(encoding="utf-8"))
+    mod_f = V / "blender" / D.get("modelo", "modelo.json")
+    modelo = json.loads(mod_f.read_text(encoding="utf-8"))
+    glb = next((p for p in (V / "blender" / modelo.get("glb", ""), B / "modelos" / modelo.get("glb", "")) if p.is_file()), None)
+    if not glb:
+        raise SystemExit(f"no encuentro el modelo «{modelo.get('glb')}» (ni en {V / 'blender'} ni en {B / 'modelos'})")
+    P = _palabras(V); out = []; previo = 0.0
+    for i, p in enumerate(D["planos"]):
+        f = dict(p); f.setdefault("nombre", f"p{i + 1:02d}")
+        de = tiempo(p.get("de", previo), P, previo); a = tiempo(p["a"], P, de) if "a" in p else de + float(p.get("dur", 4))
+        if a <= de:
+            raise SystemExit(f"el plano {f['nombre']} acaba antes de empezar ({de:.2f} → {a:.2f})")
+        f["de"], f["a"] = round(de, 3), round(a, 3)
+        f["dur"] = round(a - de + 0.1, 3)                  # una décima de más: el corte nunca cae en negro
+        if p.get("disparo") is not None:
+            f["disparo"] = round(tiempo(p["disparo"], P, de) - de, 3)
+        for k in ("torreta", "canon", "rayos"):           # sus tiempos, igual: relativos al plano si vienen como palabras
+            if isinstance(p.get(k), list):
+                v = list(p[k]); n = 2 if k != "rayos" else 2
+                for j in range(n):
+                    if isinstance(v[j], str):
+                        v[j] = round(tiempo(v[j], P, de) - de, 3)
+                f[k] = v
+        previo = a
+        if not solo or f["nombre"] in solo:
+            out.append(f)
+    return out, modelo, glb
+
+
+def _paquete(fs: list, modelo: dict, glb: Path, destino: Path) -> Path:
+    paq = destino / "paquete.tar"
+    with tarfile.open(paq, "w") as t:
+        for n in ("plano.py", "personaje.py", "lote.sh", "descargar.py"):
+            t.add(B / n, arcname=n)
+        for k in sorted((B / "kit").glob("*.py")):
+            t.add(k, arcname=f"kit/{k.name}")
+        t.add(glb, arcname="modelo.glb")
+        mundos = sorted({f.get("mundo") or modelo.get("mundo") or "bosque" for f in fs if f.get("tipo") not in ("rayosx", "estudio")} or {"bosque"})
+        b = ("\n".join(mundos) + "\n").encode(); ti = tarfile.TarInfo("mundos.txt"); ti.size = len(b); ti.mtime = int(time.time())
+        import io
+        t.addfile(ti, io.BytesIO(b))
+        for nombre, datos in [("modelo.json", modelo)] + [(f"fichas/{f['nombre']}.json", {k: v for k, v in f.items() if k != "hud"}) for f in fs]:
+            b = json.dumps(datos, ensure_ascii=False, indent=1).encode("utf-8")
+            ti = tarfile.TarInfo(nombre); ti.size = len(b); ti.mtime = int(time.time())
+            import io
+            t.addfile(ti, io.BytesIO(b))
+    return paq
+
+
+def _lote(V: Path, fs: list, modelo: dict, glb: Path, modo: str, parte: str) -> tuple[dict, Path]:
+    import manos
+    manos.PERFIL.update(gpu_ram=23000, dph=1.2)
+    _of = manos.ofertas
+    manos.ofertas = lambda n=10: [o for o in _of(60) if any(g in str(o.get("gpu_name")) for g in ("4090", "5090"))][:n]
+    sal = V / "blender/salidas" / f"{modo}-{parte}"
+    if sal.exists():
+        shutil.rmtree(sal)
+    sal.mkdir(parents=True)
+    paq = _paquete(fs, modelo, glb, sal)
+    seg = sum(f["dur"] for f in fs)
+    # preparar unos 6 min; cada plano carga su escena (1-2 min); el vídeo, unos 8 s por fotograma a 48 muestras
+    max_min = 8 + len(fs) * 3 + (seg * 30 * 8 / 60 if modo == "video" else 0)
+    fila = manos.correr(paq, f"MODO={modo} bash lote.sh", sal, f"blender-{V.name}"[:50], max_min=min(max_min, 170))
+    paq.unlink(missing_ok=True)
+    return fila, sal
+
+
+def _reparte(fs: list, n: int) -> list:
+    """Reparte los planos entre n máquinas para que acaben a la vez (por segundos de vídeo, los largos primero)."""
+    cajas = [[] for _ in range(max(1, n))]
+    for f in sorted(fs, key=lambda f: -f["dur"] * (2.0 if f.get("tipo") == "rayosx" else 1.0)):
+        min(cajas, key=lambda c: sum(x["dur"] for x in c)).append(f)
+    return [c for c in cajas if c]
+
+
+def _index(V: Path, clips: list) -> None:
+    """Pone un <video class="clip"> por clip en escena/index.html, dentro de #root y antes de los lienzos del motor."""
+    f = V / "escena/index.html"
+    h = f.read_text(encoding="utf-8")
+    h = re.sub(r"\s*<!-- clips de Blender -->.*?<!-- /clips -->", "", h, flags=re.S)
+    tags = "\n".join(
+        f'      <video class="clip" id="clip-{c["nombre"]}" src="{c["src"]}" data-start="{c["de"]}" data-duration="{round(c["a"] - c["de"], 3)}" '
+        f'data-media-start="0" data-track-index="{i + 1}" muted playsinline '
+        f'style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>' for i, c in enumerate(clips))
+    bloque = f"\n      <!-- clips de Blender -->\n{tags}\n      <!-- /clips -->"
+    m = re.search(r'(<div id="root"[^>]*>)', h)
+    if not m:
+        raise SystemExit("escena/index.html no tiene <div id=\"root\">")
+    h = h[:m.end()] + bloque + h[m.end():]
+    f.write_text(h, encoding="utf-8")
+
+
+def main() -> int:
+    a = argparse.ArgumentParser()
+    a.add_argument("video"); a.add_argument("--fotos", action="store_true"); a.add_argument("--maquinas", type=int, default=2)
+    a.add_argument("--solo", default="")
+    a.add_argument("--montar", action="store_true", help="sin renderizar: rehace clips.json e index.html con los clips que ya hay (para cambiar la infografía)")
+    o = a.parse_args()
+    V = Path(o.video)
+    if not V.is_absolute() and not V.exists():
+        V = RAIZ / "videos" / o.video
+    V = V.resolve()
+    solo = {s.strip() for s in o.solo.split(",") if s.strip()} or None
+    fs, modelo, glb = fichas(V, solo)
+    if not fs:
+        raise SystemExit("no hay planos que hacer")
+    modo = "fotos" if o.fotos else "video"
+    grupos = [] if o.montar else [fs] if o.fotos else _reparte(fs, o.maquinas)
+    if grupos:
+        print(f"{len(fs)} planos ({sum(f['dur'] for f in fs):.1f} s) en {len(grupos)} máquina(s), modo {modo}", flush=True)
+        with ThreadPoolExecutor(len(grupos)) as ex:
+            res = list(ex.map(lambda ig: _lote(V, ig[1], modelo, glb, modo, str(ig[0] + 1)), enumerate(grupos)))
+    else:
+        res = []
+    malos = []
+    if o.fotos:
+        dest = V / "blender/fotos"; dest.mkdir(parents=True, exist_ok=True)
+    else:
+        dest = V / "escena/clips"; dest.mkdir(parents=True, exist_ok=True)
+    for fila, sal in res:
+        print(json.dumps({k: fila.get(k) for k in ("estado", "segundos", "coste", "instancia")}, ensure_ascii=False))
+    for f in ([] if o.montar else fs):
+        n = f["nombre"]; sal = next((s for _, s in res if (s / f"{n}.json").exists()), None)
+        hecho = sal and (sal / (f"{n}.png" if o.fotos else f"{n}.mp4")).exists()
+        if not hecho:
+            malos.append(n); continue
+        if o.fotos:
+            shutil.copy2(sal / f"{n}.png", dest / f"{n}.png")
+        else:
+            shutil.copy2(sal / f"{n}.mp4", dest / f"{n}.mp4"); shutil.copy2(sal / f"{n}.json", dest / f"{n}.json")
+    if not o.fotos:
+        lista = []
+        cj = V / "escena/clips.json"
+        todos, _, _ = fichas(V, None)
+        for f in todos:
+            if (dest / f"{f['nombre']}.mp4").exists():
+                lista.append({"nombre": f["nombre"], "src": f"clips/{f['nombre']}.mp4", "de": f["de"], "a": f["a"],
+                              "anclas": f"clips/{f['nombre']}.json", "hud": f.get("hud", [])})
+        cj.write_text(json.dumps(lista, ensure_ascii=False, indent=1), encoding="utf-8")
+        _index(V, lista)
+        print(f"escena/clips.json: {len(lista)} clips")
+    if malos:
+        print("SIN HACER:", ", ".join(malos), "(mira blender/salidas/*/<nombre>.log)")
+        return 4
+    print("HECHO", dest)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

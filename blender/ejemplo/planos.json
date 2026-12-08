@@ -1,0 +1,149 @@
+{
+ "modelo": "modelo.json",
+ "planos": [
+  {
+   "nombre": "p01",
+   "tipo": "marcha",
+   "camara": "presentacion",
+   "de": 0,
+   "a": 5.5,
+   "llega": [
+    2.0,
+    5.2
+   ],
+   "foto": 4.6
+  },
+  {
+   "nombre": "p02",
+   "tipo": "marcha",
+   "camara": "lateral",
+   "de": 5.5,
+   "a": 9,
+   "velocidad": 0,
+   "soldados": [
+    {
+     "pose": "senala",
+     "x": 0.05,
+     "y": -0.42,
+     "giro": 100
+    }
+   ],
+   "hud": [
+    {
+     "tipo": "grafica",
+     "titulo": "Weight",
+     "unidad": "t",
+     "junto": "soldado0",
+     "y": 0.08,
+     "desde": "+0.3",
+     "barras": [
+      {
+       "texto": "Sherman",
+       "valor": 30
+      },
+      {
+       "texto": "Tiger",
+       "valor": 57
+      },
+      {
+       "texto": "Maus",
+       "valor": 188,
+       "destaca": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "p03",
+   "tipo": "marcha",
+   "camara": "oruga",
+   "de": 9,
+   "a": 12,
+   "velocidad": 2.5
+  },
+  {
+   "nombre": "p04",
+   "tipo": "disparo",
+   "camara": "disparo",
+   "de": 12,
+   "a": 16.5,
+   "torreta": [
+    0.2,
+    1.6,
+    -12
+   ],
+   "canon": [
+    0.6,
+    1.8,
+    3
+   ],
+   "disparo": 14.2,
+   "hud": [
+    {
+     "tipo": "etiqueta",
+     "en": "canon",
+     "texto": "128 mm gun",
+     "sub": "the biggest of the war",
+     "lado": "izq",
+     "desde": "+0.4",
+     "hasta": "+2.1"
+    }
+   ]
+  },
+  {
+   "nombre": "p05",
+   "tipo": "rayosx",
+   "camara": "rayosx",
+   "de": 16.5,
+   "a": 21,
+   "rayos": [
+    0.5,
+    2.2
+   ],
+   "hud": [
+    {
+     "tipo": "etiqueta",
+     "en": "conductor",
+     "texto": "Driver",
+     "lado": "der",
+     "desde": "+2.4"
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "cargador",
+     "texto": "Loader",
+     "lado": "izq",
+     "desde": "+2.8"
+    }
+   ]
+  },
+  {
+   "nombre": "p06",
+   "tipo": "marcha",
+   "camara": "avance",
+   "mundo": "desierto",
+   "de": 21,
+   "a": 24,
+   "velocidad": 2.5
+  },
+  {
+   "nombre": "p07",
+   "tipo": "marcha",
+   "camara": "avance",
+   "mundo": "nieve",
+   "de": 24,
+   "a": 27,
+   "velocidad": 2.5
+  },
+  {
+   "nombre": "p08",
+   "tipo": "marcha",
+   "camara": "avance",
+   "mundo": "agua",
+   "de": 27,
+   "a": 30,
+   "velocidad": 1.5
+  }
+ ]
+}

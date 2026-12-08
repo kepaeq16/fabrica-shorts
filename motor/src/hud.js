@@ -1,5 +1,6 @@
 // Infografía técnica encima de la imagen (un lienzo 2D entre el 3D y los subtítulos): etiquetas con línea guía, cotas,
-// anillos, arcos de ángulo, conos de visión, líneas de tiro, flechas, la ficha técnica, avisos y la vista por la mira.
+// anillos, arcos de ángulo, conos de visión, líneas de tiro, flechas, la ficha técnica, avisos, la vista por la mira y
+// la gráfica de barras que presenta un soldadito (comparar pesos, calibres, blindajes).
 // Los puntos son del mundo 3D y se proyectan con la cámara del fotograma: la infografía va pegada a la máquina.
 // Todo es función del tiempo: cada elemento entra (se dibuja) y sale solo, entre `desde` y `hasta`.
 import * as THREE from './tres.js';
@@ -7,7 +8,7 @@ import { limita, escalon, rad } from './util.js';
 
 export const LETRA_HUD = "'Barlow Condensed', 'Arial Narrow', sans-serif";
 const COLORES = { blanco: '#ffffff', amarillo: '#ffd23f', rojo: '#ff3b30', cian: '#3fd8ff', verde: '#5cf28a', naranja: '#ff8a1f' };
-export const TIPOS_HUD = ['etiqueta', 'cota', 'anillo', 'arco', 'cono', 'linea', 'flecha', 'ficha', 'aviso', 'dato', 'mira'];
+export const TIPOS_HUD = ['etiqueta', 'cota', 'anillo', 'arco', 'cono', 'linea', 'flecha', 'ficha', 'aviso', 'dato', 'mira', 'grafica'];
 const colorDe = (c, porDefecto) => COLORES[c] || c || porDefecto;
 
 export class Hud {
@@ -210,7 +211,35 @@ export class Hud {
     for (let i = 1; i <= 6; i++) { const x = i * r * 0.14; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(cx + sx * x, cy - (i % 2 ? 10 : 18) * u); g.lineTo(cx + sx * x, cy); g.stroke(); } }
     for (let i = 1; i <= 4; i++) { const y = cy + 30 * u + i * r * 0.12; g.beginPath(); g.moveTo(cx - 14 * u, y); g.lineTo(cx + 14 * u, y); g.stroke(); this._texto(String(i * 2), cx + 22 * u, y + 10 * u, { tam: 28, color: c }); }
   }
+  /**
+   * Gráfica de barras horizontales en un panel: `titulo`, `barras: [{ texto, valor, destaca }]`, `unidad` ('T', 'MM'),
+   * `y` (arriba del panel, 0..1), `junto` (un punto del mundo, p. ej. 'soldado0': el panel sale de él con una línea, como
+   * si el soldadito lo enseñara). Las barras crecen al entrar; la que `destaca`, en amarillo y con su cifra grande.
+   */
+  grafica(e, { s, k, a, cam, punto }) {
+    const g = this.g, u = this.u, barras = e.barras || [], n = Math.max(1, barras.length);
+    const x0 = (e.x ?? 0.08) * this.w, an = (e.ancho ?? 0.84) * this.w, y0 = (e.y ?? 0.1) * this.h;
+    const fila = 78 * u, alto = (96 + n * 78 + 20) * u, max = Math.max(...barras.map((b) => +b.valor || 0), 1);
+    if (e.junto) {   // el hilo desde quien lo presenta hasta el panel
+      const [px, py, ok] = this._p(punto(e.junto), cam);
+      if (ok) { this._trazo(colorDe(e.color, COLORES.amarillo), 3, a); g.setLineDash([10 * u, 8 * u]); this._linea([px, py], [Math.min(Math.max(px, x0 + 30 * u), x0 + an - 30 * u), y0 + alto], k); g.setLineDash([]); g_punto(g, px, py, 8 * u * k); }
+    }
+    g.globalAlpha = a * 0.62 * k; g.fillStyle = '#0b0f12'; g.fillRect(x0, y0, an, alto);
+    this._trazo('#ffffff', 3, a); const L = 34 * u * k;
+    for (const [x, y, sx, sy] of [[x0, y0, 1, 1], [x0 + an, y0, -1, 1], [x0, y0 + alto, 1, -1], [x0 + an, y0 + alto, -1, -1]]) { g.beginPath(); g.moveTo(x + sx * L, y); g.lineTo(x, y); g.lineTo(x, y + sy * L); g.stroke(); }
+    g.globalAlpha = a;
+    this._texto(String(e.titulo || '').toUpperCase(), x0 + 30 * u, y0 + 62 * u, { tam: e.tam ?? 54, color: colorDe(e.colorTitulo, COLORES.amarillo) });
+    const xb = x0 + an * 0.36, anB = an * 0.5;
+    barras.forEach((b, i) => {
+      const yb = y0 + (96 + i * 78) * u, kk = limita((s - 0.25 - i * 0.18) / 0.7), crece = 1 - Math.pow(1 - kk, 3);
+      const c = b.destaca ? COLORES.amarillo : colorDe(b.color, 'rgba(255,255,255,0.78)');
+      this._texto(String(b.texto).toUpperCase(), xb - 18 * u, yb + fila * 0.5, { tam: 40, color: b.destaca ? c : '#ffffff', alinea: 'right', base: 'middle' });
+      g.globalAlpha = a; g.fillStyle = c; g.fillRect(xb, yb + fila * 0.18, anB * (+b.valor / max) * crece, fila * 0.62);
+      if (kk > 0.6) this._texto(`${b.valor}${e.unidad ? ' ' + e.unidad : ''}`.toUpperCase(), xb + anB * (+b.valor / max) * crece + 14 * u, yb + fila * 0.5, { tam: b.destaca ? 46 : 36, color: c, base: 'middle' });
+    });
+  }
 }
+
 
 function g_punto(g, x, y, r) { g.beginPath(); g.arc(x, y, Math.max(0, r), 0, 7); g.fill(); }
 

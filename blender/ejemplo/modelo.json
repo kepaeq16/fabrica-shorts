@@ -1,0 +1,3 @@
+{ "glb": "maus.glb", "giro": 90, "largo": null, "calibre_mm": 128,
+  "partes": { "torreta": ["Turret"], "canon": ["Gun"], "casco": ["Hull"], "cadena": ["Material.004"], "ruedas": ["Material.001"] },
+  "camuflaje": ["#ae9a6a", "#4c5634", "#68432f"], "cruz": { "x": -0.9, "z": 1.45 } }

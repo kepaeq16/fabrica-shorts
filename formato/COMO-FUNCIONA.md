@@ -68,6 +68,29 @@ Una frase de **4 a 10 palabras**, en presente, que afirma la rareza sin preparac
 Justo después del gancho, **lo que está en juego** en una frase («Y si deja de hacerlo, pierde la oruga»). Nada de
 preguntas de entrada («Did you know…?»), nada de fechas ni de «In World War Two…» delante: el contexto va después.
 
+### 3.2 bis El gancho de los tanques: «¿Qué tanque es?» (desde el 08-12-2026, lo pidió el dueño del canal)
+
+**Todo vídeo de un tanque empieza igual**, y esa repetición es la marca del canal:
+
+1. **El dato y la pregunta (0 a ~3 s), sin el tanque.** El plano de presentación (`camara: "presentacion"`,
+   `formato/BLENDER.md` § 8): siempre el mismo encuadre, quieto y bajo, de lado sobre un camino **vacío**. La voz dice
+   **un dato raro y verdadero** y pregunta: «This tank weighs 188 tons. Can you guess which one it is?». Nada de silueta
+   (el dueño la vio demasiado fácil): el tanque no se ve hasta que entra.
+2. **Entra el tanque (~3 a 5 s).** En el mismo plano entra rodando por la izquierda y se para en el centro
+   (`llega: [t0, t1]`); la voz dice su nombre cuando aparece: «It's the Maus.»
+3. **El resto**: los rasgos del tanque, cada uno con su explicación: **los soldaditos de la casa lo presentan** (uno al
+   lado del tanque señala y sale una gráfica: el peso contra otros tanques, el calibre, por qué dos cañones, por qué las
+   cadenas tan anchas; `soldados` en la ficha y `grafica` en la infografía), luego **los rayos X** con la tripulación (cuántos
+   eran y dónde iba cada uno) y lo de dentro, y la historia corta (qué fue de él).
+
+**El sitio cambia con el tanque** (`mundo` en `modelo.json` o en cada ficha): el encuadre de la presentación es siempre el
+mismo, pero el fondo es el de donde sirvió: `bosque` (Europa), `desierto` (África del Norte, Oriente Medio), `nieve` (el
+frente del Este en invierno), `agua` (los anfibios, flotando). Un vídeo puede mezclar mundos si la historia lo pide (se
+probó en el bosque y se usó en el desierto).
+
+Aquí la pregunta de entrada sí vale (es el juego del canal); el resto de las reglas del 3.2 siguen: corta, en presente, y
+el dato tiene que ser verdad y tener fuente.
+
 ### 3.3 La estructura (para unos 35 s y 100 palabras)
 
 | Tramo | Segundos | Qué pasa |

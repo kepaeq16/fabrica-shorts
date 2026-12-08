@@ -89,12 +89,46 @@ Cada plano dura 5 s a 30 fps (vertical 1080×1920). Un vídeo de 45 s se monta c
   - El sol en un render de cielo HDRI: que dé desde el lado de la cámara (si no, la máquina sale a contraluz y negra).
   - Los árboles de un solo cono y el suelo liso delatan la prueba: siempre recursos de verdad.
 
-## 7. Cómo encaja en un vídeo
+## 7. Cómo encaja en un vídeo (desde el 08-12-2026, automático)
 
-1. El guion y el plan de planos se hacen como siempre (`COMO-FUNCIONA.md`).
-2. Cada plano de la máquina se marca en el plan como `blender: avance | oruga | rayosx | …` con su duración y lo que se
-   mueve (torreta a la cámara, cañón arriba, escotilla…).
-3. Se copian las escenas a `videos/<nombre>/blender/`, se adaptan a la máquina (§ 3) y a lo que pide cada plano
-   (cámara, tiempos, qué se ve en rayos X) y se renderizan.
-4. Los vídeos de Blender entran en la mezcla como planos ya hechos; encima van los subtítulos y la infografía del motor.
-5. En el `INFORME.md`: qué se cambió en la copia, qué falló y cuánto costó.
+Un vídeo no copia ni toca escenas: describe sus planos y la fábrica los hace con el **kit** (`blender/kit/`: `comun`,
+`tanque`, `bosque`, `rayosx`, `efectos`, `camaras`) y `blender/plano.py`, que sirve para cualquier tanque.
+
+1. **El tanque**: `videos/<n>/blender/modelo.json` (el `.glb` en esa carpeta o en `blender/modelos/`):
+   `{ "glb": "maus.glb", "giro": 90, "largo": 10.1, "calibre_mm": 128, "partes": { "torreta": [...], "canon": [...],
+   "casco": [...], "cadena": [...], "ruedas": [...] }, "camuflaje": ["#..", "#..", "#.."], "cruz": {"x": -0.9, "z": 1.45} }`.
+   Las «partes» son textos que se buscan en el nombre de cada objeto y, si no casan, en el de sus materiales
+   (`python herramientas/modelos.py nodos` para verlos). «largo»: metros reales (si el modelo no viene a escala).
+2. **Los planos**: `videos/<n>/blender/planos.json`, una ficha por plano (ejemplo en `blender/ejemplo/`):
+   - `tipo`: `marcha` (el bosque), `disparo` (el bosque y el disparo), `rayosx` (el estudio, cristal y tripulación),
+     `estudio` (el estudio sin rayos).
+   - `camara`: `presentacion`, `avance`, `oruga`, `lateral`, `frente`, `trasera`, `cenital`, `disparo`, `giro`,
+     `rayosx`, `detalle` (`blender/kit/camaras.py`, todas a la medida del tanque).
+   - `de`, `a`: cuándo suena en el vídeo, en el lenguaje de tiempos del motor (`3.2`, `'p12'`, `'p12f'`, `'p12+0.2'`).
+   - `velocidad` (m/s; 0 parado), `torreta` y `canon` (`[t0, t1, grados]`, segundos desde que empieza el plano),
+     `disparo` (el momento, como `de`), `fuerza`, `rayos` (`[t0, t1]` del barrido), `tripulacion` (roles: conductor,
+     radio, artillero, jefe, cargador), `silueta` (§ 8), `soldados` (`[{pose, x, y, giro}]`: x, y en largos del tanque),
+     `foto` (el segundo de la foto de prueba), `muestras`, `lente`.
+   - `hud`: la infografía del motor pegada al tanque, con anclas `tanque`, `torreta`, `canon`, `casco`, `frontal`,
+     `oruga`, `ruedas`, `motor`, `trasera`, cada rol de la tripulación y `soldado0`…
+3. **Fotos primero**: `python blender/clips.py <n> --fotos` (una máquina, un fotograma por plano en `blender/fotos/`). Se
+   miran. Luego **el vídeo**: `python blender/clips.py <n> [--maquinas 2] [--solo p03]`. Deja `escena/clips/*.mp4` y
+   `*.json` (cámara y anclas por fotograma), `escena/clips.json` y un `<video class="clip">` por clip en
+   `escena/index.html`. El motor esconde su 3D mientras suena un clip y pinta encima la infografía (con la cámara de
+   Blender) y los subtítulos.
+4. Cuesta unos 8 s de máquina por fotograma: un plano de 4 s, unos 16 min de 4090 (≈0,13 $).
+5. En el `INFORME.md`: qué falló y cuánto costó; lo que haya que mejorar del kit, apuntado, no tocado desde el vídeo.
+
+## 8. La presentación de cada tanque y los mundos
+
+- **El plano de presentación** es el mismo en todos los vídeos: `tipo: "marcha"`, `camara: "presentacion"` (quieta,
+  baja, de lado sobre el camino) y `"llega": [t0, t1]`: el camino está vacío mientras la voz dice el dato y la pregunta, y
+  el tanque entra por la izquierda en t0 y frena hasta pararse en el centro en t1 (`distancia`: de dónde sale, en largos
+  del tanque; 1,7 por defecto). La silueta (`silueta`) sigue en el kit, pero el dueño la vio demasiado fácil: no se usa.
+- **Los mundos** (`blender/kit/mundos.py`), por `mundo` en la ficha o en `modelo.json` (por defecto `bosque`):
+  `bosque` (barro, abetos), `desierto` (arena con dunas, grava, piedras, matas secas, sol alto), `nieve` (nieve con
+  roderas de barro, abetos, luz fría), `agua` (mar con olas animadas: el tanque flota hundido `flota` metros, 1,25 por
+  defecto, y cabecea; espuma en la proa y estela). El polvo de las cadenas toma el color de cada mundo. Los recursos de
+  Poly Haven de cada mundo los baja `descargar.py` con varias candidatas por papel (si una falta, la siguiente).
+- **Los soldaditos presentan**: `"soldados": [{"pose": "senala", "x": 0.05, "y": -0.42, "giro": 100}]` pone uno junto
+  al tanque, y la infografía `grafica` con `"junto": "soldado0"` saca de su mano el panel de barras (`motor/API.md`).

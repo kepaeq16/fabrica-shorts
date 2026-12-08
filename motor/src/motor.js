@@ -128,6 +128,8 @@ class Corto {
     for (const [nombre, ad] of Object.entries(def.reparto || {})) this.reparto[nombre] = new Actor(nombre, ad);
     // planos
     this._prepararPlanos();
+    // clips: planos ya renderizados en Blender (vídeos del index.html); aquí solo su tiempo, su cámara y su infografía
+    await this._prepararClips();
     // subtítulos
     this.subtitulos = new Subtitulos(this.lienzoSub, this.ancho, this.alto, this.palabras, { ...(def.subtitulos === false ? { activo: false } : def.subtitulos || {}) });
 
@@ -349,6 +351,14 @@ class Corto {
     if (!this.montado) { this.pendiente = t; return; }
     const t0 = performance.now();
     t = Math.max(0, Math.round(t * 1e6) / 1e6);   // el mismo instante nominal da siempre el mismo número (HyperFrames no siempre lo pasa con los mismos decimales)
+    // un clip de Blender: el lienzo 3D se esconde (debajo está su <video>) y encima van su infografía y los subtítulos
+    const clip = this._clipEn(t);
+    if (clip) {
+      if (this.lienzo.style.visibility !== 'hidden') this.lienzo.style.visibility = 'hidden';
+      this._pintaClip(clip, t); this.subtitulos.pintar(t);
+      this.tiempos.fotograma = Math.round((performance.now() - t0) * 10) / 10; this.t = t; return;
+    }
+    if (this.lienzo.style.visibility === 'hidden') this.lienzo.style.visibility = 'visible';
     const P = this.planos;
     let i = 0; while (i + 1 < P.length && P[i + 1].de <= t) i++;
     const pl = P[i], sig = P[i + 1];
@@ -375,6 +385,56 @@ class Corto {
     this.subtitulos.pintar(t);
     this.tiempos.fotograma = Math.round((performance.now() - t0) * 10) / 10;
     this.t = t;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------------
+  // Clips de Blender. `def.clips` (o './clips.json'): [{ nombre, src, de, a, mediaDe, anclas: 'clips/x.json', hud: [...] }].
+  // El vídeo lo pone HyperFrames (un <video class="clip"> por clip en el index.html, lo escribe blender/clips.py); el
+  // motor, en su tramo, esconde el 3D y pinta la infografía con la cámara de Blender de cada fotograma y sus anclas
+  // ({ fps, fov, cam: [[16 números, columnas]], anclas: { nombre: [[x, y, z], ...] } }, ya en ejes de three: Y arriba).
+  async _prepararClips() {
+    let lista = this.def.clips ?? './clips.json';
+    if (typeof lista === 'string') {
+      const r = await fetch(lista).catch(() => null);
+      if (r && r.ok) { try { lista = await r.json(); } catch (e) { throw new Error(`no puedo leer los clips (${lista}): ${e.message}`); } }
+      else if (this.def.clips) throw new Error(`no encuentro los clips (${this.def.clips})`);
+      else lista = [];
+    }
+    this.clips = [];
+    for (const [i, c] of lista.entries()) {
+      const de = this.tiempo(c.de), a = this.tiempo(c.a, de);
+      if (!(a > de)) throw new Error(`el clip ${i} («${c.nombre}») acaba antes de empezar`);
+      let an = null;
+      if (c.anclas) { try { an = await (await fetch(c.anclas)).json(); } catch (e) { console.warn(`[motor] el clip «${c.nombre}» no tiene anclas legibles (${c.anclas}): sin infografía pegada`); } }
+      const base = { i: 'clip ' + (c.nombre || i), de, a };
+      this.clips.push({ ...c, de, a, mediaDe: c.mediaDe || 0, an, hud: prepararHud(c.hud, (x) => this.tiempo(x, de), base) });
+    }
+    this.clips.sort((x, y) => x.de - y.de);
+  }
+  _clipEn(t) {
+    for (const c of this.clips || []) if (t >= c.de - 1e-6 && t < c.a - 1e-6) return c;
+    return null;
+  }
+  _pintaClip(c, t) {
+    if (!c.hud.length || !c.an || !c.an.cam || !c.an.cam.length) { this.hud.limpiar(); return; }
+    const an = c.an, n = an.cam.length;
+    const f = Math.max(0, Math.min(n - 1, Math.round((t - c.de + c.mediaDe) * (an.fps || this.fps))));
+    const cam = this.camara;
+    cam.matrixWorld.fromArray(an.cam[f]); cam.matrixWorld.decompose(cam.position, cam.quaternion, cam.scale);
+    cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+    cam.fov = an.fov || 40; cam.aspect = this.ancho / this.alto; cam.updateProjectionMatrix();
+    const punto = (x) => {
+      const V = new THREE.Vector3();
+      if (Array.isArray(x)) return V.set(x[0], x[1], x[2]);
+      if (x && typeof x === 'object') { const p = punto(x.en); if (x.mas) p.add(new THREE.Vector3(...x.mas)); return p; }
+      if (typeof x === 'string') {
+        const L = an.anclas || {}, k = L[x] ? x : L[x.split('.').pop()] ? x.split('.').pop() : null;
+        if (!k) throw new Error(`el clip «${c.nombre}» no tiene el ancla «${x}» (tiene: ${Object.keys(L).join(', ')})`);
+        const q = L[k][Math.min(f, L[k].length - 1)]; return V.set(q[0], q[1], q[2]);
+      }
+      throw new Error('punto vacío');
+    };
+    this.hud.pintar(c.hud, t, cam, punto);
   }
 
   /** Mide el coste medio de pintar n fotogramas repartidos por el vídeo (ms). Fuerza a la GPU a terminar cada uno. */

@@ -46,6 +46,23 @@ Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto m
   **No pasa si** hay menos de 12 planos o alguno de más de 4 s.
 - **Puerta 6**: de 8 a 16 efectos mecánicos (metal, engranajes, motor; el clac, el más fuerte) y música de documental,
   ligera. **No pasa si** no hay música o hay menos de 6 efectos.
+- **Si la máquina es un tanque (desde el 08-12-2026), la máquina se hace en Blender y esto manda sobre las puertas 2, 4, 5 y 6:**
+  - Puerta 2: el gancho es el de § 3.2 bis de `COMO-FUNCIONA.md` («¿qué tanque es?»): un dato raro y verdadero con la
+    pregunta sobre el camino vacío, y el nombre del tanque cuando entra en el cuadro (antes de los 5 s).
+  - Puerta 4: además del plan, `V/blender/modelo.json` (el tanque: § 7 de `formato/BLENDER.md`; el `.glb` en
+    `V/blender/`) y `V/blender/planos.json` (una ficha por plano de la máquina). **El primero es siempre la presentación**
+    (`tipo: marcha`, `camara: presentacion`, `llega: [t0, t1]`: el tanque entra al acabar la pregunta y se para con su
+    nombre, de 5 a 6 s). El `mundo` (`bosque`, `desierto`, `nieve`, `agua`) es el de donde sirvió el tanque.
+    Después, de la mitad a dos tercios del vídeo en Blender: `avance`, `oruga`, `disparo` (si el guion habla del cañón),
+    `rayosx` con la tripulación (cuántos eran y dónde iba cada uno) y `soldados` que presentan cada rasgo con una
+    `grafica` (el peso contra otros tanques, el calibre) o señalan la pieza de la que habla la voz; los tiempos,
+    atados a las palabras (`'p12'`). Los planos del motor quedan para lo que no es el tanque (mapas, diagramas, cifras,
+    comparaciones); los clips tapan el motor mientras suenan y llevan su propia infografía (`hud`, con las anclas del tanque).
+  - Puerta 5: `python blender/clips.py V --fotos` y mira `V/blender/fotos/*.png` (¿se reconoce el tanque?, ¿el camino de la presentación está vacío al principio y el tanque se para en el centro?, ¿se ve lo que dice la frase?, ¿ningún símbolo de odio?); corrige las fichas y repite solo
+    las malas (`--solo p03,p05`). Luego `python blender/clips.py V --maquinas 2` (unos 15 min por máquina y 10 s de
+    vídeo) y monta la historia del motor con los clips ya puestos.
+  - Puerta 6: un efecto en cada disparo (cañonazo y eco), motor y cadenas mientras el tanque rueda, el motor que se acerca y la
+    entrada del tanque en la presentación (un golpe grave) y un zumbido del escáner en los rayos X.
 - **Puertas 7 y 8**: los críticos miden con `COMO-FUNCIONA.md` (díselo en su encargo). La descripción sigue el § 8 de esa
   biblia: títulos en inglés, el mecanismo en tres o cuatro frases, una pregunta, los matices, las fuentes y la línea
   «3D animated recreation. Not real footage. Synthetic narration.», y debajo los créditos.
