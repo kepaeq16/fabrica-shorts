@@ -685,6 +685,7 @@ Un lienzo encima de la imagen, pegado al 3D (se proyecta con la cámara de cada 
 | `aviso` | rótulo grande en caja roja: «WHAT IF», «WRONG» | `texto`, `sub`, `y` (0..1) |
 | `dato` | dato grande en blanco: «18 EVER BUILT», «345 KG» | `texto`, `y` |
 | `mira` | la vista por el visor: negro alrededor y retícula | `y`, `radio` |
+| `pregunta` | la pausa para adivinar: un «?» enorme que se balancea, con un anillo que se vacía (cuenta atrás) | `y`, `tam` |
 | `grafica` | barras horizontales en un panel (pesos, calibres, blindajes), que crecen | `titulo`, `barras: [{ texto, valor, destaca }]`, `unidad`, `y`, `x`, `ancho`, `junto` (el punto de quien la presenta: sale una línea de él) |
 
 ```js

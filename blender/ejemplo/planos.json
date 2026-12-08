@@ -62,10 +62,9 @@
    ],
    "hud": [
     {
-     "tipo": "aviso",
-     "texto": "?",
-     "desde": "+3.0",
-     "hasta": "+4.5"
+     "tipo": "pregunta",
+     "desde": "+3.1",
+     "hasta": "+4.6"
     }
    ]
   },

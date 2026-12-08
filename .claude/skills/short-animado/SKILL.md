@@ -52,7 +52,7 @@ Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto m
   - Puerta 4: además del plan, `V/blender/modelo.json` (el tanque: § 7 de `formato/BLENDER.md`; el `.glb` en
     `V/blender/`) y `V/blender/planos.json` (una ficha por plano de la máquina). **El primero es siempre la presentación**
     (`tipo: marcha`, `camara: presentacion`, `llega: [entra, para]`, con «entra» = final de la pregunta + 1,5 s; un
-    soldadito presentador que saluda, piensa en la pausa y se aparta al llegar el tanque; un `aviso` «?» en la pausa).
+    soldadito presentador que saluda, piensa en la pausa y se aparta al llegar el tanque; la infografía `pregunta` (el «?» grande con su cuenta atrás) en la pausa).
     Los soldaditos son la cara del canal: en casi todos los planos, haciendo algo (`acciones`, BLENDER.md § 8). El `mundo` (`bosque`, `desierto`, `nieve`, `agua`) es el de donde sirvió el tanque.
     Después, de la mitad a dos tercios del vídeo en Blender: `avance`, `oruga`, `disparo` (si el guion habla del cañón),
     `rayosx` con la tripulación (cuántos eran y dónde iba cada uno) y `soldados` que presentan cada rasgo con una

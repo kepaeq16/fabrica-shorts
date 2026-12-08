@@ -9,21 +9,22 @@ def _lin(h):
     h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c) + (1.0,)
 
-def _mat(nombre, color, rug=0.38, metal=0.0, ss=0.12):
+def _mat(nombre, color, rug=0.38, metal=0.0, ss=0.12, capa=0.0):
     m = bpy.data.materials.get(nombre)
     if m: return m
     m = bpy.data.materials.new(nombre); m.use_nodes = True
     b = m.node_tree.nodes.get('Principled BSDF')
     b.inputs['Base Color'].default_value = _lin(color); b.inputs['Roughness'].default_value = rug
     b.inputs['Metallic'].default_value = metal
+    if capa: b.inputs['Coat Weight'].default_value = capa; b.inputs['Coat Roughness'].default_value = 0.12   # brillo de juguete
     if ss:
         b.inputs['Subsurface Weight'].default_value = ss; b.inputs['Subsurface Radius'].default_value = (0.05, 0.05, 0.03)
         b.inputs['Subsurface Scale'].default_value = 0.05
     return m
 
-def plastico(principal='#5f8f2c', oscuro='#4a7322', nombre='verde'):
+def plastico(principal='#6aa62e', oscuro='#4f8024', nombre='verde'):
     """Juego de materiales de plástico: cuerpo, piezas oscuras, ojos, pupilas, latón."""
-    return {'cuerpo': _mat(f'pl_{nombre}', principal), 'oscuro': _mat(f'pl_{nombre}_osc', oscuro),
+    return {'cuerpo': _mat(f'pl_{nombre}', principal, 0.3, capa=0.45), 'oscuro': _mat(f'pl_{nombre}_osc', oscuro, 0.34, capa=0.35),
             'blanco': _mat('pl_ojo', '#f4f1e6', 0.25, ss=0), 'negro': _mat('pl_pupila', '#1b1d1a', 0.2, ss=0),
             'laton': _mat('pl_laton', '#c39a45', 0.3, 1.0, 0), 'acero': _mat('pl_acero', '#3a3d40', 0.4, 0.8, 0)}
 

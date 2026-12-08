@@ -8,7 +8,7 @@ import { limita, escalon, rad } from './util.js';
 
 export const LETRA_HUD = "'Barlow Condensed', 'Arial Narrow', sans-serif";
 const COLORES = { blanco: '#ffffff', amarillo: '#ffd23f', rojo: '#ff3b30', cian: '#3fd8ff', verde: '#5cf28a', naranja: '#ff8a1f' };
-export const TIPOS_HUD = ['etiqueta', 'cota', 'anillo', 'arco', 'cono', 'linea', 'flecha', 'ficha', 'aviso', 'dato', 'mira', 'grafica'];
+export const TIPOS_HUD = ['etiqueta', 'cota', 'anillo', 'arco', 'cono', 'linea', 'flecha', 'ficha', 'aviso', 'dato', 'mira', 'grafica', 'pregunta'];
 const colorDe = (c, porDefecto) => COLORES[c] || c || porDefecto;
 
 export class Hud {
@@ -67,7 +67,7 @@ export class Hud {
       const k = 1 - Math.pow(1 - entra, 3);            // trazo (se dibuja)
       if (a <= 0) continue;
       this.vacio = false;
-      try { this[e.tipo](e, { s, k, a, cam, punto }); } catch (err) { console.warn('[motor] hud ' + e.tipo + ': ' + (err && err.message)); }
+      try { this[e.tipo](e, { s, k, a, cam, punto, dur: e.t1 - e.t0 }); } catch (err) { console.warn('[motor] hud ' + e.tipo + ': ' + (err && err.message)); }
       this._fin();
     }
   }
@@ -226,7 +226,7 @@ export class Hud {
       const [px, py, ok] = this._p(punto(e.junto), cam);
       if (ok) {
         hilo = [px, py];
-        if (e.y == null) y0 = Math.max(this.h * 0.06, py - alto - 90 * u);          // encima de la mano
+        if (e.y == null) y0 = this.h * 0.07;          // arriba, en el cielo: no tapa el tanque; el hilo baja hasta la mano
         if (e.x == null) x0 = Math.min(Math.max(px - an * 0.5, this.w * 0.04), this.w * 0.96 - an);
       }
     }
@@ -256,6 +256,25 @@ export class Hud {
       }
     });
     if (e.nota) this._texto(String(e.nota), x0 + 36 * u, y0 + alto - 34 * u, { tam: 34, color: 'rgba(255,255,255,0.85)' });
+    g.restore();
+  }
+
+  /**
+   * La pausa para adivinar: un «?» enorme en el centro (amarillo con borde negro), que entra de golpe, se balancea y
+   * lleva alrededor un anillo que se vacía mientras dura (la cuenta atrás hasta que aparece el tanque). `y` (0..1), `tam`.
+   */
+  pregunta(e, { s, k, a, dur }) {
+    const g = this.g, u = this.u, y = (e.y ?? 0.36) * this.h, x = this.w / 2, R = (e.tam ?? 0.2) * this.h;
+    const esc = Math.min(1, k * 1.4) * (1 + 0.25 * Math.sin(Math.PI * Math.min(1, s / 0.35)) * (s < 0.35 ? 1 : 0));
+    const gira = 0.12 * Math.sin(s * 5.5) * Math.min(1, s * 2);
+    g.save(); g.translate(x, y); g.scale(esc, esc); g.globalAlpha = a;
+    const resto = dur ? Math.max(0, 1 - s / dur) : 1;              // el anillo de la cuenta atrás
+    g.lineWidth = 18 * u; g.strokeStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.arc(0, 0, R * 0.82, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = COLORES.amarillo; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, R * 0.82, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * resto); g.stroke();
+    g.rotate(gira);
+    g.font = `900 ${R * 1.25}px ${LETRA_HUD}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round'; g.lineWidth = 26 * u; g.strokeStyle = '#111'; g.strokeText('?', 0, R * 0.06);
+    g.fillStyle = COLORES.amarillo; g.fillText('?', 0, R * 0.06);
     g.restore();
   }
 }

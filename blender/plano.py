@@ -128,6 +128,24 @@ for f in range(1, NF + 1):
     if temb: p = p + temb(t); m = m + temb(t) * 0.5
     co.location = p; co.keyframe_insert('location', frame=f); mira.location = m; mira.keyframe_insert('location', frame=f)
 
+# los soldaditos, con su propia luz suave desde la cámara (son la cara del canal: siempre bien iluminados)
+if F.get("soldados") and F.get("luz_soldados", True):
+    sc.frame_set(1); bpy.context.view_layer.update()
+    for i in range(len(F["soldados"])):
+        so = bpy.data.objects.get(f"soldado{i}")
+        if not so: continue
+        cpos = co.matrix_world.translation; sp = so.matrix_world.translation + Vector((0, 0, 1.2 * so.scale.z))
+        d = (sp - cpos).length; pos = sp + (cpos - sp).normalized() * min(4.0, d * 0.6) + Vector((0.8, 0, 1.6))
+        l = bpy.data.lights.new(f"luz_soldado{i}", 'AREA'); l.size = 2.5; l.energy = 180 * (pos - sp).length ** 2 / 4
+        l.color = (1.0, 0.97, 0.92); l.cycles.cast_shadow = False
+        lo = bpy.data.objects.new(f"luz_soldado{i}", l); sc.collection.objects.link(lo); lo.location = pos
+        tt = lo.constraints.new('TRACK_TO'); tt.target = so; tt.track_axis = 'TRACK_NEGATIVE_Z'; tt.up_axis = 'UP_Y'
+        try:   # que solo ilumine a ese soldadito (enlace de luz de Cycles), no al tanque ni al suelo
+            lo.light_linking.receiver_collection = bpy.data.collections.new(f"solo_soldado{i}")
+            for ob in [o for o in bpy.data.objects if o.name.startswith(f"soldado{i}_")]:
+                lo.light_linking.receiver_collection.objects.link(ob)
+        except Exception as e: print("sin enlace de luz:", e)
+
 # ---------------------------------------------------------------- anclas y render
 os.makedirs(SAL, exist_ok=True)
 comun.exportar_anclas(sc, NF, FPS, anclas, f"{SAL}/{NOMBRE}.json")
