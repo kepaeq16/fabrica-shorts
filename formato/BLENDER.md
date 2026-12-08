@@ -41,9 +41,12 @@ Cada plano dura 5 s a 30 fps (vertical 1080×1920). Un vídeo de 45 s se monta c
    (`cuelga()`) para que el cañón gire con la torreta.
 5. **Ruedas**: la malla de las ruedas se separa por piezas sueltas y se quedan las que son ruedas (casi redondas y
    delgadas); cada una gira `distancia / radio` sobre su eje Y.
-6. **La cadena**: no se anima la malla; se desliza su textura. Se mide cuánto cambia la V de las UV por metro en el tramo
-   de abajo (regresión, `k_cad`) y se mueve el `Mapping` `rueda_uv` `k × distancia`. Encima van eslabones dibujados con
-   una textura de bandas sobre esas mismas UV, para que el giro se vea.
+6. **La cadena: eslabones de verdad.** Deslizar la textura de la cadena del modelo no vale: el dueño la vio «sólida»,
+   como si no se moviera. La cadena del modelo se esconde y se hace una nueva. De la caja de la cadena de cada lado sale
+   un bucle (tramo de abajo, arco delantero, tramo de arriba y arco trasero, `en_bucle()`), y por él avanzan unos 90
+   eslabones por lado. Cada uno es una malla compartida con teja, garra hacia fuera y diente guía hacia dentro, separados
+   para que se vea el hueco. Llevan una clave lineal en cada fotograma; el tramo de abajo queda quieto respecto al suelo.
+   En el Maus el faldón tapa casi toda la cadena: para enseñarla está el plano `oruga`, a ras de suelo.
 7. **Pintura**: la textura del modelo solo da el detalle (su luminancia); el color es nuestro: camuflaje de tres tonos en
    bandas onduladas, suciedad en los rincones (AO), barro abajo, acero en las aristas gastadas y cruces de balcón en los
    costados. **El camuflaje de la torreta y del cañón usa sus propias coordenadas** (`piv_t`, `piv_c`); si no, el dibujo

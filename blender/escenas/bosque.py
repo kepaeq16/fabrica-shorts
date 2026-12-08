@@ -243,6 +243,57 @@ for o in cadenas:
     else: k = 0.1
     k_cad.append(k); print("CADENA", o.name[-12:], "dv/dx", round(k, 4), "n", len(xs))
 
+paso('eslabones')
+# ---------------------------------------------------------------- la oruga: eslabones que dan la vuelta
+# El bucle de cada lado sale de la caja de la cadena del modelo: tramo de abajo, arco delantero, tramo de arriba y
+# arco trasero. Cada eslabón es un objeto (malla compartida) colgado de la raíz que avanza por el bucle; el tramo de
+# abajo queda quieto respecto al suelo. La cadena original del modelo se esconde.
+ml, Nl, Ll = nuevo("eslabon")
+ol = Nl.new('ShaderNodeOutputMaterial'); bl = Nl.new('ShaderNodeBsdfPrincipled')
+bl.inputs['Metallic'].default_value = 0.7; bl.inputs['Roughness'].default_value = 0.5
+tcl = Nl.new('ShaderNodeTexCoord'); nzl = Nl.new('ShaderNodeTexNoise'); nzl.inputs['Scale'].default_value = 9
+Ll.new(tcl.outputs['Object'], nzl.inputs['Vector'])
+crl = Nl.new('ShaderNodeValToRGB'); e = crl.color_ramp.elements
+e[0].position = 0.42; e[0].color = lin('#6b655c'); e[1].position = 0.62; e[1].color = lin('#3a2e22')
+Ll.new(nzl.outputs['Fac'], crl.inputs['Fac']); Ll.new(crl.outputs['Color'], bl.inputs['Base Color'])
+Ll.new(bl.outputs[0], ol.inputs['Surface'])
+PASO_ESL = 0.2; GROSOR = 0.09
+bucles = []
+vs_cad = [v.co.copy() for o in cadenas for v in o.data.vertices]
+for o in cadenas: o.hide_render = True
+for lado in (-1, 1):
+    pts = [v for v in vs_cad if v.y * lado > 0]
+    if len(pts) < 10: continue
+    x0, x1 = min(v.x for v in pts), max(v.x for v in pts); z0, z1 = min(v.z for v in pts), max(v.z for v in pts)
+    y0, y1 = min(v.y for v in pts), max(v.y for v in pts)
+    r = (z1 - z0 - GROSOR) / 2; zc = (z0 + z1) / 2
+    xf, xr = x1 - r - GROSOR / 2, x0 + r + GROSOR / 2
+    a = xf - xr; Lb = 2 * a + 2 * math.pi * r
+    n = max(8, round(Lb / PASO_ESL)); paso_ = Lb / n
+    bm = bmesh.new(); ancho = (y1 - y0) * 0.96
+    def caja_(c, t):
+        bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation(c) @ Matrix.Diagonal(Vector((t[0], t[1], t[2], 1))))
+    caja_(Vector((0, 0, 0)), (paso_ * 0.8, ancho, GROSOR * 0.7))                          # la teja
+    caja_(Vector((0, 0, -GROSOR * 0.45)), (paso_ * 0.28, ancho * 0.98, GROSOR * 0.35))    # la garra (hacia fuera)
+    caja_(Vector((0, 0, GROSOR * 0.5)), (paso_ * 0.45, ancho * 0.16, GROSOR * 0.6))       # el diente guía (hacia dentro)
+    me_ = bpy.data.meshes.new(f"eslabon_{lado}"); bm.to_mesh(me_); bm.free(); me_.materials.append(ml)
+    objs = []
+    for i in range(n):
+        ob = bpy.data.objects.new(f"eslabon_{lado}_{i}", me_); sc.collection.objects.link(ob); ob.parent = raiz
+        objs.append(ob)
+    bucles.append(dict(x0=xr, xf=xf, zc=zc, r=r, a=a, L=Lb, n=n, paso=paso_, y=(y0 + y1) / 2, objs=objs))
+    print("ORUGA", lado, "largo", round(Lb, 2), "eslabones", n, "radio", round(r, 2))
+def en_bucle(b, s_):
+    s_ = s_ % b['L']; a, r = b['a'], b['r']
+    if s_ < a: return b['x0'] + s_, b['zc'] - r, 0.0                          # abajo, hacia delante
+    s_ -= a
+    if s_ < math.pi * r:                                                         # arco delantero, subiendo
+        u = s_ / r; return b['xf'] + r * math.sin(u), b['zc'] - r * math.cos(u), -u
+    s_ -= math.pi * r
+    if s_ < a: return b['xf'] - s_, b['zc'] + r, -math.pi                      # arriba, hacia atrás
+    s_ -= a; u = s_ / r                                                          # arco trasero, bajando
+    return b['x0'] - r * math.sin(u), b['zc'] + r * math.cos(u), -math.pi - u
+
 paso('mundo')
 # ---------------------------------------------------------------- mundo y campo de pruebas
 w = bpy.data.worlds.new("cielo"); sc.world = w; w.use_nodes = True
@@ -409,6 +460,26 @@ for f in range(1, NF + 1):
     piv_t.rotation_euler = (0, 0, math.radians(-32) * s); piv_t.keyframe_insert('rotation_euler', frame=f)
     e_ = min(max((t - 2.6) / 1.4, 0), 1); e_ = e_ * e_ * (3 - 2 * e_)
     piv_c.rotation_euler = (0, -math.radians(4) * e_, 0); piv_c.keyframe_insert('rotation_euler', frame=f)
+
+paso('oruga_anim')
+for b in bucles:
+    for i, ob in enumerate(b['objs']):
+        ad = ob.animation_data_create(); ac = bpy.data.actions.new(ob.name); ad.action = ac
+        fx = ac.fcurves.new('location', index=0); fy = ac.fcurves.new('location', index=1)
+        fz = ac.fcurves.new('location', index=2); fr = ac.fcurves.new('rotation_euler', index=1)
+        cx, cy, cz, cr = [], [], [], []; prev = None
+        for f in range(1, NF + 1):
+            t = (f - 1) / FPS
+            x, z, ang = en_bucle(b, i * b['paso'] - V * t)
+            if prev is not None:
+                while ang - prev > math.pi: ang -= 2 * math.pi
+                while ang - prev < -math.pi: ang += 2 * math.pi
+            prev = ang
+            cx += [f, x]; cy += [f, b['y']]; cz += [f, z]; cr += [f, ang]
+        for fc, co in ((fx, cx), (fy, cy), (fz, cz), (fr, cr)):
+            fc.keyframe_points.add(NF); fc.keyframe_points.foreach_set('co', co)
+            for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+            fc.update()
 
 paso('polvo')
 # polvo de las cadenas (volumen sin simulación)
