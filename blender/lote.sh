@@ -15,7 +15,9 @@ export DEBIAN_FRONTEND=noninteractive
       && mv blender-4.2.3-linux-x64 blender
   fi
   /root/blender/blender --version | head -1
+  mkdir -p /root/ph && ln -sfn /root/ph /trabajo/ph          # los recursos se quedan en la máquina para el siguiente plano
   SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt /root/blender/4.2/python/bin/python3.11 /trabajo/descargar.py
+  ln -sf /root/ph/cielo*.hdr /trabajo/ 2>/dev/null
   ls -la /trabajo /trabajo/fichas
 } > "$S/preparar.log" 2>&1
 cd /trabajo

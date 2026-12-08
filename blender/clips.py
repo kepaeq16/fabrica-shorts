@@ -101,22 +101,31 @@ def _paquete(fs: list, modelo: dict, glb: Path, destino: Path) -> Path:
     return paq
 
 
-def _lote(V: Path, fs: list, modelo: dict, glb: Path, modo: str, parte: str) -> tuple[dict, Path]:
+def _lote(V: Path, fs: list, modelo: dict, glb: Path, modo: str, parte: str) -> list:
+    """Los planos de un grupo, uno detrás de otro y cada uno en su propio trabajo (la máquina se guarda caliente entre
+    uno y otro): así cada clip se trae en cuanto está, y si la máquina se cae solo se pierde el plano que estaba haciendo
+    (el 08-12-2026 una cuenta sin saldo tiró dos máquinas a la vez y se perdieron 25 minutos de render)."""
     import manos
     manos.PERFIL.update(gpu_ram=23000, dph=1.2)
     _of = manos.ofertas
     manos.ofertas = lambda n=10: [o for o in _of(60) if any(g in str(o.get("gpu_name")) for g in ("4090", "5090"))][:n]
-    sal = V / "blender/salidas" / f"{modo}-{parte}"
-    if sal.exists():
-        shutil.rmtree(sal)
-    sal.mkdir(parents=True)
-    paq = _paquete(fs, modelo, glb, sal)
-    seg = sum(f["dur"] for f in fs)
-    # preparar unos 6 min; cada plano carga su escena (1-2 min); el vídeo, unos 8 s por fotograma a 48 muestras
-    max_min = 8 + len(fs) * 3 + (seg * 30 * 8 / 60 if modo == "video" else 0)
-    fila = manos.correr(paq, f"MODO={modo} bash lote.sh", sal, f"blender-{V.name}"[:50], max_min=min(max_min, 170))
-    paq.unlink(missing_ok=True)
-    return fila, sal
+    hechos = []
+    for f in fs:
+        sal = V / "blender/salidas" / f"{modo}-{parte}" / f["nombre"]
+        if sal.exists():
+            shutil.rmtree(sal)
+        sal.mkdir(parents=True)
+        paq = _paquete([f], modelo, glb, sal)
+        # preparar unos 6 min la primera vez; cargar la escena, 1-2 min; el vídeo, unos 8 s por fotograma a 48 muestras
+        max_min = 12 + (f["dur"] * 30 * 9 / 60 if modo == "video" else 2)
+        try:
+            fila = manos.correr(paq, f"MODO={modo} bash lote.sh", sal, f"blender-{V.name}"[:50], max_min=min(max_min, 120))
+        except Exception as e:               # una máquina que no arranca no tira los demás planos
+            fila = {"estado": f"falló: {e}"[:200]}
+        paq.unlink(missing_ok=True)
+        print(f"{f['nombre']}: {fila.get('estado')} ({fila.get('segundos', '?')} s, {fila.get('coste', '?')} $)", flush=True)
+        hechos.append((fila, sal))
+    return hechos
 
 
 def _reparte(fs: list, n: int) -> list:
@@ -163,7 +172,7 @@ def main() -> int:
     if grupos:
         print(f"{len(fs)} planos ({sum(f['dur'] for f in fs):.1f} s) en {len(grupos)} máquina(s), modo {modo}", flush=True)
         with ThreadPoolExecutor(len(grupos)) as ex:
-            res = list(ex.map(lambda ig: _lote(V, ig[1], modelo, glb, modo, str(ig[0] + 1)), enumerate(grupos)))
+            res = [x for lote in ex.map(lambda ig: _lote(V, ig[1], modelo, glb, modo, str(ig[0] + 1)), enumerate(grupos)) for x in lote]
     else:
         res = []
     malos = []

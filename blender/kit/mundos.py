@@ -100,9 +100,9 @@ def _esparce(sc, nombres, n, minimo, maximo=90, esc=(0.5, 1.4), lado_camara=-1, 
 # ---------------------------------------------------------------- desierto
 def desierto(sc, lado_camara=-1):
     paso('desierto')
-    bosque.cielo(sc, rot_hdri=60, fuerza=1.35, sol_rot=(38, 0, 30), sol_energia=5.0, hdr="/trabajo/cielo_desierto.hdr",
-                 sol_color=(1.0, 0.92, 0.78))
-    _suelo("suelo_desierto", "desierto_suelo", "desierto_camino", '#c9a46a', '#a88a63', tinte=(1.15, 1.0), rodera='#7a6248', dunas=7.0)
+    bosque.cielo(sc, rot_hdri=60, fuerza=0.95, sol_rot=(48, 0, 30), sol_energia=3.4, hdr="/trabajo/cielo_desierto.hdr",
+                 sol_color=(1.0, 0.9, 0.76))
+    _suelo("suelo_desierto", "desierto_suelo", "desierto_camino", '#c9a46a', '#a88a63', tinte=(1.6, 0.72), rodera='#7a6248', dunas=7.0)
     _esparce(sc, ["boulder_01", "rock_09", "rock_07", "namaqualand_boulder_02", "namaqualand_boulder_05"], 70, 9, esc=(0.4, 1.6), lado_camara=lado_camara, hueco=12, z=-0.15)
     _esparce(sc, ["dry_branches_medium_01", "dead_tree_trunk"], 45, 8, esc=(0.6, 1.2), lado_camara=lado_camara)
 

@@ -1,4 +1,4 @@
-# Baja recursos CC0 de Poly Haven a /trabajo/ (en la máquina alquilada), solo los de los mundos que piden los planos
+# Baja recursos CC0 de Poly Haven a /trabajo/ph (en la máquina alquilada; lote.sh lo enlaza a /root/ph, que dura entre trabajos), solo los de los mundos que piden los planos
 # (/trabajo/mundos.txt, una palabra por línea; sin él, el bosque):
 #   modelos glTF 1k → /trabajo/ph/<id>/<id>.gltf · texturas 2k → /trabajo/ph/<papel>/{diff,nor,rough}.jpg
 #   cielos HDRI 4k → /trabajo/cielo_<mundo>.hdr
@@ -66,9 +66,9 @@ for mundo in pedidos:
     for h in M["cielo"]:
         d = ficheros(h)
         if d and "hdri" in d:
-            trabajos.append((d["hdri"]["4k"]["hdr"]["url"], f"/trabajo/cielo_{mundo}.hdr")); print("CIELO", mundo, "=", h); break
+            trabajos.append((d["hdri"]["4k"]["hdr"]["url"], f"{BASE}/cielo_{mundo}.hdr")); print("CIELO", mundo, "=", h); break
     else: print("sin cielo para", mundo)
 with cf.ThreadPoolExecutor(12) as ex: list(ex.map(lambda a: baja(*a), trabajos))
-if os.path.exists("/trabajo/cielo_bosque.hdr") and not os.path.exists("/trabajo/cielo.hdr"):
-    os.link("/trabajo/cielo_bosque.hdr", "/trabajo/cielo.hdr")
+if os.path.exists(f"{BASE}/cielo_bosque.hdr") and not os.path.exists(f"{BASE}/cielo.hdr"):
+    os.link(f"{BASE}/cielo_bosque.hdr", f"{BASE}/cielo.hdr")
 print("POLYHAVEN", len(trabajos), "ficheros,", ", ".join(pedidos))
