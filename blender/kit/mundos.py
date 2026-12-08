@@ -84,6 +84,10 @@ def _carga(nombre):
     for o in [o for o in bpy.data.objects if o not in antes]:
         for c in list(o.users_collection): c.objects.unlink(o)
         col.objects.link(o)
+        for m in [sl.material for sl in getattr(o, "material_slots", []) if sl.material and sl.material.use_nodes]:
+            for n in [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']:   # rocas y plantas nunca son metal
+                for lk in list(n.inputs['Metallic'].links): m.node_tree.links.remove(lk)
+                n.inputs['Metallic'].default_value = 0.0
     return col
 
 def _esparce(sc, nombres, n, minimo, maximo=90, esc=(0.5, 1.4), lado_camara=-1, hueco=18, z=0.0, alto=True):

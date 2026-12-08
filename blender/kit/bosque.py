@@ -98,6 +98,10 @@ def vegetacion(sc, lado_camara=-1, hueco_camara=18):
         for o in [o for o in bpy.data.objects if o not in antes]:
             for c in list(o.users_collection): c.objects.unlink(o)
             col.objects.link(o)
+            for m in [sl.material for sl in getattr(o, "material_slots", []) if sl.material and sl.material.use_nodes]:
+                for n in [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']:   # la vegetación nunca es metal
+                    for lk in list(n.inputs['Metallic'].links): m.node_tree.links.remove(lk)
+                    n.inputs['Metallic'].default_value = 0.0
         return col
     F = {n: carga(n) for n in ("fir_tree_01", "fir_sapling", "fir_sapling_medium", "grass_medium_01", "boulder_01", "dead_tree_trunk", "dry_branches_medium_01")}
     def pon(n, x, y, esc, z=0.0):

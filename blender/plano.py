@@ -135,8 +135,9 @@ if F.get("soldados") and F.get("luz_soldados", True):
         so = bpy.data.objects.get(f"soldado{i}")
         if not so: continue
         cpos = co.matrix_world.translation; sp = so.matrix_world.translation + Vector((0, 0, 1.2 * so.scale.z))
-        d = (sp - cpos).length; pos = sp + (cpos - sp).normalized() * min(4.0, d * 0.6) + Vector((0.8, 0, 1.6))
-        l = bpy.data.lights.new(f"luz_soldado{i}", 'AREA'); l.size = 2.5; l.energy = 180 * (pos - sp).length ** 2 / 4
+        d = (sp - cpos).length; v = (cpos - sp).normalized(); lado = Vector((v.y, -v.x, 0)).normalized()
+        pos = sp + v * min(4.0, d * 0.6) + lado * 2.0 + Vector((0, 0, 1.8))   # de lado y por arriba: que tenga volumen
+        l = bpy.data.lights.new(f"luz_soldado{i}", 'AREA'); l.size = 2.5; l.energy = 70 * (pos - sp).length ** 2 / 4
         l.color = (1.0, 0.97, 0.92); l.cycles.cast_shadow = False
         lo = bpy.data.objects.new(f"luz_soldado{i}", l); sc.collection.objects.link(lo); lo.location = pos
         tt = lo.constraints.new('TRACK_TO'); tt.target = so; tt.track_axis = 'TRACK_NEGATIVE_Z'; tt.up_axis = 'UP_Y'
