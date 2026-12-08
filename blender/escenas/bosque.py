@@ -579,7 +579,7 @@ ct = sc.node_tree; ct.nodes.clear()
 rl = ct.nodes.new('CompositorNodeRLayers'); co_ = ct.nodes.new('CompositorNodeComposite')
 sc.view_layers[0].use_pass_z = True
 mr = ct.nodes.new('CompositorNodeMapRange'); mr.inputs['From Min'].default_value = 25; mr.inputs['From Max'].default_value = 220
-mr.inputs['To Min'].default_value = 0; mr.inputs['To Max'].default_value = 0.55; mr.use_clamp = True
+mr.inputs['To Min'].default_value = 0; mr.inputs['To Max'].default_value = 0.3; mr.use_clamp = True
 ct.links.new(rl.outputs['Depth'], mr.inputs['Value'])
 cielo_m = ct.nodes.new('CompositorNodeMath'); cielo_m.operation = 'LESS_THAN'; cielo_m.inputs[1].default_value = 800
 ct.links.new(rl.outputs['Depth'], cielo_m.inputs[0])
@@ -588,7 +588,13 @@ ct.links.new(mr.outputs[0], fm.inputs[0]); ct.links.new(cielo_m.outputs[0], fm.i
 bru = ct.nodes.new('CompositorNodeMixRGB'); bru.inputs[2].default_value = (0.62, 0.70, 0.80, 1)
 ct.links.new(fm.outputs[0], bru.inputs[0]); ct.links.new(rl.outputs['Image'], bru.inputs[1])
 gl = ct.nodes.new('CompositorNodeGlare'); gl.glare_type = 'FOG_GLOW'; gl.quality = 'MEDIUM'; gl.mix = -0.85; gl.threshold = 0.9
-ct.links.new(bru.outputs[0], gl.inputs['Image']); ct.links.new(gl.outputs['Image'], co_.inputs['Image'])
+ct.links.new(bru.outputs[0], gl.inputs['Image'])
+# más color: saturación y un punto cálido (el dueño lo veía «muy gris»)
+hs = ct.nodes.new('CompositorNodeHueSat'); hs.inputs['Saturation'].default_value = 1.3; hs.inputs['Value'].default_value = 1.04
+cb = ct.nodes.new('CompositorNodeColorBalance'); cb.correction_method = 'LIFT_GAMMA_GAIN'
+cb.gain = (1.05, 1.0, 0.93); cb.lift = (1.0, 1.0, 1.02)
+ct.links.new(gl.outputs['Image'], hs.inputs['Image']); ct.links.new(hs.outputs['Image'], cb.inputs['Image'])
+ct.links.new(cb.outputs['Image'], co_.inputs['Image'])
 sc.frame_start, sc.frame_end = 1, NF
 os.makedirs(SAL, exist_ok=True)
 if MODO == "fotos":
