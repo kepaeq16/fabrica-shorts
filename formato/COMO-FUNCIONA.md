@@ -120,6 +120,8 @@ ayuda). **De 80 a 120 palabras** para 30-40 s. Con más de 125 se pasa de 45 s; 
 
 ## 5. La imagen
 
+**Desde el 08-12-2026 los planos de la máquina se hacen en Blender** (avance por el bosque, primer plano de la oruga, rayos X en el estudio): la receta, los planos que ya existen y cómo se prepara una máquina nueva están en `formato/BLENDER.md`. El motor se queda para la infografía, los rótulos, los diagramas y lo que no es la máquina. El estilo es **un punto de dibujo**: modelos de detalle medio, tipo videojuego, colores algo apagados y la tripulación hecha con nuestro soldadito de juguete.
+
 Desde el 07-12-2026 este formato va en el **modo realista** del motor (`motor/API.md` § 15): `crearCorto({ estilo:
 'realista', ... })`. La referencia visual es un segundo canal de animaciones 3D de tanques, estudiado en privado (sus Shorts
 pasaron de 1 a 7 millones de visualizaciones en su primer mes): **realismo técnico estilizado**, unos dos tercios de render
@@ -142,8 +144,8 @@ rótulos), y el canal no se nombra nunca.
   máquina quieta de principio a fin es un fallo.
 - **Insignias**: las del modelo, si son las de su ejército y no son de odio; **nunca esvásticas ni símbolos de odio**,
   aunque la máquina los llevara (se tapa la pieza con `ocultar` o se elige otro modelo). Sin logotipos de terceros.
-- Lo de dentro (tripulación, munición, mecanismo) son **maniquíes** (`maniqui`, sin cara, con uniforme de color neutro) y
-  piezas sencillas del kit o propias, colocadas en su sitio real.
+- Lo de dentro: la **tripulación es nuestro soldadito** (`blender/personaje.py`; de cristal esmerilado en los rayos X) y
+  el mecanismo, piezas sencillas colocadas en su sitio real (`formato/BLENDER.md` § 5).
 
 ### 5.2 Los mundos: a pleno día, con color
 
@@ -181,8 +183,8 @@ rótulos), y el canal no se nombra nunca.
 - **Luz de día y color vivo**: cielos azules con nubes, sol cálido, contraluz que recorta la máquina; las luces del modo
   realista ya traen la saturación y la exposición subidas. Nada de fondos negros ni grises, ni de gradaciones lavadas: el
   pulgar se para con color. Los acentos (resaltes, flujo, rótulos) en cian, naranja y amarillo saturados.
-- Realista no es dibujo: los colores son los de la cosa de verdad (verde oliva, gris naval, cielo, hierba), pero limpios
-  y luminosos, como un anuncio, no como un documental antiguo.
+- Ni foto ni juguete: los colores son los de la cosa de verdad (verde oliva, gris naval, cielo, hierba), limpios y algo
+  apagados en la Segunda Guerra Mundial; los modelos, de detalle medio, con un punto de dibujo que case con el soldadito.
 - Nada de sangre, heridos ni muertos; ningún combate contra personas. Cuando el guion habla de un impacto o una explosión,
   se ve contra un edificio, un blanco de pruebas o una máquina vacía, con `humo`, `polvo` y `chispas`, nunca con gente.
 
