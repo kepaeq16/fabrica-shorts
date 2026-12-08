@@ -48,11 +48,12 @@ Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto m
   ligera. **No pasa si** no hay música o hay menos de 6 efectos.
 - **Si la máquina es un tanque (desde el 08-12-2026), la máquina se hace en Blender y esto manda sobre las puertas 2, 4, 5 y 6:**
   - Puerta 2: el gancho es el de § 3.2 bis de `COMO-FUNCIONA.md` («¿qué tanque es?»): un dato raro y verdadero con la
-    pregunta sobre el camino vacío, y el nombre del tanque cuando entra en el cuadro (antes de los 5 s).
+    pregunta sobre el camino vacío, una pausa de 1,5 s para adivinar (el tanque aún no se ve) y el nombre cuando entra.
   - Puerta 4: además del plan, `V/blender/modelo.json` (el tanque: § 7 de `formato/BLENDER.md`; el `.glb` en
     `V/blender/`) y `V/blender/planos.json` (una ficha por plano de la máquina). **El primero es siempre la presentación**
-    (`tipo: marcha`, `camara: presentacion`, `llega: [t0, t1]`: el tanque entra al acabar la pregunta y se para con su
-    nombre, de 5 a 6 s). El `mundo` (`bosque`, `desierto`, `nieve`, `agua`) es el de donde sirvió el tanque.
+    (`tipo: marcha`, `camara: presentacion`, `llega: [entra, para]`, con «entra» = final de la pregunta + 1,5 s; un
+    soldadito presentador que saluda, piensa en la pausa y se aparta al llegar el tanque; un `aviso` «?» en la pausa).
+    Los soldaditos son la cara del canal: en casi todos los planos, haciendo algo (`acciones`, BLENDER.md § 8). El `mundo` (`bosque`, `desierto`, `nieve`, `agua`) es el de donde sirvió el tanque.
     Después, de la mitad a dos tercios del vídeo en Blender: `avance`, `oruga`, `disparo` (si el guion habla del cañón),
     `rayosx` con la tripulación (cuántos eran y dónde iba cada uno) y `soldados` que presentan cada rasgo con una
     `grafica` (el peso contra otros tanques, el calibre) o señalan la pieza de la que habla la voz; los tiempos,

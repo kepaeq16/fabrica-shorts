@@ -76,12 +76,20 @@ preguntas de entrada («Did you know…?»), nada de fechas ni de «In World War
    `formato/BLENDER.md` § 8): siempre el mismo encuadre, quieto y bajo, de lado sobre un camino **vacío**. La voz dice
    **un dato raro y verdadero** y pregunta: «This tank weighs 188 tons. Can you guess which one it is?». Nada de silueta
    (el dueño la vio demasiado fácil): el tanque no se ve hasta que entra.
-2. **Entra el tanque (~3 a 5 s).** En el mismo plano entra rodando por la izquierda y se para en el centro
-   (`llega: [t0, t1]`); la voz dice su nombre cuando aparece: «It's the Maus.»
-3. **El resto**: los rasgos del tanque, cada uno con su explicación: **los soldaditos de la casa lo presentan** (uno al
+2. **La pausa para adivinar (~1,5 s).** Después de la pregunta, silencio: el camino sigue vacío, el soldadito se rasca
+   el casco (`piensa`) y sale un «?» grande. El que mira tiene que tener tiempo de pensar su respuesta: **el tanque no
+   asoma ni un centímetro antes** (lo pidió el dueño: en la primera prueba se veía antes de acabar la pregunta).
+3. **Entra el tanque.** Por la izquierda, rodando, y se para en el centro (`llega: [entra, para]`); el soldadito da un
+   salto, se aparta y lo presenta con la mano; la voz dice su nombre cuando aparece: «It's the Maus.»
+4. **El resto**: los rasgos del tanque, cada uno con su explicación: **los soldaditos de la casa lo presentan** (uno al
    lado del tanque señala y sale una gráfica: el peso contra otros tanques, el calibre, por qué dos cañones, por qué las
    cadenas tan anchas; `soldados` en la ficha y `grafica` en la infografía), luego **los rayos X** con la tripulación (cuántos
    eran y dónde iba cada uno) y lo de dentro, y la historia corta (qué fue de él).
+
+**Los soldaditos son la cara del canal** (lo pidió el dueño): salen en casi todos los planos y hacen cosas, no posan.
+Uno presenta el vídeo desde el camino (saluda, pregunta con las manos, piensa, se aparta cuando llega el tanque), otros
+señalan la pieza de la que se habla, enseñan las gráficas, van dentro en los rayos X y celebran o saludan al final.
+Siempre el mismo muñeco (casco grande, ojos redondos, verde plástico), para que se le reconozca de un vídeo a otro.
 
 **El sitio cambia con el tanque** (`mundo` en `modelo.json` o en cada ficha): el encuadre de la presentación es siempre el
 mismo, pero el fondo es el de donde sirvió: `bosque` (Europa), `desierto` (África del Norte, Oriente Medio), `nieve` (el

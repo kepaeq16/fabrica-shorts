@@ -33,14 +33,18 @@ tq.pintar()
 # ---------------------------------------------------------------- el movimiento
 V = float(F.get("velocidad", 2.5 if TIPO == "marcha" else 0.0))
 from comun import suave
-LLEGA = F.get("llega")             # [t0, t1]: el tanque entra en el cuadro y se para en x = 0 (la presentación)
+LLEGA = F.get("llega")             # [entra, para]: el tanque entra en el cuadro en «entra» y se para en x = 0 en «para»
 if LLEGA:
-    D = float(F.get("distancia", 1.7)) * (tq.hi.x - tq.lo.x); t0_, t1_ = float(LLEGA[0]), float(LLEGA[1])
-    def x_de(t):   # avanza a velocidad constante y frena al final (el último tercio), para quedarse quieto en 0
-        u = max(0.0, min(1.0, (t - t0_) / max(1e-3, t1_ - t0_)))
-        a, k = 0.6, 1 / 0.8          # velocidad fija hasta el 60 %, luego frena en línea recta hasta pararse
-        p_ = u * k if u < a else k * (a + (u - a) - (u - a) ** 2 / (2 * (1 - a)))
-        return -D + D * p_
+    Lt_ = tq.hi.x - tq.lo.x
+    # el borde izquierdo del cuadro de la presentación, en el camino (con un margen): el morro aparece justo ahí en «entra»
+    XB = -float(F.get("borde", 0.95)) * Lt_; t0_, t1_ = float(LLEGA[0]), float(LLEGA[1])
+    a_, k_ = 0.55, 1 / (0.55 + 0.45 / 2)            # velocidad fija el 55 % del tramo, luego frena en línea recta
+    v_ = -XB * k_ / max(1e-3, t1_ - t0_)            # la velocidad de crucero (m/s)
+    def x_de(t):
+        if t <= t0_: return XB - v_ * (t0_ - t)     # aún fuera del cuadro, ya rodando
+        u = min(1.0, (t - t0_) / max(1e-3, t1_ - t0_))
+        p_ = u * k_ if u < a_ else k_ * (a_ + (u - a_) - (u - a_) ** 2 / (2 * (1 - a_)))
+        return XB - XB * p_
     X0 = 0.0
 else:
     X0 = -V * DUR * 0.45
@@ -93,12 +97,27 @@ if F.get("silueta") is not None and F.get("silueta") is not False:
 # los soldaditos de la casa junto al tanque: [{"pose": "senala", "x": 0.3, "y": -0.9, "giro": 120}]
 # x, y: en largos del tanque desde su centro al empezar (y < 0: el lado de la cámara); giro en grados (0: mira a +X)
 if F.get("soldados"):
+    # los soldaditos de la casa, la cara del canal. Cada uno: {"pose": "firmes", "x": 0.3, "y": -0.6, "giro": -90,
+    # "alto": 2.2, "acciones": [{"t": 0.2, "hace": "saluda"}, {"t": 2, "hace": "mira", "a": "tanque"},
+    # {"t": 3, "hace": "camina", "a": [0.5, -0.6], "dur": 1}, {"t": 4.2, "hace": "senala"}]}
+    # x, y (también en «camina» y «mira») en largos del tanque desde donde se para; «a»: "camara", "tanque" o [x, y]
     import personaje
-    Lt = tq.hi.x - tq.lo.x; mats = personaje.plastico()
+    Lt = tq.hi.x - tq.lo.x; mats = personaje.plastico(); fcam = camaras.presets(tq)[CAM][1]
     for i, s_ in enumerate(F["soldados"]):
-        so = personaje.soldadito(f"soldado{i}", pose=s_.get("pose", "senala"), mats=mats, alto=float(s_.get("alto", 1.75)),
-                                 loc=(X0 + s_.get("x", 0.3) * Lt, s_.get("y", -0.9) * Lt, 0), giro=math.radians(s_.get("giro", 110)))
-        anclas[f"soldado{i}"] = (lambda so=so: so.matrix_world @ Vector((0.32, -0.46, 1.72)))
+        acc = s_.get("acciones") or ([{"t": 0.0, "hace": s_.get("pose", "senala")}] if s_.get("pose", "senala") != "firmes" else [])
+        sentado = s_.get("pose") in ("sentado", "volante", "cargando")
+        so = personaje.soldadito(f"soldado{i}", pose="firmes" if not sentado else s_["pose"], mats=mats,
+                                 alto=float(s_.get("alto", 2.2)), loc=(X0 + s_.get("x", 0.3) * Lt, s_.get("y", -0.6) * Lt, 0),
+                                 giro=math.radians(s_.get("giro", -90)), animable=not sentado)
+        if not sentado:
+            for a in acc:   # puntos en largos del tanque → metros; "tanque": el tanque en ese momento
+                if isinstance(a.get("a"), list): a["a"] = [X0 + a["a"][0] * Lt, a["a"][1] * Lt]
+                elif a.get("a") == "tanque": a["a"] = [x_de(float(a.get("t", 0))), 0.0]
+            personaje.actuar(so, acc, FPS, NF, mira_a=lambda f: tuple(fcam((f - 1) / FPS, (f - 1) / FPS / DUR, x_de((f - 1) / FPS))[0][:2]))
+            anclas[f"soldado{i}"] = (lambda so=so: personaje.mano(so, -1))
+        else:
+            anclas[f"soldado{i}"] = (lambda so=so: so.matrix_world @ Vector((0.3, 0, 1.4)))
+        anclas[f"soldado{i}_cabeza"] = (lambda so=so: so.matrix_world @ Vector((0, 0, 2.0)))
 
 # ---------------------------------------------------------------- la cámara
 paso('camara')

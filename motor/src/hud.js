@@ -212,31 +212,51 @@ export class Hud {
     for (let i = 1; i <= 4; i++) { const y = cy + 30 * u + i * r * 0.12; g.beginPath(); g.moveTo(cx - 14 * u, y); g.lineTo(cx + 14 * u, y); g.stroke(); this._texto(String(i * 2), cx + 22 * u, y + 10 * u, { tam: 28, color: c }); }
   }
   /**
-   * Gráfica de barras horizontales en un panel: `titulo`, `barras: [{ texto, valor, destaca }]`, `unidad` ('T', 'MM'),
-   * `y` (arriba del panel, 0..1), `junto` (un punto del mundo, p. ej. 'soldado0': el panel sale de él con una línea, como
-   * si el soldadito lo enseñara). Las barras crecen al entrar; la que `destaca`, en amarillo y con su cifra grande.
+   * Gráfica de barras que presenta un soldadito: `titulo`, `barras: [{ texto, valor, destaca }]`, `unidad` ('t', 'mm'),
+   * `junto` (el punto de quien la presenta, p. ej. 'soldado0': sin `y`, el panel sale justo encima de su mano, con un
+   * hilo hasta ella), `y`/`x`/`ancho` (0..1, para fijarlo), `nota` (una línea debajo). Entra con un salto, las barras
+   * crecen una tras otra y sus cifras cuentan hacia arriba; la que `destaca`, en amarillo, grande y latiendo.
    */
   grafica(e, { s, k, a, cam, punto }) {
     const g = this.g, u = this.u, barras = e.barras || [], n = Math.max(1, barras.length);
-    const x0 = (e.x ?? 0.08) * this.w, an = (e.ancho ?? 0.84) * this.w, y0 = (e.y ?? 0.1) * this.h;
-    const fila = 78 * u, alto = (96 + n * 78 + 20) * u, max = Math.max(...barras.map((b) => +b.valor || 0), 1);
-    if (e.junto) {   // el hilo desde quien lo presenta hasta el panel
+    const an = (e.ancho ?? 0.8) * this.w, fila = 92 * u, alto = (112 + n * 92 + (e.nota ? 56 : 0) + 24) * u;
+    const max = Math.max(...barras.map((b) => +b.valor || 0), 1);
+    let x0 = (e.x ?? 0.1) * this.w, y0 = (e.y ?? 0.08) * this.h, hilo = null;
+    if (e.junto) {
       const [px, py, ok] = this._p(punto(e.junto), cam);
-      if (ok) { this._trazo(colorDe(e.color, COLORES.amarillo), 3, a); g.setLineDash([10 * u, 8 * u]); this._linea([px, py], [Math.min(Math.max(px, x0 + 30 * u), x0 + an - 30 * u), y0 + alto], k); g.setLineDash([]); g_punto(g, px, py, 8 * u * k); }
+      if (ok) {
+        hilo = [px, py];
+        if (e.y == null) y0 = Math.max(this.h * 0.06, py - alto - 90 * u);          // encima de la mano
+        if (e.x == null) x0 = Math.min(Math.max(px - an * 0.5, this.w * 0.04), this.w * 0.96 - an);
+      }
     }
-    g.globalAlpha = a * 0.62 * k; g.fillStyle = '#0b0f12'; g.fillRect(x0, y0, an, alto);
-    this._trazo('#ffffff', 3, a); const L = 34 * u * k;
-    for (const [x, y, sx, sy] of [[x0, y0, 1, 1], [x0 + an, y0, -1, 1], [x0, y0 + alto, 1, -1], [x0 + an, y0 + alto, -1, -1]]) { g.beginPath(); g.moveTo(x + sx * L, y); g.lineTo(x, y); g.lineTo(x, y + sy * L); g.stroke(); }
-    g.globalAlpha = a;
-    this._texto(String(e.titulo || '').toUpperCase(), x0 + 30 * u, y0 + 62 * u, { tam: e.tam ?? 54, color: colorDe(e.colorTitulo, COLORES.amarillo) });
-    const xb = x0 + an * 0.36, anB = an * 0.5;
+    // entrada con salto: crece desde la mano con un rebote
+    const pop = k >= 1 ? 1 : 1 + 0.12 * Math.sin(Math.PI * k) - 0.12 * (1 - k);
+    const cx = hilo ? hilo[0] : x0 + an / 2, cy = hilo ? hilo[1] : y0 + alto;
+    g.save(); g.translate(cx, cy); g.scale(pop * Math.min(1, k * 1.6), pop * Math.min(1, k * 1.6)); g.translate(-cx, -cy);
+    if (hilo) { this._trazo(COLORES.amarillo, 4, a); g.setLineDash([12 * u, 9 * u]); this._linea(hilo, [Math.min(Math.max(hilo[0], x0 + 40 * u), x0 + an - 40 * u), y0 + alto], 1); g.setLineDash([]); g_punto(g, hilo[0], hilo[1], 10 * u); }
+    const r = 28 * u;
+    g.globalAlpha = a * 0.78; g.fillStyle = '#0b0f12';
+    g.beginPath(); g.roundRect ? g.roundRect(x0, y0, an, alto, r) : g.rect(x0, y0, an, alto); g.fill();
+    g.globalAlpha = a; g.lineWidth = 5 * u; g.strokeStyle = COLORES.amarillo;
+    g.beginPath(); g.roundRect ? g.roundRect(x0, y0, an, alto, r) : g.rect(x0, y0, an, alto); g.stroke();
+    this._texto(String(e.titulo || '').toUpperCase(), x0 + 36 * u, y0 + 76 * u, { tam: e.tam ?? 64, color: colorDe(e.colorTitulo, COLORES.amarillo), peso: 800 });
+    const xb = x0 + an * 0.34, anB = an * 0.5;
     barras.forEach((b, i) => {
-      const yb = y0 + (96 + i * 78) * u, kk = limita((s - 0.25 - i * 0.18) / 0.7), crece = 1 - Math.pow(1 - kk, 3);
-      const c = b.destaca ? COLORES.amarillo : colorDe(b.color, 'rgba(255,255,255,0.78)');
-      this._texto(String(b.texto).toUpperCase(), xb - 18 * u, yb + fila * 0.5, { tam: 40, color: b.destaca ? c : '#ffffff', alinea: 'right', base: 'middle' });
-      g.globalAlpha = a; g.fillStyle = c; g.fillRect(xb, yb + fila * 0.18, anB * (+b.valor / max) * crece, fila * 0.62);
-      if (kk > 0.6) this._texto(`${b.valor}${e.unidad ? ' ' + e.unidad : ''}`.toUpperCase(), xb + anB * (+b.valor / max) * crece + 14 * u, yb + fila * 0.5, { tam: b.destaca ? 46 : 36, color: c, base: 'middle' });
+      const yb = y0 + (108 + i * 92) * u, kk = limita((s - 0.2 - i * 0.22) / 0.6), crece = 1 - Math.pow(1 - kk, 3);
+      const c = b.destaca ? COLORES.amarillo : colorDe(b.color, 'rgba(255,255,255,0.82)');
+      const late = b.destaca && kk >= 1 ? 1 + 0.06 * Math.sin(s * 9) : 1;
+      this._texto(String(b.texto).toUpperCase(), xb - 22 * u, yb + fila * 0.5, { tam: b.destaca ? 50 : 44, color: b.destaca ? c : '#ffffff', alinea: 'right', base: 'middle', peso: 700 });
+      const w = anB * (+b.valor / max) * crece, hB = fila * 0.62 * late;
+      g.globalAlpha = a; g.fillStyle = c;
+      g.beginPath(); g.roundRect ? g.roundRect(xb, yb + (fila - hB) / 2, Math.max(w, 2), hB, hB / 2) : g.rect(xb, yb + (fila - hB) / 2, w, hB); g.fill();
+      if (kk > 0.05) {
+        const v = +b.valor, cuenta = Number.isInteger(v) ? Math.round(v * crece) : (v * crece).toFixed(1);
+        this._texto(`${cuenta}${e.unidad ? ' ' + e.unidad : ''}`.toUpperCase(), xb + w + 16 * u, yb + fila * 0.5, { tam: b.destaca ? 56 : 42, color: c, base: 'middle', peso: 800 });
+      }
     });
+    if (e.nota) this._texto(String(e.nota), x0 + 36 * u, y0 + alto - 34 * u, { tam: 34, color: 'rgba(255,255,255,0.85)' });
+    g.restore();
   }
 }
 

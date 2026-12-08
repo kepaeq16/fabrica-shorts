@@ -130,5 +130,14 @@ Un vídeo no copia ni toca escenas: describe sus planos y la fábrica los hace c
   roderas de barro, abetos, luz fría), `agua` (mar con olas animadas: el tanque flota hundido `flota` metros, 1,25 por
   defecto, y cabecea; espuma en la proa y estela). El polvo de las cadenas toma el color de cada mundo. Los recursos de
   Poly Haven de cada mundo los baja `descargar.py` con varias candidatas por papel (si una falta, la siguiente).
-- **Los soldaditos presentan**: `"soldados": [{"pose": "senala", "x": 0.05, "y": -0.42, "giro": 100}]` pone uno junto
-  al tanque, y la infografía `grafica` con `"junto": "soldado0"` saca de su mano el panel de barras (`motor/API.md`).
+- **El tanque no se ve hasta después de la pausa**: `llega: [entra, para]` hace que el morro asome por el borde justo en
+  «entra» (rueda fuera de cuadro desde antes) y se pare en el centro en «para». «entra» = el final de la pregunta + 1,5 s.
+- **Los soldaditos actúan** (la cara del canal): `"soldados": [{"x": 0.16, "y": -0.6, "giro": -90, "alto": 2.2,
+  "acciones": [{"t": 0.2, "hace": "saluda"}, {"t": 1.6, "hace": "presenta"}, {"t": 3, "hace": "piensa"},
+  {"t": 4.3, "hace": "mira", "a": "tanque"}, {"t": 4.5, "hace": "salta"}, {"t": 5.2, "hace": "camina", "a": [0.32, -0.82],
+  "dur": 0.8}, {"t": 6.4, "hace": "presenta"}]}]` (x, y en largos del tanque desde donde se para; `giro` -90 mira a la
+  cámara). Gestos: `saluda` (agita la mano), `presenta` (la mano abierta hacia un lado), `senala`, `piensa`, `jarras`,
+  `arriba` (celebra a saltos), `saludo_militar`, `firmes`; y `salta`, `mira` (`"camara"`, `"tanque"` o [x, y]),
+  `camina` (a saltitos, como un juguete). Sentados (`pose`: `sentado`, `volante`, `cargando`) no se animan.
+  La infografía `grafica` con `"junto": "soldado0"` sale encima de su mano (anclas `soldadoN` = la mano derecha,
+  `soldadoN_cabeza`).

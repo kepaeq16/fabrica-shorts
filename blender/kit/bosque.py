@@ -116,7 +116,9 @@ def vegetacion(sc, lado_camara=-1, hueco_camara=18):
         x, y = fuera(9)
         if not cerca(y): pon(random.choice(["fir_sapling", "fir_sapling_medium"]), x, y, random.uniform(0.8, 1.6))
     for i in range(13000):
-        s = random.choice((-1, 1)); pon("grass_medium_01", random.uniform(-40, 70), s * min(30, 5.0 + abs(random.gauss(0, 6))), random.uniform(0.7, 1.4))
+        s = random.choice((-1, 1)); y = s * min(30, 5.0 + abs(random.gauss(0, 6)))
+        if 0 < y * lado_camara and abs(y) > 8.5 and random.random() < 0.85: continue   # delante de la cámara, poca hierba (no tapa el plano)
+        pon("grass_medium_01", random.uniform(-40, 70), y, random.uniform(0.7, 1.4))
     for i in range(40): x, y = fuera(7); pon("boulder_01", x, y, random.uniform(0.3, 1.2), z=-0.1)
     for i in range(14):
         x, y = fuera(8)

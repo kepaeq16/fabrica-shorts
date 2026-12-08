@@ -6,26 +6,96 @@
    "tipo": "marcha",
    "camara": "presentacion",
    "de": 0,
-   "a": 5.5,
+   "a": 7.5,
    "llega": [
-    2.0,
-    5.2
+    4.5,
+    7.0
    ],
-   "foto": 4.6
+   "foto": 3.2,
+   "soldados": [
+    {
+     "x": 0.16,
+     "y": -0.6,
+     "giro": -90,
+     "acciones": [
+      {
+       "t": 0.2,
+       "hace": "saluda"
+      },
+      {
+       "t": 1.6,
+       "hace": "presenta"
+      },
+      {
+       "t": 3.0,
+       "hace": "piensa"
+      },
+      {
+       "t": 4.3,
+       "hace": "mira",
+       "a": "tanque"
+      },
+      {
+       "t": 4.5,
+       "hace": "salta"
+      },
+      {
+       "t": 5.2,
+       "hace": "camina",
+       "a": [
+        0.3,
+        -0.5
+       ],
+       "dur": 0.8
+      },
+      {
+       "t": 6.2,
+       "hace": "mira",
+       "a": "camara"
+      },
+      {
+       "t": 6.4,
+       "hace": "presenta"
+      }
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "tipo": "aviso",
+     "texto": "?",
+     "desde": "+3.0",
+     "hasta": "+4.5"
+    }
+   ]
   },
   {
    "nombre": "p02",
    "tipo": "marcha",
    "camara": "lateral",
-   "de": 5.5,
-   "a": 9,
+   "de": 7.5,
+   "a": 11,
    "velocidad": 0,
    "soldados": [
     {
-     "pose": "senala",
-     "x": 0.05,
-     "y": -0.42,
-     "giro": 100
+     "x": 0.08,
+     "y": -0.85,
+     "giro": -90,
+     "acciones": [
+      {
+       "t": 0.1,
+       "hace": "mira",
+       "a": "camara"
+      },
+      {
+       "t": 0.4,
+       "hace": "presenta"
+      },
+      {
+       "t": 2.6,
+       "hace": "jarras"
+      }
+     ]
     }
    ],
    "hud": [
@@ -34,8 +104,7 @@
      "titulo": "Weight",
      "unidad": "t",
      "junto": "soldado0",
-     "y": 0.08,
-     "desde": "+0.3",
+     "desde": "+0.7",
      "barras": [
       {
        "texto": "Sherman",
@@ -52,22 +121,23 @@
       }
      ]
     }
-   ]
+   ],
+   "foto": 2.2
   },
   {
    "nombre": "p03",
    "tipo": "marcha",
    "camara": "oruga",
-   "de": 9,
-   "a": 12,
+   "de": 11,
+   "a": 14,
    "velocidad": 2.5
   },
   {
    "nombre": "p04",
    "tipo": "disparo",
    "camara": "disparo",
-   "de": 12,
-   "a": 16.5,
+   "de": 14,
+   "a": 18.5,
    "torreta": [
     0.2,
     1.6,
@@ -78,7 +148,7 @@
     1.8,
     3
    ],
-   "disparo": 14.2,
+   "disparo": 16.2,
    "hud": [
     {
      "tipo": "etiqueta",
@@ -95,8 +165,8 @@
    "nombre": "p05",
    "tipo": "rayosx",
    "camara": "rayosx",
-   "de": 16.5,
-   "a": 21,
+   "de": 18.5,
+   "a": 23,
    "rayos": [
     0.5,
     2.2
@@ -123,8 +193,8 @@
    "tipo": "marcha",
    "camara": "avance",
    "mundo": "desierto",
-   "de": 21,
-   "a": 24,
+   "de": 23,
+   "a": 26,
    "velocidad": 2.5
   },
   {
@@ -132,8 +202,8 @@
    "tipo": "marcha",
    "camara": "avance",
    "mundo": "nieve",
-   "de": 24,
-   "a": 27,
+   "de": 26,
+   "a": 29,
    "velocidad": 2.5
   },
   {
@@ -141,8 +211,8 @@
    "tipo": "marcha",
    "camara": "avance",
    "mundo": "agua",
-   "de": 27,
-   "a": 30,
+   "de": 29,
+   "a": 32,
    "velocidad": 1.5
   }
  ]
