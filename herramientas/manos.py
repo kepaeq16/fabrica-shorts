@@ -31,7 +31,7 @@ Cómo funciona (lo aprendido en la fábrica de Reels, tal cual):
 - El libro (~/.fabrica-shorts/manos-gasto.jsonl) apunta cada máquina nada más alquilarla (con su trabajo) y lo que costó
   cada trabajo, y el tope del día (MANOS_TOPE_DIA, 6 $) impide alquilar si lo gastado hoy más lo peor que puede costar la
   nueva lo pasa. **El libro solo cuenta la tarjeta** (precio por hora × segundos): vast.ai cobra además el disco, la bajada
-  y la subida, y la factura sale un 40-60 % más cara. Por eso el tope cuenta el libro por REAL_SOBRE_LIBRO (1,6), y lo
+  y la subida, y la factura sale un 20-60 % más cara. Por eso el tope cuenta el libro por REAL_SOBRE_LIBRO (1,25), y lo
   que se dice gastado sale de las facturas (`gasto`): van por máquina y por día, y se cruzan con el libro por el número de
   máquina. Una máquina que hizo varios trabajos (guardada entre uno y otro) se reparte entre ellos por sus segundos.
 
@@ -729,7 +729,7 @@ def repaso() -> int:
 
 # --- el trabajo ---
 
-REAL_SOBRE_LIBRO = float(os.environ.get("MANOS_REAL_SOBRE_LIBRO", "1.6"))   # factura / libro, medido el 19-11-2026
+REAL_SOBRE_LIBRO = float(os.environ.get("MANOS_REAL_SOBRE_LIBRO", "1.25"))  # factura / libro: 1,6 el 19-11-2026, 1,2 el 09-12-2026 (14,15 / 11,84 $ en 7 días)
 CONCEPTOS = {"GPU": "tarjeta", "storage": "disco", "download": "bajada", "upload": "subida"}
 
 
