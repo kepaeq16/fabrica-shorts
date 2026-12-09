@@ -1,7 +1,7 @@
 # La máquina: importar el .glb, ponerla en metros con el morro a +X, separar sus partes (torreta, cañón, casco, ruedas,
 # cadena), colgar los pivotes, hacer la oruga de eslabones de verdad, pintarla y moverla.
 # Lo propio de cada modelo va en modelo.json (formato/BLENDER.md § 3):
-#   { "glb": "maus.glb", "giro": 90, "largo": null,
+#   { "glb": "maus.glb", "giro": 90, "largo": 10.1,      (el largo real en metros, cañón incluido: obligatorio)
 #     "partes": { "torreta": ["Turret"], "canon": ["Gun"], "casco": ["Hull"], "cadena": ["Material.004"], "ruedas": ["Material.001"] },
 #     "camuflaje": ["#ae9a6a", "#4c5634", "#68432f"], "cruz": { "x": -0.9, "z": 1.45 } }
 # (los textos de «partes» se buscan en el nombre del objeto; lo que no casa con nada es «tren»: el resto del chasis)
@@ -36,6 +36,12 @@ class Tanque:
         R = Matrix.Rotation(math.radians(modelo.get("giro", 90)), 4, 'Z')
         for o in mallas: o.data.transform(R)
         lo, hi = caja(mallas)
+        L0 = hi.x - lo.x
+        print("MODELO mide", round(L0, 2), "de largo tal cual viene")
+        if not modelo.get("largo") and not 4.0 <= L0 <= 14.0:
+            # cada .glb viene a su escala; sin el largo real el tanque sale enano o gigante al lado de los soldaditos (tiger-i,
+            # 09-12-2026: el soldadito parecía el doble de grande que el Tiger)
+            raise SystemExit(f"el modelo mide {L0:.2f} de largo: pon en modelo.json «largo» (metros, del morro del cañón a la trasera)")
         if modelo.get("largo"):
             k = modelo["largo"] / max(1e-6, hi.x - lo.x)
             for o in mallas: o.data.transform(Matrix.Scale(k, 4))
@@ -44,9 +50,12 @@ class Tanque:
         self.lo, self.hi = caja(mallas); self.mallas = mallas
         claves = modelo.get("partes") or {}
         def que(o):   # primero por el nombre del objeto; si no casa, por el de sus materiales
+            # espacios y guiones bajos valen lo mismo: el .glb dice «Tiger H1 Head» y `modelos.py nodos` lo enseña como
+            # «Tiger_H1_Head» (tiger-i, 09-12-2026: ninguna parte casaba y el plano se caía)
             for n in (o.name, " ".join(s.material.name for s in o.material_slots if s.material)):
+                n = n.replace(" ", "_")
                 for rol in ("torreta", "canon", "casco", "cadena", "ruedas"):
-                    if any(k in n for k in claves.get(rol, [])): return rol
+                    if any(k.replace(" ", "_") in n for k in claves.get(rol, [])): return rol
             return "tren"
         self.partes = {o: que(o) for o in mallas}
         roles = sorted(set(self.partes.values()))

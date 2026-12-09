@@ -100,7 +100,7 @@ Un vídeo no copia ni toca escenas: describe sus planos y la fábrica los hace c
    `{ "glb": "maus.glb", "giro": 90, "largo": 10.1, "calibre_mm": 128, "partes": { "torreta": [...], "canon": [...],
    "casco": [...], "cadena": [...], "ruedas": [...] }, "camuflaje": ["#..", "#..", "#.."], "cruz": {"x": -0.9, "z": 1.45} }`.
    Las «partes» son textos que se buscan en el nombre de cada objeto y, si no casan, en el de sus materiales
-   (`python herramientas/modelos.py nodos` para verlos). «largo»: metros reales (si el modelo no viene a escala).
+   (`python herramientas/modelos.py nodos` para verlos). «largo»: metros reales, del morro del cañón a la trasera, **siempre** (cada .glb viene a su escala: sin él, el tanque sale enano o gigante al lado de los soldaditos, y `clips.py` se niega si el modelo no mide entre 4 y 14 m).
 2. **Los planos**: `videos/<n>/blender/planos.json`, una ficha por plano (ejemplo en `blender/ejemplo/`):
    - `tipo`: `marcha` (el bosque), `disparo` (el bosque y el disparo), `rayosx` (el estudio, cristal y tripulación),
      `estudio` (el estudio sin rayos).
