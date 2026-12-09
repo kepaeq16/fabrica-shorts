@@ -128,7 +128,11 @@ def _lote(V: Path, fs: list, modelo: dict, glb: Path, modo: str, parte: str) -> 
         sal.mkdir(parents=True)
         paq = _paquete([f], modelo, glb, sal)
         # preparar unos 6 min la primera vez; cargar la escena, 1-2 min; el vídeo, unos 8 s por fotograma a 48 muestras
-        max_min = 12 + (f["dur"] * 30 * 9 / 60 if modo == "video" else 2)
+        # el cristal de los rayos X cuesta mucho más (tiger-i, 09-12-2026: p05 en 3/4, 5,5 s, cortado a los 37 min), y la nieve
+        # o una 4090 lenta pasan de 9 s por fotograma (p07, 2,4 s de nieve, cortado a los 23 min, unos 15 s por fotograma):
+        # cortar cuesta más que esperar, porque lo hecho se tira
+        spf = 30 if f.get("tipo") == "rayosx" else 15
+        max_min = 12 + (f["dur"] * 30 * spf / 60 if modo == "video" else (6 if f.get("tipo") == "rayosx" else 2))
         try:
             fila = manos.correr(paq, f"MODO={modo} bash lote.sh", sal, f"blender-{V.name}"[:50], max_min=min(max_min, 120))
         except Exception as e:               # una máquina que no arranca no tira los demás planos

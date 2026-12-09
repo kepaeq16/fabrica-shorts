@@ -82,10 +82,10 @@ def disparo(tq, td, fps, fuerza=1.0):
     Lk.new(lw.outputs['Facing'], mx.inputs['Fac']); Lk.new(e.outputs[0], mx.inputs[1]); Lk.new(tr.outputs[0], mx.inputs[2])
     Lk.new(mx.outputs[0], o.inputs['Surface'])
     bpy.context.view_layer.update()
-    boca = tq.boca(); eje = (tq.can[0].matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
+    boca = tq.boca(); eje = (tq.can_ref.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
     fg = _bola("fogonazo", m, 3); fg.location = boca + eje * cf * 1.1
     from tanque import cuelga
-    cuelga(fg, tq.can[0])
+    cuelga(fg, tq.can_ref)
     fd = int(td * fps) + 1
     for f, s in ((fd - 1, 0.001), (fd, (cf * 1.9, cf * 0.8, cf * 0.8)), (fd + 1, (cf * 2.6, cf * 1.1, cf * 1.1)),
                  (fd + 3, (cf * 1.6, cf * 0.8, cf * 0.8)), (fd + 5, 0.001)):
@@ -93,7 +93,7 @@ def disparo(tq, td, fps, fuerza=1.0):
     _lineales(fg)
     # cruz de llamas laterales (el freno de boca): dos bolas aplastadas
     for lado in (-1, 1):
-        fl = _bola(f"fogonazo_l{lado}", m, 3); fl.location = boca + Vector((0, lado * cf * 0.7, 0)); cuelga(fl, tq.can[0])
+        fl = _bola(f"fogonazo_l{lado}", m, 3); fl.location = boca + Vector((0, lado * cf * 0.7, 0)); cuelga(fl, tq.can_ref)
         for f, s in ((fd - 1, 0.001), (fd, (cf * 0.5, cf * 1.1, cf * 0.35)), (fd + 2, (cf * 0.6, cf * 1.4, cf * 0.4)), (fd + 4, 0.001)):
             _clave_escala(fl, f, s)
         _lineales(fl)

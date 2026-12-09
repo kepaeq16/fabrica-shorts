@@ -113,8 +113,11 @@ CONOCIDOS = CASA / "known_hosts"
 TOPE_DIA = float(os.environ.get("MANOS_TOPE_DIA", "6"))
 GUARDIA_DPH = float(os.environ.get("MANOS_GUARDIA_DPH", "0.40"))     # la de guardia vive casi una hora: aquí el precio sí cuenta
 # lo que se espera a que una máquina recién alquilada conteste. Medido en 25 alquileres (20-11-2026): las que arrancan lo
-# hacen en 38 s de mediana y 47 s el 90 %; una de cada seis no arranca nunca, y con 120 s se perdían dos minutos con cada una
-ARRANQUE_S = int(os.environ.get("MANOS_ARRANQUE_S", "80"))
+# hacen en 38 s de mediana y 47 s el 90 %; una de cada seis no arranca nunca, y con 120 s se perdían dos minutos con cada una.
+# El 09-12-2026 una contestó a los 192 s: vast.ai no siempre va igual, y es mejor esperar un par de minutos que tirar una
+# máquina buena. (Ese día se tiraron además veinte seguidas por otra causa: se lanzó el render como root y no como fabrica,
+# y root no tiene la llave SSH de la fábrica. Las órdenes, siempre con «sudo -u fabrica».)
+ARRANQUE_S = int(os.environ.get("MANOS_ARRANQUE_S", "240"))
 GUARDAR_S = int(os.environ.get("MANOS_GUARDAR_S", "600"))
 GUARDIAS = CASA / "guardias"               # <vídeo>.json: la máquina de guardia de cada vídeo (estado, pid de su vigía, destino)
 # el ocio que aguanta: lo que tardan los tres críticos (de 5 a 14 min), para que el render final la encuentre caliente

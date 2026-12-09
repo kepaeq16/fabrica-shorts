@@ -60,12 +60,18 @@ class Tanque:
         self.partes = {o: que(o) for o in mallas}
         roles = sorted(set(self.partes.values()))
         print("TANQUE", tuple(round(x, 2) for x in self.lo), tuple(round(x, 2) for x in self.hi), roles)
-        for r in ("torreta", "canon"):
-            if r not in roles: raise RuntimeError(f"el modelo no tiene «{r}»: revisa «partes» en modelo.json")
+        # «canon_en_torreta»: true cuando el modelo trae el cañón pegado a la torreta (el KV-2 del catálogo): gira con ella,
+        # sin alza ni retroceso propios, y la boca se busca en la malla de la torreta
+        en_torreta = bool(modelo.get("canon_en_torreta")) and "canon" not in roles
+        for r in ("torreta",) + (() if en_torreta else ("canon",)):
+            if r not in roles:
+                raise RuntimeError(f"el modelo no tiene «{r}»: revisa «partes» en modelo.json"
+                                   + ("; si el cañón viene pegado a la torreta, pon \"canon_en_torreta\": true" if r == "canon" else ""))
         # raíz y pivotes
         self.raiz = bpy.data.objects.new("tanque", None); sc.collection.objects.link(self.raiz)
         self.tor = [o for o in mallas if self.partes[o] == 'torreta']; self.can = [o for o in mallas if self.partes[o] == 'canon']
-        tl, th = caja(self.tor); cl, ch = caja(self.can)
+        tl, th = caja(self.tor)
+        cl, ch = caja(self.can) if self.can else self._canon_de_torreta(tl, th)
         self.tl, self.th, self.cl, self.ch = tl, th, cl, ch
         self.piv_t = bpy.data.objects.new("piv_torreta", None); sc.collection.objects.link(self.piv_t)
         self.piv_t.location = ((tl.x + th.x) / 2, (tl.y + th.y) / 2, tl.z); self.piv_t.parent = self.raiz
@@ -78,6 +84,7 @@ class Tanque:
         for o in self.tor: cuelga(o, self.piv_t)
         for o in self.can: cuelga(o, self.piv_c)
         self.boca_local = Vector((ch.x, (cl.y + ch.y) / 2, (cl.z + ch.z) / 2))   # la boca del cañón, en coordenadas de malla
+        self.can_ref = self.can[0] if self.can else self.tor[0]   # la malla que lleva la boca (la torreta si el cañón va pegado)
         self.casco = [o for o in mallas if self.partes[o] == 'casco']
         self._ruedas(); self._oruga()
 
@@ -290,7 +297,21 @@ class Tanque:
 
     # ------------------------------------------------------------------------------------------------ anclas
     def boca(self):
-        return self.can[0].matrix_world @ self.boca_local
+        return self.can_ref.matrix_world @ self.boca_local
+    def _canon_de_torreta(self, tl, th):
+        """La caja del cañón cuando viene pegado a la torreta: desde la boca (lo más adelantado) hacia atrás mientras la
+        torreta, cortada en rodajas de 10 cm, sea estrecha (menos de 0,7 m de ancho): donde se ensancha empieza la torreta."""
+        pts = [v.co for o in self.tor for v in o.data.vertices]
+        punta = [p for p in pts if p.x > th.x - 0.15] or pts
+        y0 = sum(p.y for p in punta) / len(punta); z0 = sum(p.z for p in punta) / len(punta)
+        r = max(0.08, (max(p.z for p in punta) - min(p.z for p in punta)) / 2)
+        x = th.x
+        while x - 0.1 > tl.x:
+            rod = [p.y for p in pts if x - 0.1 < p.x <= x]
+            if rod and max(rod) - min(rod) > 0.7: break
+            x -= 0.1
+        print("CAÑÓN pegado a la torreta: de", round(x, 2), "a", round(th.x, 2), "· boca a", round(z0, 2), "m de alto")
+        return Vector((x, y0 - r, z0 - r)), Vector((th.x, y0 + r, z0 + r))
     def anclas(self):
         lo, hi, R = self.lo, self.hi, self.raiz
         cl_, ch_ = caja(self.casco) if self.casco else (lo, hi)
