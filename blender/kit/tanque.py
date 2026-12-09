@@ -28,6 +28,19 @@ class Tanque:
         bpy.ops.import_scene.gltf(filepath=ruta_glb)
         nuevos = [o for o in bpy.data.objects if o not in antes]
         mallas = [o for o in nuevos if o.type == 'MESH']
+        # el linaje (los nombres de los padres) se apunta antes de soltarlas: hay modelos cuyas mallas se llaman todas igual
+        # («defaultMaterial») y la pieza la dice el padre («turret», «hull»: el KV-2 del catálogo)
+        linaje = {}
+        for o in mallas:
+            p, ns = o.parent, []
+            while p is not None: ns.append(p.name); p = p.parent
+            linaje[o] = " ".join(ns)
+        # «quitar»: lo que sobra del modelo (un suelo o una sombra pegados, como el «Plane001» del KV-2), por nombre o linaje
+        quitar = [k.replace(" ", "_") for k in modelo.get("quitar", [])]
+        if quitar:
+            fuera = [o for o in mallas if any(k in (o.name + " " + linaje[o]).replace(" ", "_") for k in quitar)]
+            print("QUITO", len(fuera), "mallas:", sorted({o.name for o in fuera})[:6])
+            for o in fuera: mallas.remove(o); nuevos.remove(o); bpy.data.objects.remove(o, do_unlink=True)
         for o in mallas:
             if o.data.users > 1: o.data = o.data.copy()
             mw = o.matrix_world.copy(); o.parent = None; o.data.transform(mw); o.matrix_world = Matrix.Identity(4)
@@ -52,7 +65,7 @@ class Tanque:
         def que(o):   # primero por el nombre del objeto; si no casa, por el de sus materiales
             # espacios y guiones bajos valen lo mismo: el .glb dice «Tiger H1 Head» y `modelos.py nodos` lo enseña como
             # «Tiger_H1_Head» (tiger-i, 09-12-2026: ninguna parte casaba y el plano se caía)
-            for n in (o.name, " ".join(s.material.name for s in o.material_slots if s.material)):
+            for n in (o.name, " ".join(s.material.name for s in o.material_slots if s.material), linaje.get(o, "")):
                 n = n.replace(" ", "_")
                 for rol in ("torreta", "canon", "casco", "cadena", "ruedas"):
                     if any(k.replace(" ", "_") in n for k in claves.get(rol, [])): return rol

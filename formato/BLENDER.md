@@ -101,6 +101,8 @@ Un vídeo no copia ni toca escenas: describe sus planos y la fábrica los hace c
    "casco": [...], "cadena": [...], "ruedas": [...] }, "camuflaje": ["#..", "#..", "#.."], "cruz": {"x": -0.9, "z": 1.45} }`.
    Las «partes» son textos que se buscan en el nombre de cada objeto y, si no casan, en el de sus materiales
    (`python herramientas/modelos.py nodos` para verlos). «largo»: metros reales, del morro del cañón a la trasera, **siempre** (cada .glb viene a su escala: sin él, el tanque sale enano o gigante al lado de los soldaditos, y `clips.py` se niega si el modelo no mide entre 4 y 14 m).
+   Las «partes» casan con el nombre de la malla, el de sus materiales o el de sus padres (el KV-2 tiene todas las mallas
+   llamadas «defaultMaterial» bajo «turret», «hull»…). «quitar»: [nombres] borra lo que sobra (un suelo o sombra pegados).
    «canon_en_torreta»: true si el modelo trae el cañón pegado a la torreta (sin pieza «canon»): gira con ella, sin alza ni
    retroceso, y la boca se busca sola. El catálogo de modelos probados está en `videos/catalogo-tanques/`.
    «electrica»: true solo si el tanque llevaba transmisión eléctrica (Maus, Elefant): el rayos X pinta entonces el generador
