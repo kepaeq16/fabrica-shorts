@@ -1,7 +1,7 @@
 # El mundo del bosque: cielo HDRI con sol, camino embarrado con roderas y charcos, abetos, hierba, piedras y troncos de
 # Poly Haven (CC0) como instancias. El camino va a lo largo de X (y = 0).
 import bpy, math, os, random
-from comun import lin, nuevo, paso
+from comun import lin, nuevo, paso, vegetal
 
 PH = "/trabajo/ph"; HDR = "/trabajo/cielo.hdr" if os.path.exists("/trabajo/cielo.hdr") else "/trabajo/cielo_bosque.hdr"
 
@@ -98,10 +98,7 @@ def vegetacion(sc, lado_camara=-1, hueco_camara=18):
         for o in [o for o in bpy.data.objects if o not in antes]:
             for c in list(o.users_collection): c.objects.unlink(o)
             col.objects.link(o)
-            for m in [sl.material for sl in getattr(o, "material_slots", []) if sl.material and sl.material.use_nodes]:
-                for n in [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']:   # la vegetación nunca es metal
-                    for lk in list(n.inputs['Metallic'].links): m.node_tree.links.remove(lk)
-                    n.inputs['Metallic'].default_value = 0.0
+            vegetal(o, nombre)   # sin metal, y hojas translúcidas (a contraluz no salen negras)
         return col
     F = {n: carga(n) for n in ("fir_tree_01", "fir_sapling", "fir_sapling_medium", "grass_medium_01", "boulder_01", "dead_tree_trunk", "dry_branches_medium_01")}
     def pon(n, x, y, esc, z=0.0):

@@ -264,7 +264,7 @@ export class Hud {
    * lleva alrededor un anillo que se vacía mientras dura (la cuenta atrás hasta que aparece el tanque). `y` (0..1), `tam`.
    */
   pregunta(e, { s, k, a, dur }) {
-    const g = this.g, u = this.u, y = (e.y ?? 0.36) * this.h, x = this.w / 2, R = (e.tam ?? 0.2) * this.h;
+    const g = this.g, u = this.u, y = (e.y ?? 0.24) * this.h, x = this.w / 2, R = (e.tam ?? 0.2) * this.h;
     const esc = Math.min(1, k * 1.4) * (1 + 0.25 * Math.sin(Math.PI * Math.min(1, s / 0.35)) * (s < 0.35 ? 1 : 0));
     const gira = 0.12 * Math.sin(s * 5.5) * Math.min(1, s * 2);
     g.save(); g.translate(x, y); g.scale(esc, esc); g.globalAlpha = a;

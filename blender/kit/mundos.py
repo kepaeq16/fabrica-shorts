@@ -5,7 +5,7 @@
 #   agua     mar abierto con olas de verdad (el modificador Ocean): para los anfibios, que flotan y cabecean
 # Todos con el camino a lo largo de X (y = 0) y la cámara del lado y < 0, como el bosque.
 import bpy, bmesh, math, os, random
-from comun import lin, nuevo, paso
+from comun import lin, nuevo, paso, vegetal
 import bosque
 
 PH = bosque.PH
@@ -84,10 +84,7 @@ def _carga(nombre):
     for o in [o for o in bpy.data.objects if o not in antes]:
         for c in list(o.users_collection): c.objects.unlink(o)
         col.objects.link(o)
-        for m in [sl.material for sl in getattr(o, "material_slots", []) if sl.material and sl.material.use_nodes]:
-            for n in [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']:   # rocas y plantas nunca son metal
-                for lk in list(n.inputs['Metallic'].links): m.node_tree.links.remove(lk)
-                n.inputs['Metallic'].default_value = 0.0
+        vegetal(o, nombre)   # sin metal, y hojas translúcidas
     return col
 
 def _esparce(sc, nombres, n, minimo, maximo=90, esc=(0.5, 1.4), lado_camara=-1, hueco=18, z=0.0, alto=True):

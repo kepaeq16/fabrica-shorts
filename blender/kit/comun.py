@@ -18,6 +18,28 @@ def mat_simple(nombre, color, metal=0.0, rug=0.5, emi=0.0):
     if emi: b.inputs['Emission Color'].default_value = lin(color); b.inputs['Emission Strength'].default_value = emi
     L.new(b.outputs[0], o.inputs['Surface']); return m
 
+HOJAS = ('grass', 'sapling', 'fir', 'pine', 'shrub', 'bush', 'fern', 'plant', 'weed', 'flower', 'leaf', 'branch', 'reed', 'cactus')
+
+def vegetal(o, nombre):
+    """Arregla los materiales de un modelo importado de Poly Haven: nada es metal, y las hojas dejan pasar la luz
+    (a contraluz, una hoja fina sin translucidez sale negra)."""
+    hoja = any(h in nombre for h in HOJAS)
+    for m in [sl.material for sl in getattr(o, "material_slots", []) if sl.material and sl.material.use_nodes]:
+        nt = m.node_tree
+        for n in [n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED']:
+            for lk in list(n.inputs['Metallic'].links): nt.links.remove(lk)
+            n.inputs['Metallic'].default_value = 0.0
+            if not hoja or m.get('hoja'): continue
+            sal = [lk for lk in nt.links if lk.from_node == n and lk.to_node.type == 'OUTPUT_MATERIAL']
+            if not sal: continue
+            tr = nt.nodes.new('ShaderNodeBsdfTranslucent'); mx = nt.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = 0.4
+            base = n.inputs['Base Color']
+            if base.links: nt.links.new(base.links[0].from_socket, tr.inputs['Color'])
+            else: tr.inputs['Color'].default_value = base.default_value
+            dst = sal[0].to_socket; nt.links.remove(sal[0])
+            nt.links.new(n.outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], dst)
+            m['hoja'] = 1
+
 def suave(u): u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
 
 def tramo(t, spec, defecto=0.0):
