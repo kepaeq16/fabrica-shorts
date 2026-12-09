@@ -101,6 +101,8 @@ Un vídeo no copia ni toca escenas: describe sus planos y la fábrica los hace c
    "casco": [...], "cadena": [...], "ruedas": [...] }, "camuflaje": ["#..", "#..", "#.."], "cruz": {"x": -0.9, "z": 1.45} }`.
    Las «partes» son textos que se buscan en el nombre de cada objeto y, si no casan, en el de sus materiales
    (`python herramientas/modelos.py nodos` para verlos). «largo»: metros reales, del morro del cañón a la trasera, **siempre** (cada .glb viene a su escala: sin él, el tanque sale enano o gigante al lado de los soldaditos, y `clips.py` se niega si el modelo no mide entre 4 y 14 m).
+   «electrica»: true solo si el tanque llevaba transmisión eléctrica (Maus, Elefant): el rayos X pinta entonces el generador
+   y los motores eléctricos; sin ella no salen (el Tiger I no los tenía).
 2. **Los planos**: `videos/<n>/blender/planos.json`, una ficha por plano (ejemplo en `blender/ejemplo/`):
    - `tipo`: `marcha` (el bosque), `disparo` (el bosque y el disparo), `rayosx` (el estudio, cristal y tripulación),
      `estudio` (el estudio sin rayos).
@@ -140,7 +142,7 @@ Un vídeo no copia ni toca escenas: describe sus planos y la fábrica los hace c
   Poly Haven de cada mundo los baja `descargar.py` con varias candidatas por papel (si una falta, la siguiente).
 - **El tanque no se ve hasta después de la pausa**: `llega: [entra, para]` hace que el morro asome por el borde justo en
   «entra» (rueda fuera de cuadro desde antes) y se pare en el centro en «para». «entra» = el final de la pregunta + 2,5 s.
-- **Los soldaditos actúan** (la cara del canal): `"soldados": [{"x": 0.16, "y": -0.6, "giro": -90, "alto": 2.2,
+- **Los soldaditos actúan** (la cara del canal): `"soldados": [{"x": 0.16, "y": -0.6, "giro": -90, "alto": 1.8,
   "acciones": [{"t": 0.2, "hace": "saluda"}, {"t": 1.6, "hace": "presenta"}, {"t": 3, "hace": "piensa"},
   {"t": 4.3, "hace": "mira", "a": "tanque"}, {"t": 4.5, "hace": "salta"}, {"t": 5.2, "hace": "camina", "a": [0.32, -0.82],
   "dur": 0.8}, {"t": 6.4, "hace": "presenta"}]}]` (x, y en largos del tanque desde donde se para; `giro` -90 mira a la

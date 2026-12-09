@@ -28,5 +28,6 @@
  "cruz": {
   "x": -0.9,
   "z": 1.45
- }
+ },
+ "electrica": true
 }

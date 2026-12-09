@@ -112,7 +112,7 @@ if F.get("silueta") is not None and F.get("silueta") is not False:
 # x, y: en largos del tanque desde su centro al empezar (y < 0: el lado de la cámara); giro en grados (0: mira a +X)
 if F.get("soldados"):
     # los soldaditos de la casa, la cara del canal. Cada uno: {"pose": "firmes", "x": 0.3, "y": -0.6, "giro": -90,
-    # "alto": 2.2, "acciones": [{"t": 0.2, "hace": "saluda"}, {"t": 2, "hace": "mira", "a": "tanque"},
+    # "alto": 1.8, "acciones": [{"t": 0.2, "hace": "saluda"}, {"t": 2, "hace": "mira", "a": "tanque"},
     # {"t": 3, "hace": "camina", "a": [0.5, -0.6], "dur": 1}, {"t": 4.2, "hace": "senala"}]}
     # x, y (también en «camina» y «mira») en largos del tanque desde donde se para; «a»: "camara", "tanque" o [x, y]
     import personaje
@@ -121,7 +121,7 @@ if F.get("soldados"):
         acc = s_.get("acciones") or ([{"t": 0.0, "hace": s_.get("pose", "senala")}] if s_.get("pose", "senala") != "firmes" else [])
         sentado = s_.get("pose") in ("sentado", "volante", "cargando")
         so = personaje.soldadito(f"soldado{i}", pose="firmes" if not sentado else s_["pose"], mats=mats,
-                                 alto=float(s_.get("alto", 2.2)), loc=(X0 + s_.get("x", 0.3) * Lt, s_.get("y", -0.6) * Lt, 0),
+                                 alto=float(s_.get("alto", 1.8)), loc=(X0 + s_.get("x", 0.3) * Lt, s_.get("y", -0.6) * Lt, 0),
                                  giro=math.radians(s_.get("giro", -90)), animable=not sentado)
         if not sentado:
             for a in acc:   # puntos en largos del tanque → metros; "tanque": el tanque en ese momento

@@ -77,11 +77,25 @@ TRIPULACION = {   # rol → (pose, dónde): «delante» en el casco, «torreta»
     "cargador2": ("cargando", "torreta_der2"),   # los que llevan dos cargadores (el Maus, el Tiger II no): seis en total
 }
 
+def _cuelga_local(hijo, padre, raiz):
+    """Cuelga de una pieza del tanque (la torreta) algo puesto en coordenadas del tanque: sigue a la pieza aunque el tanque
+    ya haya rodado al montarlo (con cuelga, la tripulación de la torreta se quedaba atrás en los planos que ruedan)."""
+    bpy.context.view_layer.update()
+    hijo.parent = padre; hijo.matrix_parent_inverse = (raiz.matrix_world.inverted() @ padre.matrix_world).inverted()
 def interior(tq, tripulacion=("conductor", "radio", "artillero", "jefe", "cargador"), calibre_mm=None):
     """Monta el interior y la tripulación (las piezas cuelgan de la torreta cuando giran con ella). Devuelve {rol: vacío}."""
+    # lo de dentro viaja con el tanque cuando rueda (tiger-i, 09-12-2026: el motor y las vainas se quedaban atrás)
+    # (en coordenadas del tanque, colgado sin más, como la tripulación: con cuelga se iba atrás lo que el tanque ya había rodado)
+    def _malla(nombre, construir, mat, padre=None, _m=globals()["_malla"]):
+        ob = _m(nombre, construir, mat, None)
+        if padre: _cuelga_local(ob, padre, tq.raiz)
+        else: ob.parent = tq.raiz
+        return ob
     paso('interior')
     cl, ch = caja(tq.casco) if tq.casco else (tq.lo, tq.hi)
-    SUELO = cl.z + 0.30; TECHO = ch.z; TX = (tq.tl.x + tq.th.x) / 2
+    # el techo del casco es donde se apoya la torreta: la caja del casco engorda con la antena (tiger-i, 09-12-2026: la
+    # tripulación flotaba un metro por encima de la torreta)
+    SUELO = cl.z + 0.30; TECHO = min(ch.z, tq.tl.z + 0.15); TX = (tq.tl.x + tq.th.x) / 2
     ANCHO = max(0.6, min(ch.y, -cl.y) - 0.15); LARGO = ch.x - cl.x
     r_mun = (calibre_mm or 88) / 1000 * 0.55
     acero = mat_simple("acero", '#4a4e55', 0.9, 0.35, 0.05); laton = mat_simple("laton", '#c39a45', 1.0, 0.28, 0.08)
@@ -109,16 +123,18 @@ def interior(tq, tripulacion=("conductor", "radio", "artillero", "jefe", "cargad
         for lado in (-1, 1):
             for k in range(6): _cubo(bm, Vector((XM - 0.65 + k * 0.26, lado * min(0.42, ANCHO * 0.5), SUELO + 0.86)), (0.2, 0.28, 0.18))
     _malla("motor", motor, motor_m)
-    # la transmisión eléctrica (Porsche: el motor mueve un generador y unos motores eléctricos mueven las cadenas): se
-    # pinta siempre, se nombra solo si el guion lo cuenta (anclas «motor_x», «generador», «electricos»)
+    # la transmisión eléctrica (Porsche: el motor mueve un generador y unos motores eléctricos mueven las cadenas): solo
+    # si el tanque la llevaba («electrica»: true en modelo.json, como el Maus o el Elefant); se nombra solo si el guion lo
+    # cuenta (anclas «motor_x», «generador», «electricos»)
     gen_m = mat_simple("generador", '#3f6fb0', 0.4, 0.4, 0.15); ele_m = mat_simple("electricos", '#c7782e', 0.8, 0.3, 0.2)
     XG = XM + min(1.7, LARGO * 0.2) / 2 + 0.45; XE = cl.x + 0.3; YE = min(ANCHO * 0.62, ANCHO - 0.3)
-    _malla("generador", lambda bm: _cil(bm, Vector((XG, 0, SUELO + 0.45)), 0.42, 0.7), gen_m)
-    _malla("electricos", lambda bm: [_cil(bm, Vector((XE, lado * YE, SUELO + 0.35)), 0.3, 0.5, 'Y') for lado in (-1, 1)], ele_m)
+    if tq.m.get("electrica"):
+        _malla("generador", lambda bm: _cil(bm, Vector((XG, 0, SUELO + 0.45)), 0.42, 0.7), gen_m)
+        _malla("electricos", lambda bm: [_cil(bm, Vector((XE, lado * YE, SUELO + 0.35)), 0.3, 0.5, 'Y') for lado in (-1, 1)], ele_m)
     anclas_dentro = {}
     for nom, pos in (("motor_x", (XM, 0, SUELO + 0.95)), ("generador", (XG, 0, SUELO + 0.9)), ("electricos", (XE, YE, SUELO + 0.7))):
         e = bpy.data.objects.new(f"ancla_{nom}", None); bpy.context.scene.collection.objects.link(e); e.location = pos
-        e["alto_ancla"] = 0.0; anclas_dentro[nom] = e
+        e["alto_ancla"] = 0.0; anclas_dentro[nom] = e; e.parent = tq.raiz
     # la tripulación
     vidrio = personaje.esmerilado(); alto = max(1.1, min(1.6, (TECHO - SUELO) * 1.15)); hecho = {}
     sitios = {"delante_izq": (ch.x - 1.4, ANCHO * 0.55, SUELO + 0.5 * alto / 1.88, 0, None), "delante_der": (ch.x - 1.4, -ANCHO * 0.55, SUELO + 0.5 * alto / 1.88, 0, None),
@@ -129,7 +145,7 @@ def interior(tq, tripulacion=("conductor", "radio", "artillero", "jefe", "cargad
         pose, sitio = TRIPULACION.get(rol, ("sentado", "torreta_atras"))
         x, y, z, giro, padre = sitios[sitio]
         s = personaje.soldadito(f"trip_{rol}", pose=pose, mats=vidrio, alto=alto, peana=False, loc=(x, y, z), giro=math.radians(giro))
-        if padre: cuelga(s, padre)
+        if padre: _cuelga_local(s, padre, tq.raiz)
         else: s.parent = tq.raiz
         hecho[rol] = s
         if pose in ('sentado', 'volante', 'cargando') and not padre:
