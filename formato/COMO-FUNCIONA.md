@@ -86,6 +86,9 @@ preguntas de entrada («Did you know…?»), nada de fechas ni de «In World War
    cadenas tan anchas; `soldados` en la ficha y `grafica` en la infografía), luego **los rayos X** con la tripulación (cuántos
    eran y dónde iba cada uno) y lo de dentro, y la historia corta (qué fue de él).
 
+**El vídeo modelo es el del Maus** (09-12-2026, el dueño: «perfecto»): su guion, sus planos y su sonido están en
+`formato/BLENDER.md` § 9 y `blender/ejemplo/`. La pausa para adivinar se escribe en el guion `[pausa 1.5]`.
+
 **Los soldaditos son la cara del canal** (lo pidió el dueño): salen en casi todos los planos y hacen cosas, no posan.
 Uno presenta el vídeo desde el camino (saluda, pregunta con las manos, piensa, se aparta cuando llega el tanque), otros
 señalan la pieza de la que se habla, enseñan las gráficas, van dentro en los rayos X y celebran o saludan al final.

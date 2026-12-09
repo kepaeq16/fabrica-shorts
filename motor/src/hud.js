@@ -59,7 +59,9 @@ export class Hud {
     const g = this.g;
     g.clearRect(0, 0, this.w, this.h); this.vacio = true;
     if (!lista || !lista.length) return;
-    for (const e of lista) {
+    this._ocupado = [];                                // las cajas de las etiquetas ya puestas en este fotograma
+    // por orden de aparición: la que sale antes se queda en su sitio y la que llega después se aparta (no salta)
+    for (const e of lista.slice().sort((p, q) => p.t0 - q.t0)) {
       if (t < e.t0 || t > e.t1) continue;
       const s = t - e.t0;
       const entra = limita(s / (e.entra ?? 0.35)), sale = 1 - escalon(e.t1 - 0.22, e.t1, t);
@@ -77,7 +79,15 @@ export class Hud {
     const [x, y, ok] = this._p(punto(e.en), cam); if (!ok) return;
     const c = colorDe(e.color, '#ffffff'), u = this.u;
     const lado = e.lado || (x < this.w / 2 ? 'der' : 'izq');
-    const dx = (lado === 'izq' ? -1 : 1) * (e.largo ?? 0.16) * this.w, dy = (e.alto ?? -0.06) * this.h;
+    const dx = (lado === 'izq' ? -1 : 1) * (e.largo ?? 0.16) * this.w;
+    let dy = (e.alto ?? -0.06) * this.h;
+    // que no se pise con otra: si su texto cae encima de una etiqueta ya puesta, sube o baja hasta un hueco
+    const tam = (e.tam ?? 46) * u, anT = String(e.texto).length * tam * 0.52 + 24 * u, alT = tam * (e.sub ? 2.1 : 1.35);
+    const caja = (d) => { const x1 = lado === 'izq' ? x + dx - anT : x + dx * 0.45; return [x1, y + d - alT * 0.85, x1 + anT, y + d + alT * 0.55]; };
+    const choca = (b) => this._ocupado.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const d0 = dy;
+    for (let i = 0; i < 10 && choca(caja(dy)); i++) dy = d0 + (i % 2 ? 1 : -1) * alT * 1.05 * Math.ceil((i + 1) / 2);
+    this._ocupado.push(caja(dy));
     const codo = [x + dx * 0.45, y + dy], fin = [x + dx, y + dy];
     this._trazo(c, 3, a);
     g_punto(this.g, x, y, 7 * u * Math.min(1, k * 3));
@@ -241,7 +251,9 @@ export class Hud {
     g.globalAlpha = a; g.lineWidth = 5 * u; g.strokeStyle = COLORES.amarillo;
     g.beginPath(); g.roundRect ? g.roundRect(x0, y0, an, alto, r) : g.rect(x0, y0, an, alto); g.stroke();
     this._texto(String(e.titulo || '').toUpperCase(), x0 + 36 * u, y0 + 76 * u, { tam: e.tam ?? 64, color: colorDe(e.colorTitulo, COLORES.amarillo), peso: 800 });
-    const xb = x0 + an * 0.34, anB = an * 0.5;
+    // las barras dejan sitio a la cifra más larga («128 MM»): que nunca se salga del panel
+    const largoCifra = Math.max(...barras.map((b) => `${b.valor}${e.unidad ? ' ' + e.unidad : ''}`.length), 1);
+    const xb = x0 + an * 0.34, anB = Math.max(an * 0.22, Math.min(an * 0.5, an * 0.66 - 52 * u - largoCifra * 56 * u * 0.5));
     barras.forEach((b, i) => {
       const yb = y0 + (108 + i * 92) * u, kk = limita((s - 0.2 - i * 0.22) / 0.6), crece = 1 - Math.pow(1 - kk, 3);
       const c = b.destaca ? COLORES.amarillo : colorDe(b.color, 'rgba(255,255,255,0.82)');

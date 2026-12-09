@@ -55,9 +55,11 @@ def fichas(V: Path, solo: set | None) -> tuple[list, dict, Path]:
     D = json.loads((V / "blender/planos.json").read_text(encoding="utf-8"))
     mod_f = V / "blender" / D.get("modelo", "modelo.json")
     modelo = json.loads(mod_f.read_text(encoding="utf-8"))
-    glb = next((p for p in (V / "blender" / modelo.get("glb", ""), B / "modelos" / modelo.get("glb", "")) if p.is_file()), None)
+    # donde lo deja `herramientas/modelos.py bajar` (escena/modelos), en blender/ o blender/modelos del vídeo, o los de la casa
+    sitios = (V / "blender", V / "blender/modelos", V / "escena/modelos", B / "modelos")
+    glb = next((d / modelo.get("glb", "") for d in sitios if (d / modelo.get("glb", "")).is_file()), None)
     if not glb:
-        raise SystemExit(f"no encuentro el modelo «{modelo.get('glb')}» (ni en {V / 'blender'} ni en {B / 'modelos'})")
+        raise SystemExit(f"no encuentro el modelo «{modelo.get('glb')}» (ni en {', '.join(str(d) for d in sitios)})")
     P = _palabras(V); out = []; previo = 0.0
     for i, p in enumerate(D["planos"]):
         f = dict(p); f.setdefault("nombre", f"p{i + 1:02d}")

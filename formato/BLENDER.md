@@ -31,11 +31,13 @@ Cada plano dura 5 s a 30 fps (vertical 1080×1920). Un vídeo de 45 s se monta c
 
 ## 3. Cómo se prepara una máquina nueva
 
-1. **El modelo**: `.glb` de Sketchfab con licencia CC BY o CC0 (`python herramientas/modelos.py`), de detalle medio. Se
-   apunta el crédito en la descripción. Va a `videos/<nombre>/blender/modelos/`.
-2. **Las partes**: la escena clasifica las mallas por nombre (`que()` en la escena): `Turret` → torreta, `Gun` → cañón,
-   `Hull` → casco, y los materiales de la cadena y de las ruedas. **Cada modelo nombra distinto**: se miran los nombres
-   (`python herramientas/modelos.py nodos`) y se cambia `que()`. Con un modelo sin nombres hay que separar por posición.
+1. **El modelo**: `.glb` de Sketchfab con licencia CC BY, CC BY-SA o CC0, de detalle medio, tipo videojuego
+   (`python herramientas/modelos.py buscar "tiger i tank"`, `ver <uid>`, `bajar <uid> videos/<n> tiger`: lo deja en
+   `escena/modelos/` y apunta el crédito en `creditos.json`, que va a la descripción). Se elige el de la variante que
+   cuenta el guion, entero (torreta, cañón, casco, cadenas y ruedas por separado) y de menos de 40 MB.
+2. **Las partes**: se miran los nombres (`python herramientas/modelos.py nodos <glb>`) y se escriben en las `partes` de
+   `modelo.json` (§ 7): un texto que aparezca en el nombre del objeto o de su material (`Turret`, `Gun`, `Hull`...).
+   Nunca se toca el kit para un modelo. Si la torreta y el cañón no vienen separados, el modelo no vale: se busca otro.
 3. **El tamaño real**: se lleva a metros y el morro a +X, apoyado en z = 0 (lo hace la escena).
 4. **Pivotes**: la torreta gira sobre el centro de su caja (abajo); el cañón, sobre su extremo trasero. Se cuelgan
    (`cuelga()`) para que el cañón gire con la torreta.
@@ -106,16 +108,22 @@ Un vídeo no copia ni toca escenas: describe sus planos y la fábrica los hace c
      `rayosx`, `detalle` (`blender/kit/camaras.py`, todas a la medida del tanque).
    - `de`, `a`: cuándo suena en el vídeo, en el lenguaje de tiempos del motor (`3.2`, `'p12'`, `'p12f'`, `'p12+0.2'`).
    - `velocidad` (m/s; 0 parado), `torreta` y `canon` (`[t0, t1, grados]`, segundos desde que empieza el plano),
-     `disparo` (el momento, como `de`), `fuerza`, `rayos` (`[t0, t1]` del barrido), `tripulacion` (roles: conductor,
-     radio, artillero, jefe, cargador), `silueta` (§ 8), `soldados` (`[{pose, x, y, giro}]`: x, y en largos del tanque),
-     `foto` (el segundo de la foto de prueba), `muestras`, `lente`.
+     `disparo` (el momento, como `de`), `fuerza`, `rayos` (`[t0, t1]` del barrido; `[0, 0.05]` para que ya sea cristal),
+     `tripulacion` (roles: conductor, radio, artillero, jefe, cargador, cargador2; los que llevaba de verdad),
+     `sumergido` (cruza un río por el fondo: solo asoma el esnórquel; con `"mundo": "agua"` y mejor `camara: cenital`,
+     que desde arriba se ve el tanque bajo el agua), `soldados` (§ 8), `foto` (el segundo de la foto de prueba),
+     `muestras`, `lente`.
    - `hud`: la infografía del motor pegada al tanque, con anclas `tanque`, `torreta`, `canon`, `casco`, `frontal`,
-     `oruga`, `ruedas`, `motor`, `trasera`, cada rol de la tripulación y `soldado0`…
+     `oruga`, `ruedas`, `motor`, `trasera`, cada rol de la tripulación y `soldado0`…; en los rayos X también `motor_x`,
+     `generador` y `electricos` (el motor de dentro, el generador y los motores eléctricos, para los que tenían
+     transmisión eléctrica, como el Maus o el Elefant), y `esnorquel` con `sumergido`. Las etiquetas que se pisarían se
+     apartan solas; aun así, alterna `lado` (`izq`/`der`) entre las que están cerca.
 3. **Fotos primero**: `python blender/clips.py <n> --fotos` (una máquina, un fotograma por plano en `blender/fotos/`). Se
    miran. Luego **el vídeo**: `python blender/clips.py <n> [--maquinas 2] [--solo p03]`. Deja `escena/clips/*.mp4` y
    `*.json` (cámara y anclas por fotograma), `escena/clips.json` y un `<video class="clip">` por clip en
    `escena/index.html`. El motor esconde su 3D mientras suena un clip y pinta encima la infografía (con la cámara de
-   Blender) y los subtítulos.
+   Blender) y los subtítulos. `clips.py` pone también la duración de la escena (la de la voz y su cola) y cuadra cada
+   corte a un fotograma; para cambiar solo la infografía sin volver a renderizar: `--montar` y otra vez el render.
 4. Cuesta unos 8 s de máquina por fotograma: un plano de 4 s, unos 16 min de 4090 (≈0,13 $).
 5. En el `INFORME.md`: qué falló y cuánto costó; lo que haya que mejorar del kit, apuntado, no tocado desde el vídeo.
 
@@ -141,3 +149,26 @@ Un vídeo no copia ni toca escenas: describe sus planos y la fábrica los hace c
   `camina` (a saltitos, como un juguete). Sentados (`pose`: `sentado`, `volante`, `cargando`) no se animan.
   La infografía `grafica` con `"junto": "soldado0"` sale encima de su mano (anclas `soldadoN` = la mano derecha,
   `soldadoN_cabeza`).
+
+## 9. La receta de un vídeo de tanque (el Maus, 09-12-2026: «perfecto», dijo el dueño)
+
+El modelo que hay que seguir está en `blender/ejemplo/` (`guion.txt`, `planos.json`, `modelo.json`): 113 palabras, 37 s,
+ocho planos de Blender, todo el vídeo en clips. Por orden:
+
+| Plano | Qué dice la voz | Ficha |
+|---|---|---|
+| Presentación | el dato raro y la pregunta, `[pausa 1.5]`, «It's the X.» | `presentacion`, `llega`, el soldadito que saluda, piensa y se aparta; `pregunta` en la pausa |
+| Peso (o el dato del gancho) | la comparación («more than three Tigers») | `lateral`, parado, un soldadito que presenta una `grafica` con `junto: soldado0` |
+| El arma | el calibre y lo que tiene de raro | `disparo` (dispara en la palabra del cañón), `grafica` de calibres arriba (`y: 0.07`) y `etiqueta` en `canon` |
+| Rayos X, la tripulación | cuántos y quiénes | `rayosx`, `tripulacion` con todos, una `etiqueta` por rol en la palabra que lo nombra |
+| Rayos X, el mecanismo | cómo funciona por dentro (motor, transmisión, munición) | `rayosx` con `camara: lateral` y `rayos: [0, 0.05]`; etiquetas en las anclas de dentro |
+| Lo raro de su historia | puentes, ríos, frío, desierto... | el `mundo` que toque (aquí, dos planos `sumergido`: `cenital` y `avance` con la `etiqueta` del esnórquel) |
+| El final | qué fue de él | `presentacion` parado y tres soldaditos (`x` 0,03 / 0,2 / 0,36) que hacen `saludo_militar` y luego celebran; `dato` arriba |
+
+- Los planos duran lo que su frase (de 2 a 6 s), atados a las palabras. Un plano de Blender de 6 s vale: se mueve.
+- Primero las fotos (8 fotos, unos 0,12 $), se miran y se corrigen; luego los clips con `--maquinas 3` (unos 50 min y
+  1,5 $ para 37 s), el render del motor y la mezcla.
+- El sonido: música épica de la biblioteca (CC BY: va en la descripción), un pop en el «?» y en cada gráfica, un tictac
+  en la pausa, un retumbo grave cuando entra el tanque, el cañonazo en el disparo, un bip de escáner por cada etiqueta de
+  la tripulación, un zumbido eléctrico si hay motores eléctricos, burbujas en el agua, un whoosh en cada cambio de mundo
+  y una fanfarria corta en el saludo final (`sonido.json`, unos 18 efectos, casi todos CC0).

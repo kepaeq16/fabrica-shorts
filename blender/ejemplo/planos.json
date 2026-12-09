@@ -1,17 +1,16 @@
 {
- "modelo": "modelo.json",
  "planos": [
   {
    "nombre": "p01",
    "tipo": "marcha",
    "camara": "presentacion",
    "de": 0,
-   "a": 7.5,
+   "a": 6.45,
    "llega": [
-    4.5,
-    7.0
+    4.7,
+    6.2
    ],
-   "foto": 3.2,
+   "foto": 3.0,
    "soldados": [
     {
      "x": 0.16,
@@ -23,38 +22,38 @@
        "hace": "saluda"
       },
       {
-       "t": 1.6,
+       "t": 1.4,
        "hace": "presenta"
       },
       {
-       "t": 3.0,
+       "t": 2.8,
        "hace": "piensa"
       },
       {
-       "t": 4.3,
+       "t": 4.5,
        "hace": "mira",
        "a": "tanque"
       },
       {
-       "t": 4.5,
+       "t": 4.7,
        "hace": "salta"
       },
       {
-       "t": 5.2,
+       "t": 5.0,
        "hace": "camina",
        "a": [
         0.3,
         -0.5
        ],
-       "dur": 0.8
+       "dur": 0.7
       },
       {
-       "t": 6.2,
+       "t": 5.8,
        "hace": "mira",
        "a": "camara"
       },
       {
-       "t": 6.4,
+       "t": 5.9,
        "hace": "presenta"
       }
      ]
@@ -63,8 +62,8 @@
    "hud": [
     {
      "tipo": "pregunta",
-     "desde": "+3.1",
-     "hasta": "+4.6"
+     "desde": "+3.9",
+     "hasta": "+4.9"
     }
    ]
   },
@@ -72,9 +71,10 @@
    "nombre": "p02",
    "tipo": "marcha",
    "camara": "lateral",
-   "de": 7.5,
-   "a": 11,
+   "de": 6.45,
+   "a": 8.45,
    "velocidad": 0,
+   "foto": 1.5,
    "soldados": [
     {
      "x": 0.08,
@@ -82,16 +82,11 @@
      "giro": -90,
      "acciones": [
       {
-       "t": 0.1,
-       "hace": "mira",
-       "a": "camara"
-      },
-      {
-       "t": 0.4,
+       "t": 0.05,
        "hace": "presenta"
       },
       {
-       "t": 2.6,
+       "t": 1.5,
        "hace": "jarras"
       }
      ]
@@ -103,15 +98,15 @@
      "titulo": "Weight",
      "unidad": "t",
      "junto": "soldado0",
-     "desde": "+0.7",
+     "desde": "+0.15",
      "barras": [
-      {
-       "texto": "Sherman",
-       "valor": 30
-      },
       {
        "texto": "Tiger",
        "valor": 57
+      },
+      {
+       "texto": "3 Tigers",
+       "valor": 171
       },
       {
        "texto": "Maus",
@@ -120,23 +115,14 @@
       }
      ]
     }
-   ],
-   "foto": 2.2
+   ]
   },
   {
    "nombre": "p03",
-   "tipo": "marcha",
-   "camara": "oruga",
-   "de": 11,
-   "a": 14,
-   "velocidad": 2.5
-  },
-  {
-   "nombre": "p04",
    "tipo": "disparo",
    "camara": "disparo",
-   "de": 14,
-   "a": 18.5,
+   "de": 8.45,
+   "a": 13.95,
    "torreta": [
     0.2,
     1.6,
@@ -147,28 +133,61 @@
     1.8,
     3
    ],
-   "disparo": 16.2,
+   "disparo": 3.4,
+   "foto": 2.4,
    "hud": [
     {
      "tipo": "etiqueta",
      "en": "canon",
-     "texto": "128 mm gun",
-     "sub": "the biggest of the war",
+     "texto": "128 mm",
+     "sub": "+ a 75 mm beside it",
      "lado": "izq",
-     "desde": "+0.4",
-     "hasta": "+2.1"
+     "desde": "+2.0",
+     "hasta": "+5.3"
+    },
+    {
+     "tipo": "grafica",
+     "titulo": "Gun",
+     "unidad": "mm",
+     "y": 0.07,
+     "desde": "+0.3",
+     "hasta": "+3.2",
+     "barras": [
+      {
+       "texto": "Sherman",
+       "valor": 75
+      },
+      {
+       "texto": "Tiger",
+       "valor": 88
+      },
+      {
+       "texto": "Maus",
+       "valor": 128,
+       "destaca": true
+      }
+     ]
     }
    ]
   },
   {
-   "nombre": "p05",
+   "nombre": "p04",
    "tipo": "rayosx",
    "camara": "rayosx",
-   "de": 18.5,
-   "a": 23,
+   "de": 13.95,
+   "a": 19.85,
    "rayos": [
-    0.5,
-    2.2
+    0.2,
+    1.5
+   ],
+   "foto": 5.5,
+   "tripulacion": [
+    "conductor",
+    "radio",
+    "jefe",
+    "artillero",
+    "cargador",
+    "cargador2"
    ],
    "hud": [
     {
@@ -176,43 +195,196 @@
      "en": "conductor",
      "texto": "Driver",
      "lado": "der",
-     "desde": "+2.4"
+     "desde": "+1.55"
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "radio",
+     "texto": "Radio",
+     "lado": "izq",
+     "desde": "+2.35"
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "jefe",
+     "texto": "Commander",
+     "lado": "izq",
+     "desde": "+3.5"
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "artillero",
+     "texto": "Gunner",
+     "lado": "der",
+     "desde": "+4.3"
     },
     {
      "tipo": "etiqueta",
      "en": "cargador",
      "texto": "Loader",
+     "lado": "der",
+     "desde": "+5.0"
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "cargador2",
+     "texto": "Loader",
      "lado": "izq",
-     "desde": "+2.8"
+     "desde": "+5.1"
+    }
+   ]
+  },
+  {
+   "nombre": "p05",
+   "tipo": "rayosx",
+   "camara": "lateral",
+   "de": 19.85,
+   "a": 24.6,
+   "rayos": [
+    0.0,
+    0.05
+   ],
+   "foto": 4.0,
+   "tripulacion": [
+    "conductor",
+    "radio",
+    "jefe",
+    "artillero",
+    "cargador",
+    "cargador2"
+   ],
+   "hud": [
+    {
+     "tipo": "etiqueta",
+     "en": "motor_x",
+     "texto": "Engine",
+     "lado": "izq",
+     "desde": "+0.2"
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "generador",
+     "texto": "Generator",
+     "lado": "der",
+     "desde": "+2.3"
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "electricos",
+     "texto": "Electric motors",
+     "lado": "izq",
+     "desde": "+3.2"
     }
    ]
   },
   {
    "nombre": "p06",
    "tipo": "marcha",
-   "camara": "avance",
-   "mundo": "desierto",
-   "de": 23,
-   "a": 26,
-   "velocidad": 2.5
+   "camara": "cenital",
+   "mundo": "agua",
+   "sumergido": true,
+   "de": 24.6,
+   "a": 28.1,
+   "velocidad": 1.2,
+   "foto": 2.0
   },
   {
    "nombre": "p07",
    "tipo": "marcha",
    "camara": "avance",
-   "mundo": "nieve",
-   "de": 26,
-   "a": 29,
-   "velocidad": 2.5
+   "mundo": "agua",
+   "sumergido": true,
+   "de": 28.1,
+   "a": 31.85,
+   "velocidad": 1.2,
+   "foto": 1.0,
+   "hud": [
+    {
+     "tipo": "etiqueta",
+     "en": "esnorquel",
+     "texto": "Snorkel",
+     "sub": "air for the crew",
+     "lado": "der",
+     "desde": "+0.3",
+     "hasta": "+3.5"
+    }
+   ]
   },
   {
    "nombre": "p08",
    "tipo": "marcha",
-   "camara": "avance",
-   "mundo": "agua",
-   "de": 29,
-   "a": 32,
-   "velocidad": 1.5
+   "camara": "presentacion",
+   "de": 31.85,
+   "a": 37.2,
+   "velocidad": 0,
+   "foto": 2.0,
+   "soldados": [
+    {
+     "x": 0.03,
+     "y": -0.62,
+     "giro": -90,
+     "acciones": [
+      {
+       "t": 0.2,
+       "hace": "saludo_militar"
+      },
+      {
+       "t": 3.2,
+       "hace": "mira",
+       "a": "camara"
+      },
+      {
+       "t": 3.4,
+       "hace": "saluda"
+      }
+     ]
+    },
+    {
+     "x": 0.2,
+     "y": -0.75,
+     "giro": -90,
+     "acciones": [
+      {
+       "t": 0.35,
+       "hace": "saludo_militar"
+      },
+      {
+       "t": 3.3,
+       "hace": "salta"
+      }
+     ]
+    },
+    {
+     "x": 0.36,
+     "y": -0.6,
+     "giro": -90,
+     "acciones": [
+      {
+       "t": 0.5,
+       "hace": "saludo_militar"
+      },
+      {
+       "t": 3.5,
+       "hace": "arriba"
+      }
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "tipo": "dato",
+     "texto": "ONLY 2 BUILT",
+     "y": 0.2,
+     "desde": "+0.1",
+     "hasta": "+1.4"
+    },
+    {
+     "tipo": "dato",
+     "texto": "KUBINKA, NEAR MOSCOW",
+     "y": 0.2,
+     "desde": "+2.4"
+    }
+   ]
   }
  ]
 }
