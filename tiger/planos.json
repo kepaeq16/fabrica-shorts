@@ -1,0 +1,495 @@
+{
+ "modelo": "modelo.json",
+ "planos": [
+  {
+   "nombre": "p01",
+   "tipo": "marcha",
+   "camara": "presentacion",
+   "de": 0,
+   "a": "p18",
+   "llega": [
+    5.77,
+    7.07
+   ],
+   "foto": 3.0,
+   "soldados": [
+    {
+     "x": 0.16,
+     "y": -0.6,
+     "giro": -90,
+     "acciones": [
+      {
+       "t": 0.2,
+       "hace": "saluda"
+      },
+      {
+       "t": 1.0,
+       "hace": "presenta"
+      },
+      {
+       "t": 2.9,
+       "hace": "piensa"
+      },
+      {
+       "t": 5.57,
+       "hace": "mira",
+       "a": "tanque"
+      },
+      {
+       "t": 5.77,
+       "hace": "salta"
+      },
+      {
+       "t": 6.02,
+       "hace": "camina",
+       "a": [
+        0.3,
+        -0.5
+       ],
+       "dur": 0.7
+      },
+      {
+       "t": 6.82,
+       "hace": "mira",
+       "a": "camara"
+      },
+      {
+       "t": 6.92,
+       "hace": "presenta"
+      }
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "tipo": "dato",
+     "texto": "48 WHEELS",
+     "y": 0.12,
+     "desde": "+0.86",
+     "hasta": "+3.22"
+    },
+    {
+     "tipo": "pregunta",
+     "desde": "+3.37",
+     "hasta": "+5.82"
+    }
+   ]
+  },
+  {
+   "nombre": "p02",
+   "tipo": "marcha",
+   "camara": "lateral",
+   "de": "p18",
+   "a": "p25",
+   "velocidad": 0,
+   "foto": 1.5,
+   "soldados": [
+    {
+     "x": 0.08,
+     "y": -0.85,
+     "giro": -90,
+     "acciones": [
+      {
+       "t": 0.05,
+       "hace": "presenta"
+      },
+      {
+       "t": 1.4,
+       "hace": "jarras"
+      }
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "tipo": "grafica",
+     "titulo": "Road wheels",
+     "junto": "soldado0",
+     "desde": "+0.0",
+     "barras": [
+      {
+       "texto": "T-34",
+       "valor": 10
+      },
+      {
+       "texto": "Sherman",
+       "valor": 12
+      },
+      {
+       "texto": "Tiger",
+       "valor": 48,
+       "destaca": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "p03",
+   "tipo": "marcha",
+   "camara": "oruga",
+   "de": "p25",
+   "a": "p34",
+   "velocidad": 1.8,
+   "foto": 2.0,
+   "hud": [
+    {
+     "tipo": "etiqueta",
+     "en": "ruedas",
+     "texto": "Overlapping wheels",
+     "sub": "24 per side",
+     "tam": 54,
+     "lado": "der",
+     "desde": "+0.25",
+     "hasta": "+3.42"
+    },
+    {
+     "tipo": "dato",
+     "texto": "57 TONS",
+     "y": 0.06,
+     "desde": "+1.31",
+     "hasta": "+3.42"
+    }
+   ]
+  },
+  {
+   "nombre": "p04",
+   "tipo": "disparo",
+   "camara": "disparo",
+   "de": "p34",
+   "a": "p44",
+   "torreta": [
+    0.1,
+    0.9,
+    -12
+   ],
+   "canon": [
+    0.3,
+    1.0,
+    3
+   ],
+   "disparo": "p37+0.1",
+   "hud": [
+    {
+     "tipo": "grafica",
+     "titulo": "Gun",
+     "unidad": "mm",
+     "y": 0.07,
+     "desde": "+0.0",
+     "hasta": "+3.18",
+     "barras": [
+      {
+       "texto": "Sherman",
+       "valor": 75
+      },
+      {
+       "texto": "T-34",
+       "valor": 76
+      },
+      {
+       "texto": "Tiger",
+       "valor": 88,
+       "destaca": true
+      }
+     ]
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "canon",
+     "texto": "Anti-aircraft origins",
+     "sub": "from the 88 mm Flak",
+     "tam": 50,
+     "lado": "izq",
+     "desde": "+1.41",
+     "hasta": "+3.18"
+    }
+   ]
+  },
+  {
+   "nombre": "p05",
+   "tipo": "rayosx",
+   "camara": "rayosx",
+   "de": "p44",
+   "a": "p55",
+   "rayos": [
+    0.2,
+    1.4
+   ],
+   "foto": 5.0,
+   "tripulacion": [
+    "conductor",
+    "radio",
+    "jefe",
+    "artillero",
+    "cargador"
+   ],
+   "hud": [
+    {
+     "tipo": "etiqueta",
+     "en": "conductor",
+     "texto": "Driver",
+     "lado": "der",
+     "desde": "+1.64"
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "radio",
+     "texto": "Radio",
+     "lado": "der",
+     "desde": "+2.31"
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "jefe",
+     "texto": "Commander",
+     "lado": "izq",
+     "desde": "+3.4"
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "artillero",
+     "texto": "Gunner",
+     "lado": "izq",
+     "desde": "+4.2"
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "cargador",
+     "texto": "Loader",
+     "lado": "der",
+     "desde": "+4.62"
+    }
+   ]
+  },
+  {
+   "nombre": "p06",
+   "tipo": "rayosx",
+   "camara": "lateral",
+   "lente": 25,
+   "de": "p55",
+   "a": "p70",
+   "rayos": [
+    0.0,
+    0.05
+   ],
+   "velocidad": 1.0,
+   "torreta": [
+    0.3,
+    3.4,
+    -18
+   ],
+   "foto": 3.0,
+   "tripulacion": [
+    "conductor",
+    "radio",
+    "jefe",
+    "artillero",
+    "cargador"
+   ],
+   "hud": [
+    {
+     "tipo": "etiqueta",
+     "en": "motor_x",
+     "texto": "Engine",
+     "sub": "Maybach V12",
+     "tam": 54,
+     "lado": "der",
+     "alto": -0.13,
+     "desde": "+0.2"
+    },
+    {
+     "tipo": "etiqueta",
+     "en": "conductor",
+     "texto": "Driver",
+     "sub": "steering wheel",
+     "tam": 54,
+     "lado": "der",
+     "desde": "+1.54"
+    }
+   ]
+  },
+  {
+   "nombre": "p07",
+   "tipo": "marcha",
+   "camara": "avance",
+   "mundo": "nieve",
+   "de": "p70",
+   "a": "p78",
+   "velocidad": 1.5,
+   "foto": 1.2,
+   "hud": [
+    {
+     "tipo": "dato",
+     "texto": "EASTERN FRONT",
+     "y": 0.12,
+     "desde": "+0.15"
+    }
+   ]
+  },
+  {
+   "nombre": "p08",
+   "tipo": "marcha",
+   "camara": "oruga",
+   "mundo": "nieve",
+   "de": "p78",
+   "a": "p88",
+   "velocidad": 0,
+   "escape": false,
+   "foto": 3.0,
+   "soldados": [
+    {
+     "x": 0.14,
+     "y": -0.262,
+     "giro": -90,
+     "acciones": [
+      {
+       "t": 0.1,
+       "hace": "mira",
+       "a": [
+        0.05,
+        -0.2
+       ]
+      },
+      {
+       "t": 0.4,
+       "hace": "piensa"
+      },
+      {
+       "t": 2.6,
+       "hace": "mira",
+       "a": "camara"
+      },
+      {
+       "t": 2.8,
+       "hace": "jarras"
+      }
+     ],
+     "alto": 1.3
+    }
+   ],
+   "hud": [
+    {
+     "tipo": "etiqueta",
+     "en": "ruedas",
+     "texto": "Mud freezes here",
+     "sub": "between the wheels",
+     "color": "cian",
+     "tam": 54,
+     "lado": "izq",
+     "desde": "+0.3"
+    },
+    {
+     "tipo": "aviso",
+     "texto": "STUCK",
+     "y": 0.13,
+     "desde": "+2.58"
+    }
+   ]
+  },
+  {
+   "nombre": "p09",
+   "tipo": "marcha",
+   "camara": "presentacion",
+   "mundo": "desierto",
+   "de": "p88",
+   "a": 36.53,
+   "llega": [
+    2.43,
+    4.53
+   ],
+   "foto": 4.6,
+   "soldados": [
+    {
+     "x": 0.14,
+     "y": -0.5,
+     "giro": -90,
+     "acciones": [
+      {
+       "t": 2.28,
+       "hace": "mira",
+       "a": "tanque"
+      },
+      {
+       "t": 2.78,
+       "hace": "saludo_militar"
+      },
+      {
+       "t": 4.63,
+       "hace": "mira",
+       "a": "camara"
+      },
+      {
+       "t": 4.73,
+       "hace": "saluda"
+      }
+     ],
+     "alto": 1.75
+    },
+    {
+     "x": 0.24,
+     "y": -0.56,
+     "giro": -90,
+     "acciones": [
+      {
+       "t": 2.38,
+       "hace": "mira",
+       "a": "tanque"
+      },
+      {
+       "t": 2.93,
+       "hace": "saludo_militar"
+      },
+      {
+       "t": 4.68,
+       "hace": "salta"
+      }
+     ],
+     "alto": 1.75
+    },
+    {
+     "x": 0.34,
+     "y": -0.5,
+     "giro": -90,
+     "acciones": [
+      {
+       "t": 2.48,
+       "hace": "mira",
+       "a": "tanque"
+      },
+      {
+       "t": 3.08,
+       "hace": "saludo_militar"
+      },
+      {
+       "t": 4.78,
+       "hace": "arriba"
+      }
+     ],
+     "alto": 1.75
+    }
+   ],
+   "hud": [
+    {
+     "tipo": "dato",
+     "texto": "ABOUT 1,350 BUILT",
+     "y": 0.2,
+     "desde": "+0.1",
+     "hasta": "+1.88"
+    },
+    {
+     "tipo": "dato",
+     "texto": "TUNISIA · 1943",
+     "y": 0.2,
+     "desde": "+2.69",
+     "hasta": "+3.86"
+    },
+    {
+     "tipo": "dato",
+     "texto": "TIGER 131 · BOVINGTON",
+     "y": 0.2,
+     "desde": "+3.91"
+    }
+   ]
+  }
+ ]
+}

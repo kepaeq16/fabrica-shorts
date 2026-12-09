@@ -1,0 +1,33 @@
+{
+ "glb": "tiger-stafford.glb",
+ "giro": 90,
+ "largo": 8.45,
+ "calibre_mm": 88,
+ "mundo": "bosque",
+ "partes": {
+  "torreta": [
+   "Tiger_H1_Head"
+  ],
+  "canon": [
+   "Tiger_H1_Gun"
+  ],
+  "casco": [
+   "TigerH1_Body"
+  ],
+  "cadena": [
+   "Track"
+  ],
+  "ruedas": [
+   "Cylinder"
+  ]
+ },
+ "camuflaje": [
+  "#ae9a6a",
+  "#4c5634",
+  "#68432f"
+ ],
+ "cruz": {
+  "x": -1.1,
+  "z": 1.58
+ }
+}
