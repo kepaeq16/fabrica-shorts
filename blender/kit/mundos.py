@@ -124,6 +124,8 @@ def nieve(sc, lado_camara=-1):
     _esparce(sc, ["boulder_01", "dead_tree_trunk"], 30, 8, lado_camara=lado_camara, z=-0.1)
 
 # ---------------------------------------------------------------- agua
+RIO = 0.0   # plano.py lo pone a la hondura cuando el tanque cruza un río por el fondo (ficha «sumergido»)
+
 def agua(sc, nf, fps, lado_camara=-1):
     """Mar abierto con olas animadas (Ocean). El tanque flota: plano.py lo hunde y lo hace cabecear."""
     paso('agua')
@@ -132,6 +134,7 @@ def agua(sc, nf, fps, lado_camara=-1):
     oc = o.modifiers.new("olas", 'OCEAN')
     oc.geometry_mode = 'GENERATE'; oc.resolution = 12; oc.spatial_size = 60; oc.repeat_x = oc.repeat_y = 8
     oc.wave_scale = 0.55; oc.choppiness = 0.9; oc.wind_velocity = 7; oc.wave_alignment = 0.3
+    if RIO: oc.wave_scale = 0.16; oc.choppiness = 0.4; oc.wind_velocity = 4   # un río: agua quieta
     oc.use_normals = True
     for f, t in ((1, 0.0), (nf + 1, nf / fps)):
         oc.time = t; oc.keyframe_insert('time', frame=f)
@@ -149,6 +152,13 @@ def agua(sc, nf, fps, lado_camara=-1):
     mx = N.new('ShaderNodeMixRGB'); mx.inputs['Color1'].default_value = lin('#1d4f63'); mx.inputs['Color2'].default_value = lin('#e8eef0')
     L.new(es.outputs['Result'], mx.inputs['Fac']); L.new(mx.outputs['Color'], bs.inputs['Base Color'])
     L.new(bs.outputs[0], out.inputs['Surface']); o.data.materials.append(m)
+    if RIO:   # agua clara de río y su fondo de barro: debajo se adivina el tanque
+        bs.inputs['Transmission Weight'].default_value = 0.9; bs.inputs['Roughness'].default_value = 0.06
+        mx.inputs['Color1'].default_value = lin('#2f5a4a')
+        bpy.ops.mesh.primitive_plane_add(size=600, location=(0, 0, -RIO - 0.05)); fondo = bpy.context.active_object; fondo.name = "lecho"
+        mf, Nf, Lf = nuevo("lecho"); of = Nf.new('ShaderNodeOutputMaterial'); bf = Nf.new('ShaderNodeBsdfPrincipled')
+        bf.inputs['Base Color'].default_value = lin('#4a3f2e'); bf.inputs['Roughness'].default_value = 0.9
+        Lf.new(bf.outputs[0], of.inputs['Surface']); fondo.data.materials.append(mf)
     return o
 
 def construir(sc, mundo, nf, fps, lado_camara=-1, semilla=3):

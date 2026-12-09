@@ -74,6 +74,7 @@ def _cil(bm, c, r, l, eje='X', seg=18):
 TRIPULACION = {   # rol → (pose, dónde): «delante» en el casco, «torreta» colgado de ella
     "conductor": ("volante", "delante_izq"), "radio": ("sentado", "delante_der"),
     "artillero": ("sentado", "torreta_izq"), "jefe": ("prismaticos", "torreta_atras"), "cargador": ("cargando", "torreta_der"),
+    "cargador2": ("cargando", "torreta_der2"),   # los que llevan dos cargadores (el Maus, el Tiger II no): seis en total
 }
 
 def interior(tq, tripulacion=("conductor", "radio", "artillero", "jefe", "cargador"), calibre_mm=None):
@@ -108,11 +109,22 @@ def interior(tq, tripulacion=("conductor", "radio", "artillero", "jefe", "cargad
         for lado in (-1, 1):
             for k in range(6): _cubo(bm, Vector((XM - 0.65 + k * 0.26, lado * min(0.42, ANCHO * 0.5), SUELO + 0.86)), (0.2, 0.28, 0.18))
     _malla("motor", motor, motor_m)
+    # la transmisión eléctrica (Porsche: el motor mueve un generador y unos motores eléctricos mueven las cadenas): se
+    # pinta siempre, se nombra solo si el guion lo cuenta (anclas «motor_x», «generador», «electricos»)
+    gen_m = mat_simple("generador", '#3f6fb0', 0.4, 0.4, 0.15); ele_m = mat_simple("electricos", '#c7782e', 0.8, 0.3, 0.2)
+    XG = XM + min(1.7, LARGO * 0.2) / 2 + 0.45; XE = cl.x + 0.3; YE = min(ANCHO * 0.62, ANCHO - 0.3)
+    _malla("generador", lambda bm: _cil(bm, Vector((XG, 0, SUELO + 0.45)), 0.42, 0.7), gen_m)
+    _malla("electricos", lambda bm: [_cil(bm, Vector((XE, lado * YE, SUELO + 0.35)), 0.3, 0.5, 'Y') for lado in (-1, 1)], ele_m)
+    anclas_dentro = {}
+    for nom, pos in (("motor_x", (XM, 0, SUELO + 0.95)), ("generador", (XG, 0, SUELO + 0.9)), ("electricos", (XE, YE, SUELO + 0.7))):
+        e = bpy.data.objects.new(f"ancla_{nom}", None); bpy.context.scene.collection.objects.link(e); e.location = pos
+        e["alto_ancla"] = 0.0; anclas_dentro[nom] = e
     # la tripulación
     vidrio = personaje.esmerilado(); alto = max(1.1, min(1.6, (TECHO - SUELO) * 1.15)); hecho = {}
     sitios = {"delante_izq": (ch.x - 1.4, ANCHO * 0.55, SUELO + 0.5 * alto / 1.88, 0, None), "delante_der": (ch.x - 1.4, -ANCHO * 0.55, SUELO + 0.5 * alto / 1.88, 0, None),
               "torreta_izq": (TX + 0.35, -ANCHO * 0.5, TECHO - 0.25, 0, tq.piv_t), "torreta_der": (TX - 0.1, ANCHO * 0.5, TECHO - 0.25, -90, tq.piv_t),
-              "torreta_atras": (TX - 1.1, -0.2, TECHO - 0.35, 0, tq.piv_t)}
+              "torreta_atras": (TX - 1.1, -0.2, TECHO - 0.35, 0, tq.piv_t),
+              "torreta_der2": (TX - 0.75, ANCHO * 0.5, TECHO - 0.25, -90, tq.piv_t)}
     for rol in tripulacion:
         pose, sitio = TRIPULACION.get(rol, ("sentado", "torreta_atras"))
         x, y, z, giro, padre = sitios[sitio]
@@ -122,7 +134,7 @@ def interior(tq, tripulacion=("conductor", "radio", "artillero", "jefe", "cargad
         hecho[rol] = s
         if pose in ('sentado', 'volante', 'cargando') and not padre:
             _malla(f"asiento_{rol}", lambda bm, x=x, y=y, z=z: _cubo(bm, Vector((x - 0.05, y, z - 0.03 * alto)), (0.45, 0.45, 0.07)), asiento)
-    return hecho
+    return hecho | anclas_dentro
 
 def barrido(tq, nf, fps, t_a=0.6, t_b=2.2, de_frente=True):
     """La línea de escaneo recorre el tanque de t_a a t_b; antes es pintura, después cristal."""

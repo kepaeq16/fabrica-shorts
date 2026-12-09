@@ -16,7 +16,7 @@
 <vídeo>/blender/modelo.json: el tanque (blender/kit/tanque.py, arriba); su «glb» se busca en <vídeo>/blender/ y luego en
 blender/modelos/.
 """
-import argparse, json, re, shutil, subprocess, sys, tarfile, time
+import argparse, json, math, re, shutil, subprocess, sys, tarfile, time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
@@ -64,7 +64,8 @@ def fichas(V: Path, solo: set | None) -> tuple[list, dict, Path]:
         de = tiempo(p.get("de", previo), P, previo); a = tiempo(p["a"], P, de) if "a" in p else de + float(p.get("dur", 4))
         if a <= de:
             raise SystemExit(f"el plano {f['nombre']} acaba antes de empezar ({de:.2f} → {a:.2f})")
-        f["de"], f["a"] = round(de, 3), round(a, 3)
+        de, a = round(de * 30) / 30, round(a * 30) / 30     # cada corte en un fotograma justo: el motor no captura
+        f["de"], f["a"] = round(de, 4), round(a, 4)         # un clip que empieza a medio fotograma (maus, 09-12-2026)
         f["dur"] = round(a - de + 0.1, 3)                  # una décima de más: el corte nunca cae en negro
         if p.get("disparo") is not None:
             f["disparo"] = round(tiempo(p["disparo"], P, de) - de, 3)
@@ -149,7 +150,15 @@ def _index(V: Path, clips: list) -> None:
     m = re.search(r'(<div id="root"[^>]*>)', h)
     if not m:
         raise SystemExit("escena/index.html no tiene <div id=\"root\">")
-    h = h[:m.end()] + bloque + h[m.end():]
+    # y lo que dura el vídeo entero: el de los clips o el de la voz y su cola, lo que sea más. La plantilla trae 4 s y, si
+    # nadie lo cambia, el motor no captura ni un fotograma de los clips que empiezan después (maus, 09-12-2026)
+    fin = max(c["a"] for c in clips)
+    vj = V / "voz/voz.json"
+    if vj.exists():
+        fin = max(fin, float(json.loads(vj.read_text(encoding="utf-8")).get("duracion", 0)) + 0.35)
+    fin = math.ceil(fin * 30 - 1e-6) / 30
+    raiz = re.sub(r'data-duration="[^"]*"', f'data-duration="{round(fin, 3)}"', m.group(1), count=1)
+    h = h[:m.start()] + raiz + bloque + h[m.end():]
     f.write_text(h, encoding="utf-8")
 
 

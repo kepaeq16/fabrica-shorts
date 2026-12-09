@@ -7,7 +7,8 @@
     python voz.py voces [--idioma es-ES]                    las voces de la casa para cada idioma
     python voz.py catalogo es-MX [palabra]                  buscar otra en el catálogo de Cartesia (masculinas de ese acento)
 
-Lee `<carpeta>/guion.txt` (lo que se dice, tal cual; las cifras, mejor en letra) y escribe en `<carpeta>/voz/`:
+Lee `<carpeta>/guion.txt` (lo que se dice, tal cual; las cifras, mejor en letra; `[pausa 1.5]` deja ahí un silencio de
+1,5 s que no se recorta: la pausa para adivinar del gancho de los tanques) y escribe en `<carpeta>/voz/`:
   voz-cartesia.wav, palabras-cartesia.json   lo que devolvió Cartesia, sin tocar (apretar otra vez no la vuelve a llamar)
   voz.wav, palabras.json                     la voz final (44,1 kHz mono) y la marca de cada palabra: [{i, texto, ini, fin}]
   voz.json                                   qué voz, qué ritmo, cuánto dura
@@ -124,8 +125,10 @@ def _ffmpeg(*args: object) -> None:
         sys.exit(f"ffmpeg: {r.stderr[-600:]}")
 
 
-def aprieta(cruda: Path, palabras: list[dict], salida: Path, factor: float, pausa_max: float | None) -> list[dict]:
-    """La voz a `factor` de velocidad y con las pausas recortadas; devuelve las palabras con sus tiempos nuevos."""
+def aprieta(cruda: Path, palabras: list[dict], salida: Path, factor: float, pausa_max: float | None,
+            marcas: list[tuple[int, float]] | None = None) -> list[dict]:
+    """La voz a `factor` de velocidad y con las pausas recortadas; devuelve las palabras con sus tiempos nuevos. `marcas`:
+    las pausas pedidas en el guion ([pausa 1.5]), (palabras antes, segundos): ahí se deja ese silencio exacto."""
     _ffmpeg("-i", cruda, "-af", f"atempo={factor:.4f}", "-ar", 44100, "-ac", 1, "-c:a", "pcm_s16le", salida)
     pal = [{**p, "ini": p["ini"] / factor, "fin": p["fin"] / factor} for p in palabras]
     if pausa_max is not None:
@@ -185,8 +188,43 @@ def aprieta(cruda: Path, palabras: list[dict], salida: Path, factor: float, paus
         for p in pal:
             p["ini"], p["fin"] = nuevo(p["ini"]), nuevo(p["fin"])
             p["fin"] = max(p["fin"], p["ini"])
+    if marcas:
+        _huecos(salida, pal, marcas)
     _reparte(pal)
     return [{"i": i, "texto": p["texto"], "ini": round(p["ini"], 3), "fin": round(p["fin"], 3)} for i, p in enumerate(pal)]
+
+
+def _huecos(salida: Path, pal: list[dict], marcas: list[tuple[int, float]]) -> None:
+    """Mete los silencios pedidos en el guion (la pausa para adivinar del gancho): entre la palabra n-1 y la n, el hueco
+    que ya hubiera pasa a medir lo pedido, y lo de después se corre."""
+    with wave.open(str(salida), "rb") as w:
+        sr = w.getframerate()
+        muestras = array.array("h", w.readframes(w.getnframes()))
+    for n, seg in sorted(marcas, reverse=True):          # de atrás adelante: los instantes de antes no se mueven
+        if not 0 < n < len(pal):
+            continue
+        a, b = pal[n - 1]["fin"], pal[n]["ini"]
+        falta = seg - max(0.0, b - a)
+        if falta <= 0:
+            continue
+        i = int((a + b) / 2 * sr)
+        muestras[i:i] = array.array("h", bytes(2 * int(falta * sr)))
+        for p in pal[n:]:
+            p["ini"] += falta
+            p["fin"] += falta
+    _wav(salida, muestras.tobytes(), sr)
+
+
+def _marcas(guion: str) -> tuple[str, list[tuple[int, float]]]:
+    """El texto para Cartesia sin las marcas [pausa X] y dónde va cada una (cuántas palabras hay antes)."""
+    texto, marcas = [], []
+    for trozo in re.split(r"(\[pausa\s+[\d.,]+\s*s?\])", guion):
+        m = re.fullmatch(r"\[pausa\s+([\d.,]+)\s*s?\]", trozo.strip())
+        if m:
+            marcas.append((len(" ".join(texto).split()), float(m.group(1).replace(",", "."))))
+        elif trozo.strip():
+            texto.append(trozo.strip())
+    return " ".join(texto), marcas
 
 
 def _reparte(pal: list[dict]) -> None:
@@ -291,7 +329,7 @@ def main() -> None:
     if idioma not in idiomas.IDIOMAS:
         sys.exit("falta --idioma: uno de los de `python herramientas/idiomas.py`")
     nombre, voz_id = _voz_de(idioma, _arg("--voz", ficha.get("voz_id")))
-    texto = " ".join(linea.strip() for linea in guion.read_text(encoding="utf-8").splitlines() if linea.strip())
+    texto, marcas = _marcas(" ".join(linea.strip() for linea in guion.read_text(encoding="utf-8").splitlines() if linea.strip()))
     cruda, crudas = dvoz / "voz-cartesia.wav", dvoz / "palabras-cartesia.json"
     pedir = ("--rehacer" in sys.argv or not cruda.exists() or not crudas.exists() or ficha.get("voz_id") != voz_id
              or ficha.get("texto") != texto)
@@ -305,9 +343,9 @@ def main() -> None:
     pausa = float(_arg("--pausa-max", str(ficha.get("pausa_max") if ficha.get("pausa_max") is not None else 0.18)))
     # primero las pausas (suben solas el ritmo) y después el atempo que falte, hasta ATEMPO_MAX
     salida = dvoz / "voz.wav"
-    sin_pausas = aprieta(cruda, palabras, salida, 1.0, pausa)
+    sin_pausas = aprieta(cruda, palabras, salida, 1.0, pausa, marcas)
     factor = round(min(ATEMPO_MAX, max(1.0, objetivo / _pps(sin_pausas))), 3)
-    final = aprieta(cruda, palabras, salida, factor, pausa)
+    final = aprieta(cruda, palabras, salida, factor, pausa, marcas)
     # El tope del vídeo. Las pausas ya recortadas no encogen con el atempo, así que la cuenta no es exacta a la primera: se
     # prueba, se mide y se corrige, apuntando 0,1 s por debajo.
     tope = _tope(video)
@@ -318,7 +356,7 @@ def main() -> None:
             if factor > casa * ACELERA_MAX + 0.0005 or factor > ATEMPO_TOPE:
                 cabe = False
                 break
-            final = aprieta(cruda, palabras, salida, factor, pausa)
+            final = aprieta(cruda, palabras, salida, factor, pausa, marcas)
             if final[-1]["fin"] + COLA <= tope:
                 break
         else:
@@ -330,7 +368,7 @@ def main() -> None:
         ficha |= {"tope": tope, "atempo_casa": casa, "acelerada": round(factor / casa, 3), "cabe": cabe}
     if not cabe:
         # No cabe ni acelerada: la voz larga se queda para oírla, pero sin voz.wav ni palabras.json no se pasa la puerta 3.
-        larga = aprieta(cruda, palabras, dvoz / "voz-larga.wav", casa, pausa)
+        larga = aprieta(cruda, palabras, dvoz / "voz-larga.wav", casa, pausa, marcas)
         (dvoz / "palabras-larga.json").write_text(json.dumps(larga, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         salida.unlink(missing_ok=True)
         (dvoz / "palabras.json").unlink(missing_ok=True)

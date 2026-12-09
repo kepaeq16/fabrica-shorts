@@ -9,8 +9,8 @@
 #     "disparo": 2.0, "fuerza": 1.0, "rayos": [t0, t1], "tripulacion": ["conductor", ...], "muestras": 64, "polvo": true }
 import sys, os, json, math
 sys.path[:0] = ["/trabajo/kit", "/trabajo", os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit")]
-import bpy
-from mathutils import Vector
+import bpy, bmesh
+from mathutils import Vector, Matrix
 import comun, tanque, efectos, camaras
 from comun import paso, tramo
 
@@ -52,6 +52,18 @@ else:
 camaras.tq_x0[0] = X0
 MUNDO = F.get("mundo") or MOD.get("mundo") or "bosque"
 FLOTA = float(F.get("flota", MOD.get("flota", 1.25 if MUNDO == "agua" else 0)))
+if F.get("sumergido"):   # cruzando el río por el fondo: solo asoma el esnórquel (el Maus; ficha «sumergido»: true)
+    MUNDO = "agua"; FLOTA = (tq.hi.z - tq.lo.z) + 0.5
+    alto_t = tq.th.z - tq.tl.z; largo_s = FLOTA - alto_t + 1.6
+    me = bpy.data.meshes.new("esnorquel"); bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=0.32, radius2=0.32, depth=largo_s,
+                          matrix=Matrix.Translation(Vector((0, 0, alto_t + largo_s / 2))))
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=0.42, radius2=0.42, depth=0.25,
+                          matrix=Matrix.Translation(Vector((0, 0, alto_t + largo_s))))
+    bm.to_mesh(me); bm.free(); [setattr(p, "use_smooth", True) for p in me.polygons]
+    me.materials.append(comun.mat_simple("esnorquel", '#6b6a4e', 0.5, 0.45))
+    esn = bpy.data.objects.new("esnorquel", me); sc.collection.objects.link(esn); esn.parent = tq.piv_t
+    ANCLA_ESN = lambda: esn.matrix_world @ Vector((0, 0, alto_t + largo_s + 0.2))
 ret = cab = temb = None
 if TIPO == "disparo" or F.get("disparo") is not None:
     TD = float(F.get("disparo", DUR * 0.4)); ret, cab, temb = efectos.curvas(TD, float(F.get("fuerza", 1.0)))
@@ -68,6 +80,7 @@ if FLOTA:   # en el agua: hundido hasta la línea de flotación, subiendo y baja
 
 # ---------------------------------------------------------------- el mundo
 anclas = tq.anclas()
+if F.get("sumergido"): anclas["esnorquel"] = ANCLA_ESN
 if TIPO in ("rayosx", "estudio"):
     import rayosx
     rayosx.estudio(sc, tq.raiz)
@@ -76,17 +89,18 @@ if TIPO in ("rayosx", "estudio"):
         rayosx.barrido(tq, NF, FPS, r[0], r[1])
         trip = rayosx.interior(tq, F.get("tripulacion") or ["conductor", "radio", "artillero", "jefe", "cargador"], MOD.get("calibre_mm"))
         for rol, s in trip.items():
-            anclas[rol] = (lambda s=s: s.matrix_world @ Vector((0, 0, 1.4)))
+            anclas[rol] = (lambda s=s: s.matrix_world @ Vector((0, 0, s.get("alto_ancla", 1.4))))
     comun.color_final(sc, neblina=False)
 else:
     import mundos
+    if F.get("sumergido"): mundos.RIO = FLOTA
     MUNDO = mundos.construir(sc, MUNDO, NF, FPS)
     print("MUNDO", MUNDO)
     movido = abs(x_de(DUR) - x_de(0)) > 0.1
     if MUNDO == "agua":
-        if movido: efectos.estela(tq, x_de, FPS, NF, FLOTA)
+        if movido and not F.get("sumergido"): efectos.estela(tq, x_de, FPS, NF, FLOTA)
     elif F.get("polvo", movido): efectos.polvo_marcha(tq, x_de, FPS, NF, color=mundos.POLVO[MUNDO])
-    if F.get("escape", True): efectos.humo_escape(tq, FPS, NF, x_de)
+    if F.get("escape", not F.get("sumergido")): efectos.humo_escape(tq, FPS, NF, x_de)   # bajo el agua, ni humo ni estela
     comun.color_final(sc)
 if ret: efectos.disparo(tq, TD, FPS, float(F.get("fuerza", 1.0)))
 # el gancho: «silueta»: segundo en que se ve el tanque (true: no se ve en todo el plano)
