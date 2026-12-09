@@ -50,15 +50,15 @@ Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto m
   - **La receta entera** (estructura, fichas, sonido y costes) es la del Maus, en `formato/BLENDER.md` § 9, con sus
     ficheros en `blender/ejemplo/`: síguela plano a plano y cambia solo lo que sea de otro tanque.
   - Puerta 2: el gancho es el de § 3.2 bis de `COMO-FUNCIONA.md` («¿qué tanque es?»): un dato raro y verdadero con la
-    pregunta sobre el camino vacío, una pausa de 1,5 s para adivinar (el tanque aún no se ve) y el nombre cuando entra.
-    En `guion.txt` la pausa se escribe `[pausa 1.5]` justo después de la pregunta: `voz.py` deja ahí ese silencio exacto
+    pregunta sobre el camino vacío, una pausa de 2,5 s para adivinar (el tanque aún no se ve) y el nombre cuando entra.
+    En `guion.txt` la pausa se escribe `[pausa 2.5]` justo después de la pregunta: `voz.py` deja ahí ese silencio exacto
     (si no, lo recorta a 0,3 s). Las cifras en letra. De 95 a 120 palabras.
   - Puerta 3 y antes: el modelo (`formato/BLENDER.md` § 3: `herramientas/modelos.py buscar/ver/bajar/nodos`) y su
     `modelo.json`. Si no hay ningún modelo descargable de ese tanque con licencia válida, o falta el token de Sketchfab,
     para y apúntalo en `ESTADO.md`: sin el tanque no hay vídeo.
   - Puerta 4: además del plan, `V/blender/modelo.json` (el tanque: § 7 de `formato/BLENDER.md`; el `.glb` en
     `V/blender/`) y `V/blender/planos.json` (una ficha por plano de la máquina). **El primero es siempre la presentación**
-    (`tipo: marcha`, `camara: presentacion`, `llega: [entra, para]`, con «entra» = final de la pregunta + 1,5 s; un
+    (`tipo: marcha`, `camara: presentacion`, `llega: [entra, para]`, con «entra» = final de la pregunta + 2,5 s; un
     soldadito presentador que saluda, piensa en la pausa y se aparta al llegar el tanque; la infografía `pregunta` (el «?» grande con su cuenta atrás) en la pausa).
     Los soldaditos son la cara del canal: en casi todos los planos, haciendo algo (`acciones`, BLENDER.md § 8). El `mundo` (`bosque`, `desierto`, `nieve`, `agua`) es el de donde sirvió el tanque.
     Después, de la mitad a dos tercios del vídeo en Blender: `avance`, `oruga`, `disparo` (si el guion habla del cañón),
