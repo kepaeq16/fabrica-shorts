@@ -106,6 +106,9 @@ else:
     if F.get("sumergido"): mundos.RIO = FLOTA
     MUNDO = mundos.construir(sc, MUNDO, NF, FPS)
     print("MUNDO", MUNDO)
+    if F.get("props"):    # una canasta, un fortín...: [{"tipo": "aro", "x": -0.2, "y": -0.5}]
+        import acciones
+        acciones.props(tq, sc, F["props"], X0, MUNDO)
     if F.get("niebla"):   # «niebla»: [densidad, t0, t1, densidad_final] (se disipa entre t0 y t1) o solo [densidad]
         import ruinas
         nb = F["niebla"] if isinstance(F["niebla"], list) else [float(F["niebla"])]

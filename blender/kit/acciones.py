@@ -150,3 +150,51 @@ def muro(tq, sc, fps, nf, spec, x0, x_de):
                     b.location = pos; b.rotation_euler = rot; b.keyframe_insert('location', frame=f); b.keyframe_insert('rotation_euler', frame=f)
     print("MURO", len(objs), "ladrillos")
     return objs
+
+
+# ---------------------------------------------------------------- props sencillos junto al tanque
+#   props  [{"tipo": "bunker"|"aro", "x": 3.5, "y": 0.0, "giro": 180}]  x, y en largos del tanque desde donde está al
+#          empezar (y < 0: el lado de la cámara); giro en grados. bunker: un fortín de hormigón con su tronera, con
+#          nieve encima si el mundo es nieve; aro: una canasta de baloncesto (3,05 m al aro, la medida reglamentaria).
+def props(tq, sc, lista, x0, mundo="bosque"):
+    paso('props')
+    Lt = tq.hi.x - tq.lo.x; hechos = []
+    for p in lista:
+        loc = Vector((x0 + float(p.get("x", 0)) * Lt, float(p.get("y", 0)) * Lt, 0)); g = math.radians(float(p.get("giro", 0)))
+        if p.get("tipo") == "bunker":
+            hor = _mat_horm()
+            bm = bmesh.new()
+            bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Diagonal((5.5, 4.5, 2.4, 1)) @ Matrix.Translation(Vector((0, 0, 0.5))))
+            bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.25, segments=3, affect='EDGES')
+            me = bpy.data.meshes.new("bunker"); bm.to_mesh(me); bm.free(); me.materials.append(hor)
+            for f in me.polygons: f.use_smooth = True
+            o = bpy.data.objects.new("bunker", me); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = (0, 0, g)
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0)); ts = bpy.context.active_object; ts.name = "tronera"
+            ts.scale = (0.3, 2.2, 0.32); ts.parent = o; ts.location = (-2.62, 0, 1.45)
+            ts.data.materials.append(mat_simple("tronera", '#050505', 0.0, 0.9)); hechos += [o, ts]
+            if mundo == "nieve":
+                bpy.ops.mesh.primitive_cube_add(size=1); nv = bpy.context.active_object; nv.name = "nieve_bunker"
+                nv.scale = (5.6, 4.6, 0.25); nv.parent = o; nv.location = (0, 0, 2.45)
+                nv.data.materials.append(mat_simple("nieve_b", '#eef2f6', 0.0, 0.7)); hechos.append(nv)
+        elif p.get("tipo") == "aro":
+            metal = mat_simple("aro_metal", '#3b3f44', 0.8, 0.35); naranja = mat_simple("aro_naranja", '#d2561e', 0.3, 0.4)
+            tablero = mat_simple("aro_tablero", '#f2f2ee', 0.0, 0.5)
+            bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.07, depth=3.4, location=(0, 0, 1.7)); poste = bpy.context.active_object
+            poste.name = "aro_poste"; poste.data.materials.append(metal)
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(0.55, 0, 3.3)); brazo = bpy.context.active_object; brazo.scale = (1.1, 0.08, 0.08)
+            brazo.data.materials.append(metal); brazo.parent = poste; brazo.location = (0.55, 0, 1.6)
+            bpy.ops.mesh.primitive_cube_add(size=1); tb = bpy.context.active_object; tb.scale = (0.05, 1.8, 1.05)
+            tb.data.materials.append(tablero); tb.parent = poste; tb.location = (1.1, 0, 1.6)
+            bpy.ops.mesh.primitive_torus_add(major_radius=0.23, minor_radius=0.018); ar = bpy.context.active_object
+            ar.data.materials.append(naranja); ar.parent = poste; ar.location = (1.38, 0, 1.35)   # 1.7 + 1.35 = 3.05 m
+            poste.location = loc; poste.rotation_euler = (0, 0, g); hechos += [poste, brazo, tb, ar]
+    return hechos
+
+def _mat_horm():
+    m, N, L = nuevo("bunker_hormigon"); out = N.new('ShaderNodeOutputMaterial'); bs = N.new('ShaderNodeBsdfPrincipled')
+    tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.6; nz.inputs['Detail'].default_value = 8
+    L.new(tc.outputs['Object'], nz.inputs['Vector'])
+    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = lin('#5f5c57'); cr.color_ramp.elements[1].color = lin('#9a958c')
+    L.new(nz.outputs['Fac'], cr.inputs['Fac']); L.new(cr.outputs['Color'], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = 0.92
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.35; L.new(nz.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs['Normal'], bs.inputs['Normal'])
+    L.new(bs.outputs[0], out.inputs['Surface']); return m
