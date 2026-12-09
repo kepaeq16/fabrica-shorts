@@ -171,8 +171,9 @@ if TIPO not in ("rayosx", "estudio"):
     for f in range(1, NF + 1, 3):
         sc.frame_set(f); camino.append(co.matrix_world.translation.copy())
     sc.frame_set(1); quitados = 0
-    for o in [o for o in sc.objects if o.instance_type == 'COLLECTION' and o.parent is None]:
-        if any((o.location - c).length < 1.6 + 0.5 * o.scale.x for c in camino):
+    for o in [o for o in sc.objects if (o.instance_type == 'COLLECTION' or o.name.startswith('monton')) and o.parent is None]:
+        rad = (o.scale.x + 1.0) if o.name.startswith('monton') else 1.6 + 0.5 * o.scale.x
+        if any((o.location - c).length < rad for c in camino):
             bpy.data.objects.remove(o); quitados += 1
     if quitados: print("DESPEJO", quitados, "objetos del camino de la cámara")
 

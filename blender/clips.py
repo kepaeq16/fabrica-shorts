@@ -136,7 +136,7 @@ def _lote(V: Path, fs: list, modelo: dict, glb: Path, modo: str, parte: str) -> 
         # o una 4090 lenta pasan de 9 s por fotograma (p07, 2,4 s de nieve, cortado a los 23 min, unos 15 s por fotograma):
         # cortar cuesta más que esperar, porque lo hecho se tira
         spf = 30 if f.get("tipo") == "rayosx" else 15
-        if f.get("previa"): spf = spf / 3 + (4 if f.get("niebla") else 0)   # un cuarto de los píxeles y pocas muestras; la niebla pesa
+        if f.get("previa"): spf = spf / 3 + (8 if f.get("niebla") else 0)   # kv2 09-12-2026: la niebla en una 4090 lenta pasó de 23 min   # un cuarto de los píxeles y pocas muestras; la niebla pesa
         max_min = 12 + (f["dur"] * 30 * spf / 60 if modo == "video" else (6 if f.get("tipo") == "rayosx" else 2))
         try:
             fila = manos.correr(paq, f"MODO={modo} bash lote.sh", sal, f"blender-{V.name}"[:50], max_min=min(max_min, 120))

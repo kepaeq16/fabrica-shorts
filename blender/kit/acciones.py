@@ -92,7 +92,7 @@ def _mat_ladrillo():
     tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 6; nz.inputs['Detail'].default_value = 6
     L.new(tc.outputs['Object'], nz.inputs['Vector'])
     oi = N.new('ShaderNodeObjectInfo')   # cada ladrillo, de un tono algo distinto
-    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = lin('#6e3324'); cr.color_ramp.elements[1].color = lin('#a65a3c')
+    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = lin('#4e2c23'); cr.color_ramp.elements[1].color = lin('#7a4a3a')
     L.new(oi.outputs['Random'], cr.inputs['Fac'])
     mx = N.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs['Fac'].default_value = 0.35
     L.new(cr.outputs['Color'], mx.inputs['Color1']); L.new(nz.outputs['Color'], mx.inputs['Color2'])
@@ -110,7 +110,7 @@ def muro(tq, sc, fps, nf, spec, x0, x_de):
     mat = _mat_ladrillo()
     # una malla con un ladrillo (biselado), compartida por todos
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.06, segments=2, affect='EDGES')
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.02, segments=1, affect='EDGES')   # poco: el ladrillo se escala muy desigual
     me = bpy.data.meshes.new("ladrillo"); bm.to_mesh(me); bm.free(); me.materials.append(mat)
     for p in me.polygons: p.use_smooth = True
     medio = (tq.hi.y - tq.lo.y) / 2 + 0.35          # el paso del tanque, de lado a lado
