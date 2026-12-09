@@ -213,7 +213,7 @@ class Tanque:
                 L.new(c1.outputs['Color'], base.inputs['Color1']); L.new(onda(0.26, 3.6, 11.7, (0.1, 0.3, -0.6), 0.68), base.inputs['Fac'])
                 col = base.outputs['Color']
             else:
-                rgb = N.new('ShaderNodeRGB'); rgb.outputs[0].default_value = lin('#8f845f'); col = rgb.outputs[0]
+                rgb = N.new('ShaderNodeRGB'); rgb.outputs[0].default_value = lin(m.get("color_otros", '#8f845f')); col = rgb.outputs[0]
             pinta = N.new('ShaderNodeMixRGB'); pinta.blend_type = 'MULTIPLY'; pinta.inputs['Fac'].default_value = 1
             L.new(col, pinta.inputs['Color1']); L.new(det.outputs[0], pinta.inputs['Color2'])
             ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.4; ao.samples = 8
@@ -227,9 +227,9 @@ class Tanque:
             L.new(tc.outputs['Object'], rn.inputs['Vector'])
             zz = N.new('ShaderNodeMath'); zz.operation = 'MULTIPLY_ADD'; zz.inputs[1].default_value = 0.7
             L.new(rn.outputs['Fac'], zz.inputs[0]); L.new(sep.outputs['Z'], zz.inputs[2])
-            bm = N.new('ShaderNodeMapRange'); bm.inputs['From Min'].default_value = 1.5; bm.inputs['From Max'].default_value = 0.95; bm.inputs['To Max'].default_value = 0.85
+            bm = N.new('ShaderNodeMapRange'); bm.inputs['From Min'].default_value = 1.5; bm.inputs['From Max'].default_value = 0.95; bm.inputs['To Max'].default_value = float(m.get("barro_fuerza", 0.85))
             L.new(zz.outputs[0], bm.inputs['Value'])
-            ba = N.new('ShaderNodeMixRGB'); ba.inputs['Color2'].default_value = lin('#5d4a33')
+            ba = N.new('ShaderNodeMixRGB'); ba.inputs['Color2'].default_value = lin(m.get("barro", '#5d4a33'))   # el barro de abajo
             L.new(su.outputs['Color'], ba.inputs['Color1']); L.new(bm.outputs['Result'], ba.inputs['Fac'])
             geo = N.new('ShaderNodeNewGeometry')
             pr = N.new('ShaderNodeMapRange'); pr.inputs['From Min'].default_value = 0.52; pr.inputs['From Max'].default_value = 0.58

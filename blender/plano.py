@@ -24,9 +24,12 @@ FPS = 30; DUR = float(F.get("dur", 5)); NF = max(2, round(DUR * FPS))
 TIPO = F.get("tipo", "marcha"); NOMBRE = F.get("nombre", "plano")
 CAM = F.get("camara") or {"rayosx": "rayosx", "estudio": "giro", "disparo": "disparo"}.get(TIPO, "avance")
 MUESTRAS = int(F.get("muestras", 48 if MODO == "video" else 96))
+PREVIA = bool(F.get("previa"))          # la prueba barata: media resolución y pocas muestras (clips.py --previa)
+if PREVIA: MUESTRAS = min(MUESTRAS, 20)
 print("FICHA", json.dumps(F, ensure_ascii=False))
 
 sc = comun.preparar_render(MUESTRAS, FPS)
+if PREVIA: sc.render.resolution_percentage = 50; sc.cycles.adaptive_threshold = 0.05
 tq = tanque.Tanque(sc, MOD, GLB)
 tq.pintar()
 
@@ -70,6 +73,13 @@ if TIPO == "disparo" or F.get("disparo") is not None:
 tor = (lambda t: tramo(t, F["torreta"])) if F.get("torreta") else None
 can = (lambda t: tramo(t, F["canon"])) if F.get("canon") else None
 tq.animar(NF, FPS, x_de, torreta=tor, canon=can, retroceso=ret, cabeceo=cab)
+EXTRA = []                         # objetos de las acciones que también van en silueta
+if F.get("grua"):                  # la grúa levanta la torreta: {"sube": [t0, t1], "baja": [t2, t3], "alto": 2.4}
+    import acciones
+    EXTRA += acciones.grua(tq, sc, FPS, NF, F["grua"])
+if F.get("muro"):                  # un muro de ladrillo cruzando la calle, que el tanque atraviesa
+    import acciones
+    acciones.muro(tq, sc, FPS, NF, F["muro"], X0, x_de)
 if FLOTA:   # en el agua: hundido hasta la línea de flotación, subiendo y bajando con las olas
     for f in range(1, NF + 1):
         t = (f - 1) / FPS
@@ -96,6 +106,10 @@ else:
     if F.get("sumergido"): mundos.RIO = FLOTA
     MUNDO = mundos.construir(sc, MUNDO, NF, FPS)
     print("MUNDO", MUNDO)
+    if F.get("niebla"):   # «niebla»: [densidad, t0, t1, densidad_final] (se disipa entre t0 y t1) o solo [densidad]
+        import ruinas
+        nb = F["niebla"] if isinstance(F["niebla"], list) else [float(F["niebla"])]
+        ruinas.niebla(sc, X0, float(nb[0]), nb[1:4] if len(nb) >= 4 else None, FPS)
     movido = abs(x_de(DUR) - x_de(0)) > 0.1
     if MUNDO == "agua":
         if movido and not F.get("sumergido"): efectos.estela(tq, x_de, FPS, NF, FLOTA)
@@ -106,7 +120,7 @@ if ret: efectos.disparo(tq, TD, FPS, float(F.get("fuerza", 1.0)))
 # el gancho: «silueta»: segundo en que se ve el tanque (true: no se ve en todo el plano)
 if F.get("silueta") is not None and F.get("silueta") is not False:
     rev = None if F["silueta"] is True else float(F["silueta"])
-    todos = list(tq.mallas) + [ob for b in tq.bucles for ob in b['objs']]
+    todos = list(tq.mallas) + [ob for b in tq.bucles for ob in b['objs']] + [o for o in EXTRA if o.type in ('MESH', 'CURVE')]
     print("SILUETA", efectos.silueta(todos, rev, FPS), "materiales, se ve en", rev)
 # los soldaditos de la casa junto al tanque: [{"pose": "senala", "x": 0.3, "y": -0.9, "giro": 120}]
 # x, y: en largos del tanque desde su centro al empezar (y < 0: el lado de la cámara); giro en grados (0: mira a +X)
@@ -135,12 +149,32 @@ if F.get("soldados"):
 
 # ---------------------------------------------------------------- la cámara
 paso('camara')
-lente, fn = camaras.presets(tq)[CAM]
+lente, fn = camaras.presets(tq)[CAM] if CAM in camaras.NOMBRES else camaras.presets(tq)["avance"]
+if F.get("cam"):
+    # una cámara a medida: {"de": [x, y, z], "a": [x, y, z], "mira": [x, y, z], "mira_a": [x, y, z], "lente": 28,
+    # "sigue": false}, en largos del tanque desde donde está al empezar (con «sigue», desde donde está en cada momento)
+    Lc = tq.hi.x - tq.lo.x; CF = F["cam"]; V3 = lambda v: Vector((v[0] * Lc, v[1] * Lc, v[2] * Lc))
+    c0, c1 = V3(CF["de"]), V3(CF.get("a", CF["de"])); m0 = V3(CF.get("mira", [0, 0, 0.12])); m1 = V3(CF.get("mira_a", CF.get("mira", [0, 0, 0.12])))
+    lente = CF.get("lente", 30)
+    def fn(t, u, x, c0=c0, c1=c1, m0=m0, m1=m1):
+        k = comun.suave(u) if CF.get("suave", True) else u; base = Vector((x if CF.get("sigue") else X0, 0, 0))
+        return base + c0.lerp(c1, k), base + m0.lerp(m1, k)
 co, mira = comun.camara(sc, F.get("lente", lente), F.get("fstop", 5.6 if TIPO in ("marcha", "disparo") else 0))
 for f in range(1, NF + 1):
     t = (f - 1) / FPS; p, m = fn(t, t / DUR, x_de(t))
     if temb: p = p + temb(t); m = m + temb(t) * 0.5
     co.location = p; co.keyframe_insert('location', frame=f); mira.location = m; mira.keyframe_insert('location', frame=f)
+
+# lo suelto del mundo que la cámara atravesaría (cascotes, piedras, matas): fuera, si está a menos de 1,6 m de su camino
+if TIPO not in ("rayosx", "estudio"):
+    camino = [co.matrix_world.translation.copy() for _ in [0]]
+    for f in range(1, NF + 1, 3):
+        sc.frame_set(f); camino.append(co.matrix_world.translation.copy())
+    sc.frame_set(1); quitados = 0
+    for o in [o for o in sc.objects if o.instance_type == 'COLLECTION' and o.parent is None]:
+        if any((o.location - c).length < 1.6 + 0.5 * o.scale.x for c in camino):
+            bpy.data.objects.remove(o); quitados += 1
+    if quitados: print("DESPEJO", quitados, "objetos del camino de la cámara")
 
 # los soldaditos, con su propia luz suave desde la cámara (son la cara del canal: siempre bien iluminados)
 if F.get("soldados") and F.get("luz_soldados", True):

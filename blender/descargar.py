@@ -25,6 +25,14 @@ MUNDOS = {
                      "nieve_camino": ["snow_04", "muddy_tracks"]},
         "cielo": ["snowy_field", "snowy_park_01", "kloofendal_overcast_puresky", "kloofendal_48d_partly_cloudy_puresky"],
     },
+    "ruinas": {
+        "modelos": ["boulder_01", "rock_09"],
+        "texturas": {"ruinas_suelo": ["aerial_rocks_02", "rocky_trail", "brown_mud_rocks_01", "dirt"],
+                     "ruinas_calle": ["patterned_cobblestone", "cobblestone_floor_04", "square_pavers"],
+                     "ruinas_ladrillo": ["red_brick_03", "broken_brick_wall", "red_bricks_04"],
+                     "ruinas_yeso": ["damaged_plaster", "rough_plaster_brick", "rough_plaster_03"]},
+        "cielo": ["kloofendal_48d_partly_cloudy_puresky", "kloofendal_43d_clear_puresky"],
+    },
     "agua": {
         "modelos": [],
         "texturas": {},
@@ -43,7 +51,7 @@ def ficheros(aid):
 pedidos = ["bosque"]
 if os.path.exists("/trabajo/mundos.txt"):
     pedidos = [l.strip() for l in open("/trabajo/mundos.txt") if l.strip() in MUNDOS] or pedidos
-trabajos, vistos = [], set()
+trabajos, vistos, cielos = [], set(), {}
 for mundo in pedidos:
     M = MUNDOS[mundo]
     for m in M["modelos"]:
@@ -66,9 +74,16 @@ for mundo in pedidos:
     for h in M["cielo"]:
         d = ficheros(h)
         if d and "hdri" in d:
-            trabajos.append((d["hdri"]["4k"]["hdr"]["url"], f"{BASE}/cielo_{mundo}.hdr")); print("CIELO", mundo, "=", h); break
+            # cada cielo con su nombre, y cielo_<mundo>.hdr apuntándolo: si un mundo cambia de cielo, la máquina que ya
+            # tenía el viejo baja el nuevo (antes se quedaba con el viejo porque el fichero ya existía)
+            trabajos.append((d["hdri"]["4k"]["hdr"]["url"], f"{BASE}/hdri/{h}.hdr")); cielos[mundo] = h; print("CIELO", mundo, "=", h); break
     else: print("sin cielo para", mundo)
 with cf.ThreadPoolExecutor(12) as ex: list(ex.map(lambda a: baja(*a), trabajos))
-if os.path.exists(f"{BASE}/cielo_bosque.hdr") and not os.path.exists(f"{BASE}/cielo.hdr"):
-    os.link(f"{BASE}/cielo_bosque.hdr", f"{BASE}/cielo.hdr")
+for mundo, h in cielos.items():
+    dst = f"{BASE}/cielo_{mundo}.hdr"
+    if os.path.lexists(dst): os.remove(dst)
+    os.symlink(f"{BASE}/hdri/{h}.hdr", dst)
+if os.path.exists(f"{BASE}/cielo_bosque.hdr"):
+    if os.path.lexists(f"{BASE}/cielo.hdr"): os.remove(f"{BASE}/cielo.hdr")
+    os.symlink(os.path.realpath(f"{BASE}/cielo_bosque.hdr"), f"{BASE}/cielo.hdr")
 print("POLYHAVEN", len(trabajos), "ficheros,", ", ".join(pedidos))

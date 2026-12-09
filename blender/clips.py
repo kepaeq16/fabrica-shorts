@@ -1,6 +1,10 @@
 """Los planos de Blender de un vídeo: de su lista (blender/planos.json) a clips en la escena, en máquinas alquiladas.
 
-    python blender/clips.py <carpeta del vídeo> [--fotos] [--maquinas 2] [--solo p03,p07]
+    python blender/clips.py <carpeta del vídeo> [--fotos | --previa] [--maquinas 2] [--solo p03,p07] [--lista planos.json]
+
+- --previa: el clip de verdad pero barato (media resolución, 20 muestras) en <vídeo>/blender/previas/<nombre>.mp4, para
+  probar un plano en movimiento sin gastar en el render final; no toca la escena.
+- --lista: otra lista de planos de <vídeo>/blender/ (p. ej. pruebas.json, con planos sueltos para probar).
 
 - --fotos: un fotograma de cada plano (el del 60 %) en <vídeo>/blender/fotos/<nombre>.png, para mirarlos antes del vídeo
   (una máquina, unos 5-10 min). Sin --fotos: los clips de verdad, repartidos entre --maquinas máquinas a la vez.
@@ -51,8 +55,8 @@ def tiempo(x, P: list, t0: float = 0.0) -> float:
     return float(s)
 
 
-def fichas(V: Path, solo: set | None) -> tuple[list, dict, Path]:
-    D = json.loads((V / "blender/planos.json").read_text(encoding="utf-8"))
+def fichas(V: Path, solo: set | None, lista: str = "planos.json") -> tuple[list, dict, Path]:
+    D = json.loads((V / "blender" / lista).read_text(encoding="utf-8"))
     mod_f = V / "blender" / D.get("modelo", "modelo.json")
     modelo = json.loads(mod_f.read_text(encoding="utf-8"))
     # donde lo deja `herramientas/modelos.py bajar` (escena/modelos), en blender/ o blender/modelos del vídeo, o los de la casa
@@ -132,6 +136,7 @@ def _lote(V: Path, fs: list, modelo: dict, glb: Path, modo: str, parte: str) -> 
         # o una 4090 lenta pasan de 9 s por fotograma (p07, 2,4 s de nieve, cortado a los 23 min, unos 15 s por fotograma):
         # cortar cuesta más que esperar, porque lo hecho se tira
         spf = 30 if f.get("tipo") == "rayosx" else 15
+        if f.get("previa"): spf = spf / 3 + (4 if f.get("niebla") else 0)   # un cuarto de los píxeles y pocas muestras; la niebla pesa
         max_min = 12 + (f["dur"] * 30 * spf / 60 if modo == "video" else (6 if f.get("tipo") == "rayosx" else 2))
         try:
             fila = manos.correr(paq, f"MODO={modo} bash lote.sh", sal, f"blender-{V.name}"[:50], max_min=min(max_min, 120))
@@ -179,7 +184,7 @@ def _index(V: Path, clips: list) -> None:
 def main() -> int:
     a = argparse.ArgumentParser()
     a.add_argument("video"); a.add_argument("--fotos", action="store_true"); a.add_argument("--maquinas", type=int, default=2)
-    a.add_argument("--solo", default="")
+    a.add_argument("--solo", default=""); a.add_argument("--previa", action="store_true"); a.add_argument("--lista", default="planos.json")
     a.add_argument("--montar", action="store_true", help="sin renderizar: rehace clips.json e index.html con los clips que ya hay (para cambiar la infografía)")
     o = a.parse_args()
     V = Path(o.video)
@@ -187,7 +192,9 @@ def main() -> int:
         V = RAIZ / "videos" / o.video
     V = V.resolve()
     solo = {s.strip() for s in o.solo.split(",") if s.strip()} or None
-    fs, modelo, glb = fichas(V, solo)
+    fs, modelo, glb = fichas(V, solo, o.lista)
+    if o.previa:
+        for f in fs: f["previa"] = True
     if not fs:
         raise SystemExit("no hay planos que hacer")
     modo = "fotos" if o.fotos else "video"
@@ -201,6 +208,8 @@ def main() -> int:
     malos = []
     if o.fotos:
         dest = V / "blender/fotos"; dest.mkdir(parents=True, exist_ok=True)
+    elif o.previa:
+        dest = V / "blender/previas"; dest.mkdir(parents=True, exist_ok=True)
     else:
         dest = V / "escena/clips"; dest.mkdir(parents=True, exist_ok=True)
     for fila, sal in res:
@@ -214,10 +223,10 @@ def main() -> int:
             shutil.copy2(sal / f"{n}.png", dest / f"{n}.png")
         else:
             shutil.copy2(sal / f"{n}.mp4", dest / f"{n}.mp4"); shutil.copy2(sal / f"{n}.json", dest / f"{n}.json")
-    if not o.fotos:
+    if not o.fotos and not o.previa:
         lista = []
         cj = V / "escena/clips.json"
-        todos, _, _ = fichas(V, None)
+        todos, _, _ = fichas(V, None, o.lista)
         for f in todos:
             if (dest / f"{f['nombre']}.mp4").exists():
                 lista.append({"nombre": f["nombre"], "src": f"clips/{f['nombre']}.mp4", "de": f["de"], "a": f["a"],

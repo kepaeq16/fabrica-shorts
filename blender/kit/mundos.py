@@ -2,6 +2,7 @@
 #   bosque   el camino embarrado entre abetos (kit/bosque.py)
 #   desierto arena con dunas, camino de grava con roderas, piedras y matas secas, sol alto y cálido
 #   nieve    nieve con roderas de barro, abetos, cielo blanco y luz fría
+#   ruinas   un pueblo de ladrillo destrozado al atardecer, con cascotes y niebla (kit/ruinas.py)
 #   agua     mar abierto con olas de verdad (el modificador Ocean): para los anfibios, que flotan y cabecean
 # Todos con el camino a lo largo de X (y = 0) y la cámara del lado y < 0, como el bosque.
 import bpy, bmesh, math, os, random
@@ -9,7 +10,7 @@ from comun import lin, nuevo, paso, vegetal
 import bosque
 
 PH = bosque.PH
-NOMBRES = ("bosque", "desierto", "nieve", "agua")
+NOMBRES = ("bosque", "desierto", "nieve", "agua", "ruinas")
 
 def _capa(N, L, tc, papel, metros, color):
     """Las texturas de un papel (diff, nor, rough) a esa escala; si no se bajaron, un color liso."""
@@ -27,7 +28,7 @@ def _capa(N, L, tc, papel, metros, color):
         c = N.new('ShaderNodeRGB'); c.outputs[0].default_value = lin(color); res["diff"] = c.outputs[0]
     return res
 
-def _suelo(nombre, papel_suelo, papel_camino, color_suelo, color_camino, tinte=None, rodera='#3a2e24', dunas=0.0):
+def _suelo(nombre, papel_suelo, papel_camino, color_suelo, color_camino, tinte=None, rodera='#3a2e24', dunas=0.0, camino=5.6):
     """Un suelo grande con el camino en |y| < 6 (con roderas) y, lejos, dunas o lomas suaves."""
     bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=200, y_segments=200, size=300)
     me = bpy.data.meshes.new(nombre); bm.to_mesh(me); bm.free()
@@ -46,7 +47,7 @@ def _suelo(nombre, papel_suelo, papel_camino, color_suelo, color_camino, tinte=N
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.35; L.new(tc.outputs['Object'], nz.inputs['Vector'])
     ad = N.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; L.new(nz.outputs['Fac'], ad.inputs[0]); ad.inputs[1].default_value = 2.5
     L.new(ab.outputs[0], ad.inputs[2])
-    borde = N.new('ShaderNodeMapRange'); borde.inputs['From Min'].default_value = 5.6; borde.inputs['From Max'].default_value = 7.2
+    borde = N.new('ShaderNodeMapRange'); borde.inputs['From Min'].default_value = camino; borde.inputs['From Max'].default_value = camino + 1.6
     L.new(ad.outputs[0], borde.inputs['Value'])
     mx = N.new('ShaderNodeMixRGB'); L.new(borde.outputs['Result'], mx.inputs['Fac']); L.new(c['diff'], mx.inputs['Color1']); L.new(a['diff'], mx.inputs['Color2'])
     # roderas: dos franjas oscuras (|y| ≈ 1.5 y 3.6), solo en el camino
@@ -166,8 +167,10 @@ def construir(sc, mundo, nf, fps, lado_camara=-1, semilla=3):
     if mundo == "desierto": desierto(sc, lado_camara)
     elif mundo == "nieve": nieve(sc, lado_camara)
     elif mundo == "agua": agua(sc, nf, fps, lado_camara)
+    elif mundo == "ruinas":
+        import ruinas; ruinas.construir(sc, lado_camara, semilla + 4)
     else: bosque.construir(sc, lado_camara, semilla)
     return mundo if mundo in NOMBRES else "bosque"
 
 # el color del polvo y del barro de cada mundo
-POLVO = {"bosque": '#a38a66', "desierto": '#cdb08a', "nieve": '#e6ebef', "agua": '#e8eef0'}
+POLVO = {"bosque": '#a38a66', "desierto": '#cdb08a', "nieve": '#e6ebef', "agua": '#e8eef0', "ruinas": '#8f8478'}
