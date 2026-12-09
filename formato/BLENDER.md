@@ -108,7 +108,7 @@ Un vídeo no copia ni toca escenas: describe sus planos y la fábrica los hace c
      `rayosx`, `detalle` (`blender/kit/camaras.py`, todas a la medida del tanque).
    - `de`, `a`: cuándo suena en el vídeo, en el lenguaje de tiempos del motor (`3.2`, `'p12'`, `'p12f'`, `'p12+0.2'`).
    - `velocidad` (m/s; 0 parado), `torreta` y `canon` (`[t0, t1, grados]`, segundos desde que empieza el plano),
-     `disparo` (el momento, como `de`), `fuerza`, `rayos` (`[t0, t1]` del barrido; `[0, 0.05]` para que ya sea cristal),
+     `disparo` (el momento en segundos del vídeo, como `de`: no desde el principio del plano), `fuerza`, `rayos` (`[t0, t1]` del barrido; `[0, 0.05]` para que ya sea cristal),
      `tripulacion` (roles: conductor, radio, artillero, jefe, cargador, cargador2; los que llevaba de verdad),
      `sumergido` (cruza un río por el fondo: solo asoma el esnórquel; con `"mundo": "agua"` y mejor `camara: cenital`,
      que desde arriba se ve el tanque bajo el agua), `soldados` (§ 8), `foto` (el segundo de la foto de prueba),

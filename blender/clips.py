@@ -70,7 +70,15 @@ def fichas(V: Path, solo: set | None) -> tuple[list, dict, Path]:
         f["de"], f["a"] = round(de, 4), round(a, 4)         # un clip que empieza a medio fotograma (maus, 09-12-2026)
         f["dur"] = round(a - de + 0.1, 3)                  # una décima de más: el corte nunca cae en negro
         if p.get("disparo") is not None:
-            f["disparo"] = round(tiempo(p["disparo"], P, de) - de, 3)
+            td = tiempo(p["disparo"], P, de)
+            if td < de and isinstance(p["disparo"], (int, float)) and 0 <= p["disparo"] <= a - de:
+                # el disparo va en tiempo del vídeo, como «de»; un número pequeño que cabe en el plano es que se escribió
+                # desde el principio del plano: se entiende así y se avisa (maus, 09-12-2026: el cañón disparó antes del plano)
+                print(f"aviso: el disparo de {f['nombre']} ({p['disparo']}) cae antes del plano; lo tomo desde su principio")
+                td = de + float(p["disparo"])
+            if not de <= td <= a:
+                raise SystemExit(f"el disparo de {f['nombre']} ({td:.2f} s) no cae dentro del plano ({de:.2f} → {a:.2f})")
+            f["disparo"] = round(td - de, 3)
         for k in ("torreta", "canon", "rayos"):           # sus tiempos, igual: relativos al plano si vienen como palabras
             if isinstance(p.get(k), list):
                 v = list(p[k]); n = 2 if k != "rayos" else 2
