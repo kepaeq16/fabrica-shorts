@@ -1,0 +1,148 @@
+[
+  {
+    "archivo": "musica.mp3",
+    "tipo": "musica",
+    "clave": "musica_1213889",
+    "titulo": "The Life Countdown",
+    "autor": "Paulo Kalazzi",
+    "licencia": "CC BY 3.0",
+    "licencia_url": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+    "archivo": "pop.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_202230",
+    "titulo": "Pop sound",
+    "autor": "deraj",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "archivo": "tictac.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_188033",
+    "titulo": "Ticking Clock",
+    "autor": "AntumDeluge",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "archivo": "retumbo.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_856174",
+    "titulo": "Subterranean Deep Sub-Bass Rumble Drop",
+    "autor": "brktkrgll",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "archivo": "motor.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_186935",
+    "titulo": "engine_idle_loop.wav",
+    "autor": "ReadeOnly",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "archivo": "whoosh.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_60013",
+    "titulo": "Whoosh",
+    "autor": "qubodup",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "archivo": "torreta.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_418881",
+    "titulo": "Tank Turret Rotate",
+    "autor": "KieranKeegan",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "archivo": "tiro.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_127845",
+    "titulo": "Tank fire Mixed.wav",
+    "autor": "GaryQ",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "archivo": "bip.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_202530",
+    "titulo": "scanner beep.wav",
+    "autor": "kalisemorrison",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "archivo": "zumbido.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_556717",
+    "titulo": "Electricity Sound",
+    "autor": "NachtmahrTV",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "archivo": "fanfarria.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_413203",
+    "titulo": "Clean and Pompous Fanfare Trumpet.mp3",
+    "autor": "joepayne",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "archivo": "hielo.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_177217",
+    "titulo": "Ice Crack 5.wav",
+    "autor": "ecfike",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "archivo": "viento.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_400992",
+    "titulo": "Winter Winds",
+    "autor": "UrsaDaBear",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "archivo": "golpe.mp3",
+    "tipo": "efecto",
+    "clave": "efecto_135453",
+    "titulo": "HEAVY_SMASH_001.wav",
+    "autor": "JoelAudio",
+    "licencia": "CC BY 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "archivo": "tiger-stafford.glb",
+    "tipo": "modelo",
+    "clave": "5f8aa0ebda0343588ce50383d4b9768f",
+    "titulo": "Tank Pz.Kpfw.VI Ausf.E «Tiger»",
+    "autor": "Stafford",
+    "licencia": "CC BY 4.0",
+    "licencia_url": "http://creativecommons.org/licenses/by/4.0/",
+    "pagina": "https://sketchfab.com/3d-models/tank-pzkpfwvi-ausfe-tiger-5f8aa0ebda0343588ce50383d4b9768f"
+  },
+  {
+    "archivo": "tiger.glb",
+    "tipo": "modelo",
+    "clave": "de3a27a251404a39a7f7ff62c3c11742",
+    "titulo": "Tiger I",
+    "autor": "JUSTGAME",
+    "licencia": "CC BY 4.0",
+    "licencia_url": "http://creativecommons.org/licenses/by/4.0/",
+    "pagina": "https://sketchfab.com/3d-models/tiger-i-de3a27a251404a39a7f7ff62c3c11742"
+  }
+]
