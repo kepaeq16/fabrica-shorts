@@ -50,9 +50,9 @@ Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto m
   - **La receta entera** (estructura, fichas, sonido y costes) es la del Maus, en `formato/BLENDER.md` § 9, con sus
     ficheros en `blender/ejemplo/`: síguela plano a plano y cambia solo lo que sea de otro tanque.
   - Puerta 2: el gancho es el de § 3.2 bis de `COMO-FUNCIONA.md` («¿qué tanque es?»): un dato raro y verdadero con la
-    pregunta sobre el camino vacío, una pausa de 2,5 s para adivinar (el tanque aún no se ve) y el nombre cuando entra.
-    En `guion.txt` la pausa se escribe `[pausa 2.5]` justo después de la pregunta: `voz.py` deja ahí ese silencio exacto
-    (si no, lo recorta a 0,3 s). Las cifras en letra. De 95 a 120 palabras.
+    pregunta sobre el camino vacío, una pausa de 3,5 s para adivinar (el tanque aún no se ve) y el nombre cuando entra.
+    En `guion.txt` la pausa se escribe `[pausa 3.5]` justo después de la pregunta: `voz.py` deja ahí ese silencio exacto
+    (si no, lo recorta a 0,3 s). Las cifras en letra. De 90 a 115 palabras, de 3 a 4 rasgos del tanque y de 35 a 45 s (§ 3.2 bis: lo medido en el canal).
   - Puerta 3 y antes: el modelo (`formato/BLENDER.md` § 3: `herramientas/modelos.py buscar/ver/bajar/nodos`) y su
     `modelo.json`. Si no hay ningún modelo descargable de ese tanque con licencia válida, o falta el token de Sketchfab,
     para y apúntalo en `ESTADO.md`: sin el tanque no hay vídeo.

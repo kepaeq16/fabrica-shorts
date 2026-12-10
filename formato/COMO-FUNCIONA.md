@@ -76,18 +76,32 @@ preguntas de entrada («Did you know…?»), nada de fechas ni de «In World War
    `formato/BLENDER.md` § 8): siempre el mismo encuadre, quieto y bajo, de lado sobre un camino **vacío**. La voz dice
    **un dato raro y verdadero** y pregunta: «This tank weighs 188 tons. Can you guess which one it is?». Nada de silueta
    (el dueño la vio demasiado fácil): el tanque no se ve hasta que entra.
-2. **La pausa para adivinar (~1,5 s).** Después de la pregunta, silencio: el camino sigue vacío, el soldadito se rasca
+2. **La pausa para adivinar (3 a 4 s; en el guion `[pausa 3.5]`).** Después de la pregunta, silencio: el camino sigue vacío, el soldadito se rasca
    el casco (`piensa`) y sale un «?» grande. El que mira tiene que tener tiempo de pensar su respuesta: **el tanque no
    asoma ni un centímetro antes** (lo pidió el dueño: en la primera prueba se veía antes de acabar la pregunta).
 3. **Entra el tanque.** Por la izquierda, rodando, y se para en el centro (`llega: [entra, para]`); el soldadito da un
-   salto, se aparta y lo presenta con la mano; la voz dice su nombre cuando aparece: «It's the Maus.»
+   salto, se aparta y lo presenta con la mano; la voz dice su nombre **solo cuando ya está entero en el plano**, nunca
+   justo después de la pregunta: «It's the Maus.» (El KV-2, 10-12-2026, decía el nombre a los 2 s de preguntar y fue el
+   que menos se vio: el que lo sabe se va y el que no, no tiene por qué quedarse.)
 4. **El resto**: los rasgos del tanque, cada uno con su explicación: **los soldaditos de la casa lo presentan** (uno al
    lado del tanque señala y sale una gráfica: el peso contra otros tanques, el calibre, por qué dos cañones, por qué las
    cadenas tan anchas; `soldados` en la ficha y `grafica` en la infografía), luego **los rayos X** con la tripulación (cuántos
    eran y dónde iba cada uno) y lo de dentro, y la historia corta (qué fue de él).
 
 **El vídeo modelo es el del Maus** (09-12-2026, el dueño: «perfecto»): su guion, sus planos y su sonido están en
-`formato/BLENDER.md` § 9 y `blender/ejemplo/`. La pausa para adivinar (2,5 s: el dueño, 09-12-2026, «más tiempo para adivinar») se escribe en el guion `[pausa 2.5]`.
+`formato/BLENDER.md` § 9 y `blender/ejemplo/`. La pausa para adivinar se escribe en el guion `[pausa 3.5]` (el dueño,
+09-12-2026: «más tiempo para adivinar»; subida de 2,5 a 3,5 s el 10-12-2026).
+
+**Lo medido en el canal (10-12-2026, con los tres primeros vídeos)**: el Maus (38 s) y el Tiger I (37 s, hecho por la
+fábrica sola; 1.400 vistas, el 57 % lo vio entero) funcionaron; el KV-2 (52 s, con más datos y más planos) se quedó en
+173 vistas y un 34 %. En los shorts, cuanto más largo, menos parte se ve, y eso es lo que mira YouTube para repartirlo.
+Por eso, en los vídeos de tanques (lo pidió el dueño, 10-12-2026):
+
+- **De 35 a 45 s, nunca más de 45**, también en los vídeos «especiales» o hechos a mano. Más datos no es mejor.
+- **De 3 a 4 rasgos del tanque**, no 5 o más: los más raros, cada uno con su imagen.
+- **Un rasgo por plano**, al ritmo del Tiger I: nada de planos lentos de ambiente ni de presentación del sitio fuera del
+  plano de la pregunta.
+- La pausa para adivinar y el nombre del tanque, como dice el paso 2 y el 3: nunca se acortan para que quepa más.
 
 **Los soldaditos son la cara del canal** (lo pidió el dueño): salen en casi todos los planos y hacen cosas, no posan.
 Uno presenta el vídeo desde el camino (saluda, pregunta con las manos, piensa, se aparta cuando llega el tanque), otros
@@ -274,6 +288,8 @@ p. ej. «This tank hits itself. Why?»). Debajo, en inglés:
 ## 9. Antes de dar un vídeo por bueno
 
 - [ ] La primera frase es la rareza, se entiende sola y se ve en el primer fotograma.
+- [ ] Tanques: el dato y la pregunta, `[pausa 3.5]` con el camino vacío, y el nombre solo cuando el tanque ya está entero
+      en el plano; de 3 a 4 rasgos, uno por plano; de 35 a 45 s.
 - [ ] Hay lo que está en juego, la máquina con su versión, de tres a cinco pasos del mecanismo, el giro y el clac.
 - [ ] El mecanismo y cada cifra tienen dos fuentes en `investigacion.md`; los matices van en la descripción.
 - [ ] De 80 a 120 palabras; el vídeo dura de 28 a 45 s y acaba en el clac.

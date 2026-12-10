@@ -145,7 +145,7 @@ Un vídeo no copia ni toca escenas: describe sus planos y la fábrica los hace c
   defecto, y cabecea; espuma en la proa y estela). El polvo de las cadenas toma el color de cada mundo. Los recursos de
   Poly Haven de cada mundo los baja `descargar.py` con varias candidatas por papel (si una falta, la siguiente).
 - **El tanque no se ve hasta después de la pausa**: `llega: [entra, para]` hace que el morro asome por el borde justo en
-  «entra» (rueda fuera de cuadro desde antes) y se pare en el centro en «para». «entra» = el final de la pregunta + 2,5 s.
+  «entra» (rueda fuera de cuadro desde antes) y se pare en el centro en «para». «entra» = el final de la pregunta + 3,5 s (la pausa entera).
 - **Los soldaditos actúan** (la cara del canal): `"soldados": [{"x": 0.16, "y": -0.6, "giro": -90, "alto": 1.8,
   "acciones": [{"t": 0.2, "hace": "saluda"}, {"t": 1.6, "hace": "presenta"}, {"t": 3, "hace": "piensa"},
   {"t": 4.3, "hace": "mira", "a": "tanque"}, {"t": 4.5, "hace": "salta"}, {"t": 5.2, "hace": "camina", "a": [0.32, -0.82],
@@ -163,7 +163,7 @@ ocho planos de Blender, todo el vídeo en clips. Por orden:
 
 | Plano | Qué dice la voz | Ficha |
 |---|---|---|
-| Presentación | el dato raro y la pregunta, `[pausa 2.5]`, «It's the X.» | `presentacion`, `llega`, el soldadito que saluda, piensa y se aparta; `pregunta` en la pausa |
+| Presentación | el dato raro y la pregunta, `[pausa 3.5]`, «It's the X.» (con el tanque ya entero) | `presentacion`, `llega`, el soldadito que saluda, piensa y se aparta; `pregunta` en la pausa |
 | Peso (o el dato del gancho) | la comparación («more than three Tigers») | `lateral`, parado, un soldadito que presenta una `grafica` con `junto: soldado0` |
 | El arma | el calibre y lo que tiene de raro | `disparo` (dispara en la palabra del cañón), `grafica` de calibres arriba (`y: 0.07`) y `etiqueta` en `canon` |
 | Rayos X, la tripulación | cuántos y quiénes | `rayosx`, `tripulacion` con todos, una `etiqueta` por rol en la palabra que lo nombra |
