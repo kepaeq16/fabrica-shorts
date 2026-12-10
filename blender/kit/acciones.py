@@ -88,66 +88,100 @@ def grua(tq, sc, fps, nf, spec):
 #          entero como un bloque, kv2 09-12-2026): cada ladrillo que el tanque toca sale volando hacia delante cuando el
 #          morro llega a él, cae, rebota y se queda; los de fuera del paso del tanque siguen en pie (queda su hueco).
 def _mat_ladrillo():
+    """Ladrillo viejo: rojo apagado de un tono distinto en cada pieza, con polvo de mortero y alguno enlucido o tiznado."""
     m, N, L = nuevo("ladrillo_suelto"); out = N.new('ShaderNodeOutputMaterial'); bs = N.new('ShaderNodeBsdfPrincipled')
-    tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 6; nz.inputs['Detail'].default_value = 6
+    tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 9; nz.inputs['Detail'].default_value = 8
     L.new(tc.outputs['Object'], nz.inputs['Vector'])
-    oi = N.new('ShaderNodeObjectInfo')   # cada ladrillo, de un tono algo distinto
-    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = lin('#4e2c23'); cr.color_ramp.elements[1].color = lin('#7a4a3a')
+    oi = N.new('ShaderNodeObjectInfo')
+    cr = N.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements
+    e[0].color = lin('#3a2620'); e[1].color = lin('#6b4536'); e.new(0.82).color = lin('#6b4536'); e.new(0.83).color = lin('#8d8073')
+    e.new(0.94).color = lin('#8d8073'); e.new(0.95).color = lin('#24201d')     # uno de cada ocho, enlucido; alguno, tiznado
     L.new(oi.outputs['Random'], cr.inputs['Fac'])
-    mx = N.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs['Fac'].default_value = 0.35
+    mx = N.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs['Fac'].default_value = 0.45
     L.new(cr.outputs['Color'], mx.inputs['Color1']); L.new(nz.outputs['Color'], mx.inputs['Color2'])
-    L.new(mx.outputs['Color'], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = 0.9
-    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.4; L.new(nz.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs['Normal'], bs.inputs['Normal'])
+    # el polvo de mortero en los bordes: un gris claro según el ruido fino
+    nf = N.new('ShaderNodeTexNoise'); nf.inputs['Scale'].default_value = 25; L.new(tc.outputs['Object'], nf.inputs['Vector'])
+    pr = N.new('ShaderNodeMapRange'); pr.inputs['From Min'].default_value = 0.6; pr.inputs['From Max'].default_value = 0.75
+    pr.inputs['To Max'].default_value = 0.5; L.new(nf.outputs['Fac'], pr.inputs['Value'])
+    po = N.new('ShaderNodeMixRGB'); po.inputs['Color2'].default_value = lin('#a89c90')
+    L.new(pr.outputs['Result'], po.inputs['Fac']); L.new(mx.outputs['Color'], po.inputs['Color1'])
+    L.new(po.outputs['Color'], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = 0.95
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.5; L.new(nz.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs['Normal'], bs.inputs['Normal'])
     L.new(bs.outputs[0], out.inputs['Surface']); return m
 
+
+def _vuela(b, p0, th, v, w, nf, fps, x_de, morro, techo, suelo):
+    """Anima un trozo: quieto hasta th; luego sale con velocidad v y giro w, cae, rebota flojo y se para."""
+    pos, vel, rot = p0.copy(), v.copy(), Vector((0, 0, 0)); quieto = False
+    for f in range(1, nf + 1):
+        t = (f - 1) / fps
+        if t > th and not quieto:
+            dt = 1 / fps; vel.z -= 9.8 * dt; pos += vel * dt; rot += w * dt
+            if pos.z < suelo:
+                pos.z = suelo; vel.z = -vel.z * 0.25; vel.x *= 0.5; vel.y *= 0.5; w *= 0.4
+                if abs(vel.z) < 0.4 and vel.length < 0.6: quieto = True
+            xt = x_de(t) + morro
+            if pos.x < xt + 0.1 and pos.z < techo: pos.x = xt + 0.1
+        if t >= th - 1 / fps or f == 1:
+            b.location = pos; b.rotation_euler = rot; b.keyframe_insert('location', frame=f); b.keyframe_insert('rotation_euler', frame=f)
+
+
 def muro(tq, sc, fps, nf, spec, x0, x_de):
+    """Un muro viejo de ladrillo (ladrillos de verdad, 30 x 15 cm) que el tanque revienta: los del paso salen volando,
+    con trozos pequeños y una nube de polvo de ladrillo; los de los lados quedan en pie con el hueco del tanque."""
     paso('muro')
-    import random
+    import random, efectos
     random.seed(5)
     Lt = tq.hi.x - tq.lo.x; xm = x0 + float(spec.get("x", 0.95)) * Lt
-    largo = float(spec.get("largo", 7.0)); alto = float(spec.get("alto", 2.0)); grosor = 0.36
-    bl, bh = 0.42, 0.21
+    largo = float(spec.get("largo", 8.0)); alto = float(spec.get("alto", 2.2)); grosor = 0.3
+    bl, bh = 0.30, 0.15
     mat = _mat_ladrillo()
-    # una malla con un ladrillo (biselado), compartida por todos
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.02, segments=1, affect='EDGES')   # poco: el ladrillo se escala muy desigual
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.025, segments=1, affect='EDGES')
+    for v in bm.verts: v.co += Vector((random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-1, 1))) * 0.02
     me = bpy.data.meshes.new("ladrillo"); bm.to_mesh(me); bm.free(); me.materials.append(mat)
-    for p in me.polygons: p.use_smooth = True
-    medio = (tq.hi.y - tq.lo.y) / 2 + 0.35          # el paso del tanque, de lado a lado
-    morro = tq.hi.x                                  # el morro, en ejes del tanque
+    medio = (tq.hi.y - tq.lo.y) / 2 + 0.3; morro = tq.hi.x; techo = tq.hi.z * 0.6
     filas = int(alto / bh); objs = []
+    # el borde de arriba, roto como el de las casas: un mordisco grande y el resto desigual
+    c_m, w_m = random.uniform(-largo / 3, largo / 3), random.uniform(1.0, 2.2)
+    def tope(y):
+        u = max(0.0, 1 - abs(y - c_m) / w_m)
+        return alto * (1 - 0.45 * u ** 0.8) + random.uniform(-0.2, 0.1)
+    th0 = next(((f - 1) / fps for f in range(1, nf + 1) if x_de((f - 1) / fps) + morro >= xm - grosor / 2), None)
     for j in range(filas):
         off = (bl / 2) if j % 2 else 0.0
         for i in range(int(largo / bl) + 2):
             yy = -largo / 2 + i * bl + off
             if yy + bl / 2 > largo / 2 + 0.01 or yy - bl / 2 < -largo / 2 - 0.01: continue
-            if j >= filas - 2 and random.random() < 0.3 * (j - filas + 3): continue    # el borde de arriba, roto
+            z0 = j * bh + bh / 2
+            if z0 > tope(yy): continue
             b = bpy.data.objects.new("ladrillo", me); sc.collection.objects.link(b)
-            b.scale = (grosor, bl * 0.97, bh * 0.94); z0 = j * bh + bh / 2
-            p0 = Vector((xm, yy, z0)); b.location = p0; objs.append(b)
-            dentro = abs(yy) < medio + (0.25 if j > filas * 0.6 else 0) * random.random()
-            # los de encima del hueco también caen (sin apoyo), algo más tarde
-            if not dentro: continue
-            # cuándo llega el morro a este ladrillo
-            th = next(((f - 1) / fps for f in range(1, nf + 1) if x_de((f - 1) / fps) + morro >= xm - grosor / 2), None)
-            if th is None: continue
-            th += random.uniform(0, 0.08) + (0.06 if j > filas * 0.6 else 0)
+            b.scale = (grosor, bl * 0.96, bh * 0.92); p0 = Vector((xm + random.uniform(-0.01, 0.01), yy, z0))
+            b.location = p0; b.rotation_euler = (0, 0, random.uniform(-0.02, 0.02)); objs.append(b)
+            if abs(yy) > medio + (0.35 if j > filas * 0.55 else 0) * random.random() or th0 is None: continue
+            th = th0 + random.uniform(0, 0.06) + (0.05 if j > filas * 0.6 else 0) + abs(yy) * 0.03
             vt = (x_de(th + 0.05) - x_de(th)) / 0.05
-            v = Vector((vt * random.uniform(1.3, 2.4), yy / max(0.5, medio) * random.uniform(0.6, 2.0), random.uniform(0.6, 2.6) + j * 0.12))
-            w = Vector((random.uniform(-9, 9), random.uniform(-9, 9), random.uniform(-6, 6)))
-            pos, vel, rot = p0.copy(), v.copy(), Vector((0, 0, 0)); quieto = False
-            for f in range(1, nf + 1):
-                t = (f - 1) / fps
-                if t > th and not quieto:
-                    dt = 1 / fps; vel.z -= 9.8 * dt; pos += vel * dt; rot += w * dt
-                    if pos.z < bh / 2:                    # toca el suelo: rebota flojo y frena
-                        pos.z = bh / 2; vel.z = -vel.z * 0.25; vel.x *= 0.5; vel.y *= 0.5; w *= 0.4
-                        if abs(vel.z) < 0.4 and vel.length < 0.6: quieto = True
-                    # que no atraviese el tanque: si queda dentro de su caja, va con él por delante
-                    xt = x_de(t) + morro
-                    if pos.x < xt + 0.1 and pos.z < tq.hi.z * 0.6: pos.x = xt + 0.1
-                if t >= th - 1 / fps or f == 1:
-                    b.location = pos; b.rotation_euler = rot; b.keyframe_insert('location', frame=f); b.keyframe_insert('rotation_euler', frame=f)
+            v = Vector((vt * random.uniform(1.5, 3.2), yy / max(0.5, medio) * random.uniform(0.8, 2.6), random.uniform(0.8, 3.2) + j * 0.1))
+            w = Vector((random.uniform(-12, 12), random.uniform(-12, 12), random.uniform(-8, 8)))
+            _vuela(b, p0, th, v, w, nf, fps, x_de, morro, techo, bh / 2)
+    # trozos pequeños, más rápidos, que salen del golpe
+    if th0 is not None:
+        for k in range(70):
+            b = bpy.data.objects.new("esquirla", me); sc.collection.objects.link(b); s_ = random.uniform(0.05, 0.12)
+            b.scale = (s_, s_ * random.uniform(0.8, 1.6), s_ * 0.7)
+            p0 = Vector((xm, random.uniform(-medio, medio), random.uniform(0.2, alto * 0.8))); b.location = p0; b.hide_render = False
+            vt = (x_de(th0 + 0.05) - x_de(th0)) / 0.05
+            v = Vector((vt * random.uniform(2.0, 4.5), random.uniform(-3, 3), random.uniform(1.0, 4.5)))
+            # escondidos hasta el golpe (dentro del muro no se ven, pero por si asoman)
+            b.scale = (0.001,) * 3; b.keyframe_insert('scale', frame=max(1, int(th0 * fps)))
+            b.scale = (s_, s_ * 1.2, s_ * 0.7); b.keyframe_insert('scale', frame=int(th0 * fps) + 1)
+            _vuela(b, p0, th0 + random.uniform(0, 0.05), v, Vector((random.uniform(-20, 20),) * 3), nf, fps, x_de, morro, techo, 0.04)
+        # la nube de polvo de ladrillo: sale del hueco hacia delante y sube, y se queda flotando
+        for k in range(7):
+            yy = random.uniform(-medio * 0.9, medio * 0.9); zz = random.uniform(0.3, alto * 0.9)
+            efectos.bocanada(f"polvo_muro{k}", th0 + random.uniform(0, 0.15), fps, Vector((xm + 0.2, yy, zz)),
+                             (xm + random.uniform(2.0, 4.5), yy * 1.4, zz * 0.6), random.uniform(0.3, 0.6), random.uniform(1.8, 2.8),
+                             random.uniform(1.4, 2.2), color='#9c8778', densidad=1.6, subir=0.5)
     print("MURO", len(objs), "ladrillos")
     return objs
 

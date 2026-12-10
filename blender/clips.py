@@ -138,6 +138,7 @@ def _lote(V: Path, fs: list, modelo: dict, glb: Path, modo: str, parte: str) -> 
         spf = 30 if f.get("tipo") == "rayosx" else 15
         if f.get("previa"): spf = spf / 3 + (8 if f.get("niebla") else 0)   # kv2 09-12-2026: la niebla en una 4090 lenta pasó de 23 min   # un cuarto de los píxeles y pocas muestras; la niebla pesa
         max_min = 12 + (f["dur"] * 30 * spf / 60 if modo == "video" else (6 if f.get("tipo") == "rayosx" else 2))
+        if f.get("minutos"): max_min = float(f["minutos"])   # la ficha manda (kv2: p07 y p14 se cortaron)
         try:
             fila = manos.correr(paq, f"MODO={modo} bash lote.sh", sal, f"blender-{V.name}"[:50], max_min=min(max_min, 120))
         except Exception as e:               # una máquina que no arranca no tira los demás planos
