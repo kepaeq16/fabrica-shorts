@@ -30,13 +30,15 @@ Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto m
   **No pasa si** la duración no está entre 28 y 45 s, o el ritmo baja de 2,6 palabras por segundo.
 - **Puerta 4**: el vídeo va en el **modo realista** (`estilo: 'realista'` en la historia; `motor/API.md` § 15; el § 5 de
   la biblia). **Antes de repartir**, tú: (1) buscas y bajas el modelo de la máquina con `python herramientas/modelos.py
-  buscar "<máquina y versión>"` y `bajar <uid> V <nombre>` (licencia CC BY, CC BY-SA o CC0; si no hay uno bueno de esa
-  versión, vuelve a la puerta 1); (2) miras sus nodos (`modelos.py nodos V/escena/modelos/<nombre>.glb`) y fijas su `largo`
+  buscar "<máquina y versión>"` y `bajar <uid> V <nombre>` (licencia CC BY, CC BY-SA o CC0; limpio y sencillo como el del
+  Maxim, **nunca un escaneo** ni uno que haya que reducir o partir con scripts propios: § 5.1 de la biblia; si no hay uno
+  así, la máquina se construye en el estilo de dibujos de los vídeos de animales, con las piezas del motor); (2) miras sus nodos (`modelos.py nodos V/escena/modelos/<nombre>.glb`) y fijas su `largo`
   real, su `giro` (morro a +X) y sus `partes`; (3) le haces una foto en un plató de estudio y la miras: ¿es esa máquina?,
   ¿ningún símbolo de odio? **De 12 a 20 planos**, de 1,2 a 3 s; **dos o tres platós**, casi todos **al aire libre y a pleno
   día** en el sitio de la máquina (`campo`, `mar`, `dorado`, `ruinas`, `diorama`) y el `estudio` de color solo para la
-  ficha, el corte o los rayos X (uno de cada cuatro planos como mucho). Si el único modelo que hay es malo o no existe, no
-  se hace con primitivas: vuelve a la puerta 1 con otra máquina. Apunta en el plan, plano a plano: el mundo y la luz, qué se ve con `rayosX`, `corte`, `resalta` o
+  ficha, el corte o los rayos X (uno de cada cuatro planos como mucho). Si el único modelo que hay es malo, un escaneo o no
+  existe, la máquina se construye en el estilo de dibujos (§ 5.1 de la biblia) y se mira en una foto del banco hasta que se
+  reconoce de un vistazo. Apunta en el plan, plano a plano: el mundo y la luz, qué se ve con `rayosX`, `corte`, `resalta` o
   `particulas`, qué infografía (`hud`: etiqueta, cota, anillo, arco, cono, linea, flecha, ficha, aviso, dato, mira; en
   inglés, como mucho dos a la vez, fuera de la franja de los subtítulos) y dónde va el «primero el fallo, luego la
   solución» si lo hay. El «reparto» va vacío: la gente son `maniqui` del plató.

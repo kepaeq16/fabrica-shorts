@@ -183,10 +183,19 @@ rótulos), y el canal no se nombra nunca.
   **partes** que el guion mueve (torreta, cañón, escotilla, rueda): `python herramientas/modelos.py nodos` enseña cómo se
   llaman.
 - Antes de usarlo, mírale la cara en una foto del banco: **que sea la máquina y la versión que dice el guion** (un Sherman
-  no es un Sherman cualquiera: M4A1, M4A3E8…). Si no hay un modelo bueno de esa versión, se cambia de tema o se cuenta la
-  versión que sí hay. Nunca un modelo de otra máquina «parecida». **Y nunca la protagonista hecha de cajas, cilindros o
-  tornos**: el primer vídeo (un dirigible de tornos en un estudio negro) salió gris y pobre por eso. Sin modelo de verdad
-  no hay vídeo: se cambia de máquina y se apunta en el `INFORME.md`.
+  no es un Sherman cualquiera: M4A1, M4A3E8…). Si no hay un modelo bueno de esa versión, se cuenta la versión que sí hay
+  o se construye (abajo). Nunca un modelo de otra máquina «parecida».
+- **Limpio y sencillo, como el del Maxim** (11-12-2026, el que mejor ha funcionado: 59.000 vistas, el 81 % lo vio): piezas
+  separadas, con sus colores o texturas, de pocas a medias caras, que casa con el mundo de dibujos del motor. **Nunca un
+  escaneo** (fotogrametría o láser: una sola malla de cientos de miles o millones de caras, colores por vértice, sin
+  texturas, con trozos del suelo y de lo que tenía alrededor) **ni un modelo que haya que reducir, partir o repintar con
+  scripts propios** para que sirva: el cañón de Taiaroa (11-12-2026) se hizo con un escaneo reducido a mano y salió
+  grumoso, sucio y de otro estilo que el resto; el dueño lo vio «horrible». Si `modelos.py ver` enseña un escaneo, se
+  descarta aunque sea la máquina exacta.
+- **Si no hay un modelo limpio, la fábrica la construye** en el mismo estilo de dibujos que los vídeos de animales (lo
+  pidió el dueño, 12-12-2026): con las piezas del motor, con cuidado, hasta que se reconozca de un vistazo en una foto del
+  banco (las proporciones, las piezas que la hacen única y las que mueve el guion), con sus colores y nunca gris sobre
+  negro. Se dice en el `INFORME.md` y en la descripción («recreación animada»).
 - **Que se mueva lo que se mueve en la realidad**: las partes (`partes`) giran, suben o se abren al ritmo de la voz
   (hélices que giran, ruedas, torreta, compuertas); la máquina se desplaza por su mundo en los planos de consecuencia. Una
   máquina quieta de principio a fin es un fallo.
@@ -294,7 +303,8 @@ p. ej. «This tank hits itself. Why?»). Debajo, en inglés:
 - [ ] El mecanismo y cada cifra tienen dos fuentes en `investigacion.md`; los matices van en la descripción.
 - [ ] De 80 a 120 palabras; el vídeo dura de 28 a 45 s y acaba en el clac.
 - [ ] Va en el modo realista; el modelo es la máquina y la versión del guion (mirado en una foto), con licencia válida y su
-      crédito en `creditos.json`. La protagonista no está hecha de primitivas.
+      crédito en `creditos.json`; limpio y sencillo como el del Maxim, nunca un escaneo ni uno rehecho con scripts. Si no
+      lo había, la máquina está construida en el estilo de dibujos y se reconoce de un vistazo en la foto del banco.
 - [ ] Mirando la hoja de contactos: luz de día y color en la mayoría de los planos; estudio en uno de cada cuatro como
       mucho; nada negro ni gris; cada plano con `orbita` o `empuje` y algo que se mueve.
 - [ ] Cada paso del mecanismo se ve (rayos X, corte, resalte, cámara lenta) con su etiqueta; si hay problema, primero el
