@@ -68,6 +68,25 @@ Una frase de **4 a 10 palabras**, en presente, que afirma la rareza sin preparac
 Justo después del gancho, **lo que está en juego** en una frase («Y si deja de hacerlo, pierde la oruga»). Nada de
 preguntas de entrada («Did you know…?»), nada de fechas ni de «In World War Two…» delante: el contexto va después.
 
+**Lo medido en el canal (13-12-2026).** Lo que decide si un Short despega es «Se quedaron viendo» en YouTube Studio: la
+parte de la gente que no lo desliza al verlo aparecer. La Maxim (74,5 %) hizo 100.000 visitas en dos días; el avión del
+planeador (74,2 %) va por el mismo camino; el Tiger I (61 %) y el Maus con «¿adivinas el tanque?» (52,5 %) se quedaron en
+1.300-1.400. Lo que tiene el bueno:
+
+1. **Un hecho que parece imposible**, no solo curioso: «This machine gun has a hatch for snow.» Quien lo oye piensa
+   «¿por qué?». «Why the Tiger I had 48 wheels» es curioso, pero no imposible (61 %).
+2. **Afirmado, nunca preguntado ni contado por un testigo**: nada de «Can you guess…» (el Maus: 52,5 %), «They found…» ni
+   «Did you know…».
+3. **El primer fotograma es la pieza rara haciendo lo raro, en primer plano y con su etiqueta**: las manos metiendo nieve
+   en la trampilla abierta («SNOW HATCH»). No un plano general de la máquina.
+4. **A los 3 segundos, lo que está en juego** («Without it, the gun can overheat»).
+5. **El mecanismo sube** paso a paso (calor, el agua hierve, sale vapor, baja el nivel, las latas congeladas) hasta el
+   «clack» (la nieve).
+
+De los tres ganchos que se escriben (§ 4), gana el que pasa la prueba: **¿parece imposible y se puede ver en el primer
+fotograma?** El objetivo, a las 24 horas: **75 % o más** en «Se quedaron viendo». Por debajo del 70 %, se apunta el
+gancho en el `INFORME.md` para no repetirlo.
+
 ### 3.2 bis El gancho de los tanques: «¿Qué tanque es?» (desde el 08-12-2026, lo pidió el dueño del canal)
 
 **Todo vídeo de un tanque empieza igual**, y esa repetición es la marca del canal:
@@ -297,6 +316,8 @@ p. ej. «This tank hits itself. Why?»). Debajo, en inglés:
 ## 9. Antes de dar un vídeo por bueno
 
 - [ ] La primera frase es la rareza, se entiende sola y se ve en el primer fotograma.
+- [ ] La rareza parece imposible (no solo curiosa), va afirmada (nada de «Can you guess…» ni «They found…») y el primer
+      fotograma es la pieza rara haciendo lo raro, en primer plano y con su etiqueta (§ 3.2, lo medido).
 - [ ] Tanques: el dato y la pregunta, `[pausa 3.5]` con el camino vacío, y el nombre solo cuando el tanque ya está entero
       en el plano; de 3 a 4 rasgos, uno por plano; de 35 a 45 s.
 - [ ] Hay lo que está en juego, la máquina con su versión, de tres a cinco pasos del mecanismo, el giro y el clac.

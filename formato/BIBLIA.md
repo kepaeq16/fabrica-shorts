@@ -71,6 +71,25 @@ Si tienes tu propio estudio de ganchos, va en `referencias/ganchos.md`.
 Reglas del gancho: nada de preguntas («¿Sabías que…?», «¿Cómo…?»), nada de «Hoy te cuento», ningún nombre propio que haya
 que conocer, ninguna fecha delante. Y lo que promete se cumple antes de que acabe el vídeo.
 
+**Lo medido en nuestros canales (13-12-2026).** Lo que decide si un Short despega es «Se quedaron viendo» en YouTube
+Studio: la parte de la gente que no lo desliza al verlo aparecer. En Animales al Límite, el bichito cortado por la mitad
+(87,9 %) hizo 27.500 visitas; el sapo (71,5 %), las hormigas (65 %) y las gacelas (50 %) se quedaron en 1.300-1.700, con
+la misma calidad de imagen. Lo que tenía el bueno y no los otros:
+
+1. **La primera frase es un hecho que parece imposible**, concreto, con sujeto y verbo de acción: «Cortó un bichito de
+   charca por la mitad, y a los pocos días tenía dos.» Quien lo oye piensa «¿cómo?». No vale un hecho solo curioso.
+2. **Nada de testigos ni de concursos**: «Vieron a unas gacelas…», «Encontraron…», «¿Sabes qué…?» cuentan que alguien
+   miró, en vez de enseñar el hecho (las gacelas: 50 %). El sujeto es quien hace la cosa rara.
+3. **El primer fotograma enseña la cosa rara haciendo lo raro, en primer plano**: las tijeras cortando el bichito, no un
+   personaje haciendo algo normal (el sapo con algo en la boca se lee como «un sapo comiendo»). Antes de oír nada, ya se ve.
+4. **A los 3 segundos, lo que está en juego** («Si es animal, se muere; si es planta, rebrota»): la razón para quedarse.
+5. **La rareza sube** cada pocos segundos (dos trozos, tres, del revés, varias cabezas) y acaba en una explicación que se
+   entiende con algo de casa («como la masa madre del pan»).
+
+De los tres ganchos que se escriben (§ 4), gana el que pasa la prueba: **¿parece imposible y se puede ver en el primer
+fotograma?** El objetivo, a las 24 horas: **85 % o más** en «Se quedaron viendo». Por debajo del 70 %, se apunta el
+gancho en el `INFORME.md` para no repetirlo.
+
 ### 3.3 La estructura, frase a frase (para unos 58 s y 210 palabras)
 
 | Tramo | Segundos | Qué pasa | Marcas habituales |
@@ -205,6 +224,8 @@ Ningún otro texto en pantalla, salvo carteles que sean parte del mundo.
 ## 7. Antes de dar un vídeo por bueno
 
 - [ ] El gancho es una frase, se entiende sin contexto y se ve en el primer fotograma.
+- [ ] El gancho parece imposible (no solo curioso), su sujeto es quien hace la cosa rara (nada de «vieron» ni
+      «encontraron») y el primer fotograma es la cosa rara haciendo lo raro, en primer plano (§ 3.2, lo medido).
 - [ ] El hecho central y cada cifra tienen fuente en `investigacion.md`.
 - [ ] De 200 a 215 palabras (195 a 210 en Latinoamérica); el vídeo dura de 55 a 59,5 s y acaba en la última palabra.
 - [ ] Hay burla, hay pregunta, hay mecanismo con comparación cotidiana y hay remate.
