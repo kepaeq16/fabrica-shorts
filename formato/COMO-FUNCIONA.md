@@ -89,6 +89,11 @@ gancho en el `INFORME.md` para no repetirlo.
 
 ### 3.2 bis El gancho de los tanques: «¿Qué tanque es?» (desde el 08-12-2026, lo pidió el dueño del canal)
 
+> **En pausa desde el 13-12-2026** (lo decidió el dueño): el «¿qué tanque es?» midió un 52,5 % en «Se quedaron viendo» y
+> los vídeos de Blender no casaban con el resto. Hasta que se retome, un vídeo de un tanque es un vídeo más de este
+> formato: el gancho del § 3.2 (un hecho que parece imposible, afirmado), el motor y el mundo de dibujo del § 5, como la
+> Maxim y el avión del planeador. Lo de abajo se guarda para cuando se retome.
+
 **Todo vídeo de un tanque empieza igual**, y esa repetición es la marca del canal:
 
 1. **El dato y la pregunta (0 a ~3 s), sin el tanque.** El plano de presentación (`camara: "presentacion"`,
@@ -187,7 +192,17 @@ ayuda). **De 80 a 120 palabras** para 30-40 s. Con más de 125 se pasa de 45 s; 
 
 ## 5. La imagen
 
-**Desde el 08-12-2026 los planos de la máquina se hacen en Blender** (avance por el bosque, primer plano de la oruga, rayos X en el estudio): la receta, los planos que ya existen y cómo se prepara una máquina nueva están en `formato/BLENDER.md`. El motor se queda para la infografía, los rótulos, los diagramas y lo que no es la máquina. El estilo es **un punto de dibujo**: modelos de detalle medio, tipo videojuego, colores algo apagados y la tripulación hecha con nuestro soldadito de juguete.
+**Desde el 13-12-2026 todo se hace en el motor, tanques incluidos; Blender queda en pausa** (lo pidió el dueño). El
+Mark IV del tronco (13-12-2026) salió de Blender con árboles, hierba y cielo de foto, y el tanque y los soldaditos de
+dibujo encima: no casaban. La Maxim (108.000 vistas) y el avión del planeador se hicieron en el motor y su mundo es de
+dibujo, y esos son los que funcionan. La receta de Blender (`formato/BLENDER.md`) se guarda para cuando se retome.
+
+**El mundo es de dibujo, en el mismo estilo que la máquina y los soldaditos**: suelo de color liso o con la textura
+sencilla del motor (`hierba`, `tierra`, `roca`; la nieve y la arena, de color liso), árboles, rocas, sacos y casas del kit (formas sencillas,
+de pocas caras, colores planos y vivos), y el cielo de las luces del motor. **Nada de fotos**: ni cielos de HDRI, ni
+texturas fotográficas de hierba, tierra o corteza, ni escaneos (§ 5.1). Si una foto del banco parece un paisaje de
+verdad con un dibujo pegado encima, está mal: se cambia el fondo, no la máquina. El modelo de referencia es la Maxim: la
+nieve lisa, los abetos de cono, los sacos redondos y el cielo azul con nubes.
 
 Desde el 07-12-2026 este formato va en el **modo realista** del motor (`motor/API.md` § 15): `crearCorto({ estilo:
 'realista', ... })`. La referencia visual es un segundo canal de animaciones 3D de tanques, estudiado en privado (sus Shorts

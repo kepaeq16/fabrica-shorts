@@ -48,7 +48,10 @@ Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto m
   **No pasa si** hay menos de 12 planos o alguno de más de 4 s.
 - **Puerta 6**: de 8 a 16 efectos mecánicos (metal, engranajes, motor; el clac, el más fuerte) y música de documental,
   ligera. **No pasa si** no hay música o hay menos de 6 efectos.
-- **Si la máquina es un tanque (desde el 08-12-2026), la máquina se hace en Blender y esto manda sobre las puertas 2, 4, 5 y 6:**
+- **En pausa desde el 13-12-2026 (lo decidió el dueño): un tanque se hace como cualquier otra máquina, en el motor y con
+  el mundo de dibujo del § 5 de la biblia, como la Maxim y el avión del planeador; ni Blender ni «¿qué tanque es?».** Lo
+  de debajo se guarda para cuando se retome y **no se aplica**:
+- (En pausa) **Si la máquina es un tanque (desde el 08-12-2026), la máquina se hace en Blender y esto manda sobre las puertas 2, 4, 5 y 6:**
   - **La receta entera** (estructura, fichas, sonido y costes) es la del Maus, en `formato/BLENDER.md` § 9, con sus
     ficheros en `blender/ejemplo/`: síguela plano a plano y cambia solo lo que sea de otro tanque.
   - Puerta 2: el gancho es el de § 3.2 bis de `COMO-FUNCIONA.md` («¿qué tanque es?»): un dato raro y verdadero con la
