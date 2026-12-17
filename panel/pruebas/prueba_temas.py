@@ -62,10 +62,10 @@ comprueba("una página sin datos no rompe nada", temas.datos_iniciales("<html></
 
 print("La demanda y la lista de temas")
 mundo = {
-    "tiger tank": [("T1", "Tiger tank", 9_000_000), ("T2", "Tiger 2", 5_000_000), ("T3", "x", 4_000_000), ("T4", "x", 3_000_000),
-                   ("T5", "x", 2_000_000)],
-    "char b1": [("B1", "Char B1", 300_000), ("B2", "x", 20_000)],
-    "maxim gun": [("M1", "Maxim gun documentary", 2_000_000), ("M2", "x", 1_500_000), ("M3", "x", 1_000_000)],
+    "tiger tank": [("T1", "Tiger tank", 9_000_000), ("T2", "Tiger 2", 5_000_000), ("T3", "Tiger x", 4_000_000), ("T4", "Tiger y", 3_000_000),
+                   ("T5", "Tiger z", 2_000_000)],
+    "char b1": [("B1", "Char B1", 300_000), ("B2", "Char B1 x", 20_000)],
+    "maxim gun": [("M1", "Maxim gun documentary", 2_000_000), ("M2", "Maxim x", 1_500_000), ("M3", "Maxim y", 1_000_000)],
 }
 
 
@@ -76,6 +76,8 @@ def busca_falsa(consulta, por_visitas=True):
 temas.busca = busca_falsa
 dm = temas.demanda("tiger tank")
 comprueba("la nota es la mediana de los cinco más vistos", dm["nota"] == 4_000_000 and dm["millonarios"] == 5, dm)
+mundo["tiger tank"].insert(0, ("X1", "Monster trucks for kids", 90_000_000))
+comprueba("los que no hablan del tema no cuentan", temas.demanda("tiger tank")["ejemplo"]["titulo"] == "Tiger tank")
 comprueba("con el vídeo más visto de ejemplo", dm["ejemplo"]["titulo"] == "Tiger tank" and "T1" in dm["ejemplo"]["url"], dm)
 
 pedido = {}

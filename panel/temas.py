@@ -190,7 +190,9 @@ def shorts_del_canal(canal: str) -> list[dict]:
 def demanda(consulta: str) -> dict:
     """Cuánto público tiene un tema: las visitas de sus vídeos más vistos. La nota es la mediana de los cinco primeros (un
     solo vídeo viral no hace un tema; cinco vídeos grandes, sí)."""
-    vids = busca(consulta)[:10]
+    # solo los que hablan de eso: sin el filtro, «tiger tank schachtellaufwerk» traía de primero un vídeo de camiones de juguete
+    claves = [w for w in _norma(consulta).split() if len(w) >= 4] or _norma(consulta).split()
+    vids = [v for v in busca(consulta) if any(w in _norma(v["titulo"]) for w in claves)][:10]
     vistas = [v["vistas"] for v in vids]
     nota = int(statistics.median(vistas[:5])) if vistas else 0
     top = vids[0] if vids else {}
