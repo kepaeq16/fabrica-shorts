@@ -336,6 +336,11 @@ class Panel(BaseHTTPRequestHandler):
                 for x in v]})
         if p == "/api/claude/cuentas":
             return self.json({"cuentas": CUENTAS.cuentas_locales(), "actual": CUENTAS.estado_claude()})
+        if p == "/api/temas":
+            # lo que sabe el explorador de un nicho: su lista de temas por demanda y los ganadores de su canal
+            import temas
+            nicho = (q.get("nicho") or [""])[0]
+            return self.json({"temas": temas.lee(nicho), "ganadores": temas.ganadores(nicho)})
         m = re.fullmatch(r"/api/videos/([a-z0-9-]+)", p)
         if m:
             d = ESTADOS.detalle(m.group(1))
@@ -471,7 +476,7 @@ class Panel(BaseHTTPRequestHandler):
             return self.json({"ok": True})
         if p == "/api/ajustes":
             cambios = d.get("cambios") or {}
-            permitidas = {"claude", "cartesia", "vast", "vps", "produccion", "onboarding"}
+            permitidas = {"claude", "cartesia", "vast", "vps", "produccion", "onboarding", "canales"}
             cambios = {k: v for k, v in cambios.items() if k in permitidas and isinstance(v, dict)}
             AJUSTES.cambia(cambios)
             # el tope del cupo cambia cuántos caben a la vez: Ajustes rehace sus números con esto

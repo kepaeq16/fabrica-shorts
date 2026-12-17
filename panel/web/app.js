@@ -641,6 +641,7 @@ async function generaIdea(i) {
       chispas($("[data-genidea]", campo));
     }
     actualizaEstimacion();
+    if (r.porque) tostada(esc(r.porque), "info");             // de dónde sale el tema: demanda probada o secuela de un ganador
     if (antes.trim() && antes.trim() !== r.idea) {
       tostada("Idea nueva · <u>deshacer</u>", "done", () => {
         const j = b.ids.indexOf(id); if (j < 0) return;

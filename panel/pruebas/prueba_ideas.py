@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 os.environ["NOCTURNO_DATOS"] = tempfile.mkdtemp(prefix="fabrica-ideas-")
+os.environ["FABRICA_SIN_RED"] = "1"          # el explorador de temas (temas.py) no sale a YouTube
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.stdout.reconfigure(encoding="utf-8")
 

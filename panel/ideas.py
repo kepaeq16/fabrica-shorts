@@ -17,6 +17,13 @@ guion casi frase a frase). La receta no se toca (es el formato que funciona); lo
 - **Memoria.** Cada idea se guarda con su ficha (protagonista, suceso y mecanismo) en `datos/ideas.jsonl`, y con los vídeos
   que hay (y los de la papelera) forma la lista de «ya hechas» que lee el modelo. Además se comprueba aquí, sin modelo: si
   la idea nueva lleva el mismo protagonista o el mismo suceso que una anterior, se pide otra (una vez).
+
+**De dónde sale el tema** (el dueño, 17-12-2026: «elijo el tema que me parece más interesante y no lo ve nadie; uno que me
+parece aburrido explota»). Antes de pedir la idea se mira `temas.py`, el explorador: si el canal del nicho tiene un short
+ganador (5 veces su mediana), una de cada tres ideas es su secuela; si no, el tema es el de más demanda probada en YouTube
+que aún no se ha hecho. La baraja de temas de siempre queda para cuando no hay datos (sin internet, o la primera vez,
+mientras el explorador trabaja en segundo plano). Y toda idea pasa la prueba del primer plano: la rareza se tiene que poder
+enseñar en el primer segundo, sin texto, o se descarta.
 """
 from __future__ import annotations
 
@@ -31,6 +38,7 @@ import unicodedata
 from pathlib import Path
 
 from nucleo import DATOS, IDIOMAS, MODELOS, RAIZ, SIN_VENTANA, VIDEOS, apunta_linea, escribe_json, lee_json, lineas_json
+import temas as explorador
 
 BIBLIA = RAIZ / "formato" / "BIBLIA.md"
 COMO_FUNCIONA = RAIZ / "formato" / "COMO-FUNCIONA.md"
@@ -375,8 +383,33 @@ def de_videos(carpetas: list[Path] | None = None) -> list[str]:
 
 # ------------------------------------------------------------------------------------------------ el encargo
 
+def _pista_texto(pista: dict | None) -> str:
+    """Lo que dicen los datos del tema de hoy: una secuela de un ganador del canal o un tema con demanda probada."""
+    if not pista:
+        return ""
+    if pista.get("tipo") == "secuela":
+        return (f"""
+HOY ES UNA SECUELA. Este short del canal funcionó {pista['veces']} veces mejor que la media del canal ({pista['vistas']:,}
+visitas frente a {pista['mediana']:,}): «{pista['titulo']}». Propón otro de LA MISMA FAMILIA: la misma clase de rareza y
+de giro, contada igual de directa, pero con otro protagonista (no el mismo, ni una variante suya). Olvida el tema que toca
+hoy si no encaja con eso.
+""")
+    e = pista.get("ejemplo") or {}
+    return (f"""
+EL TEMA DE HOY SALE DE DATOS: «{pista['protagonista']}» ({pista.get('rareza') or 'con su rareza'}). Tiene público probado
+en YouTube: el vídeo más visto sobre él, «{e.get('titulo', '')}», lleva {int(e.get('vistas') or 0):,} visitas. Úsalo antes
+que el tema que toca hoy, siempre que cumpla la receta y la prueba del primer plano; si no la cumple o no es verdad, elige
+otro protagonista de la misma familia y del mismo interés.
+""")
+
+
+PRIMER_PLANO = """La prueba del primer plano, para las seis candidatas: la rareza se tiene que poder ENSEÑAR en el primer segundo,
+en primer plano y sin texto (una pieza o una forma rara, un cuerpo haciendo algo imposible), y entenderse sin saber nada del
+tema. Si para entenderla hace falta saber qué es la máquina o el animal, o la rareza solo se puede contar, descártala."""
+
+
 def _prompt_maquina(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, numero: int,
-                    repetida: dict | None = None) -> str:
+                    repetida: dict | None = None, pista: dict | None = None) -> str:
     """El encargo del formato «como-funciona» (formato/COMO-FUNCIONA.md): una máquina concreta, su rareza y su mecanismo."""
     nombre, _, deque, se_lleva, _temas = NICHOS[nicho]
     lengua = IDIOMAS.get(idioma, {}).get("guion") or "inglés americano"
@@ -390,7 +423,7 @@ El formato no cuenta una historia: explica CÓMO FUNCIONA una sola cosa de una s
 y un «clac» al final. Quien lo vea tiene que llevarse {se_lleva}.
 
 Para repartir los temas, hoy toca «{tema}». Si te sirve, que la máquina sea {angulo}; si no, de donde encaje.
-
+{_pista_texto(pista)}
 Tiene que ser REAL y comprobable en fuentes públicas (museos, manuales de la época, historiadores): si no estás seguro de
 cómo funcionaba de verdad o en qué versión, descártala. Poco conocida para el gran público, y que se pueda dibujar: piezas
 que se mueven y se ven. Y dentro de estos límites, sin excepción: historia y curiosidad técnica a nivel de museo; nada de
@@ -406,6 +439,8 @@ La receta del formato:
 Estas ya están hechas. No repitas ninguna, ni la misma máquina con la misma rareza:
 {_hechas(hist, nicho)}
 {otra_vez}
+{PRIMER_PLANO}
+
 Cómo se elige, para que no salga siempre la primera que viene a la cabeza:
 1. Apunta {CANDIDATAS} candidatas distintas entre sí (otra máquina y, si puede ser, otro país o tipo), una por línea y en
    menos de 15 palabras: la máquina con su versión y la rareza. Las {CANDIDATAS} tienen que cumplir las cuatro cosas de la receta.
@@ -424,12 +459,14 @@ solución y el clac final. Como mucho 110 palabras)
 FICHA
 protagonista: (la máquina, con su modelo y versión)
 suceso: (la rareza, en menos de 14 palabras)
-mecanismo: (la pieza o el principio que lo resuelve, en menos de 7 palabras)"""
+mecanismo: (la pieza o el principio que lo resuelve, en menos de 7 palabras)
+primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 palabras)"""
 
 
-def _prompt(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, numero: int, repetida: dict | None = None) -> str:
+def _prompt(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, numero: int, repetida: dict | None = None,
+            pista: dict | None = None) -> str:
     if FORMATO_NICHO.get(nicho) == "como-funciona":
-        return _prompt_maquina(nicho, idioma, hist, tema, angulo, numero, repetida)
+        return _prompt_maquina(nicho, idioma, hist, tema, angulo, numero, repetida, pista)
     nombre, _, deque, se_lleva, _temas = NICHOS[nicho]
     lengua = IDIOMAS.get(idioma, {}).get("guion") or "español de España"
     otra_vez = ""
@@ -444,7 +481,7 @@ explica la historia (el punto 3 de la receta) tiene que ser precisamente esa ide
 
 Para repartir los temas, hoy toca «{tema}»: busca historias reales que lo enseñen. Si no encuentras buenas de ese tema,
 otras del mismo canal. Si te sirve, que sea una historia {angulo}; si no, de donde encaje.
-
+{_pista_texto(pista)}
 La historia tiene que ser REAL y comprobable en fuentes públicas (nada inventado ni dudoso: si no estás seguro de quién lo
 hizo, dónde y cuándo, descártala), poco conocida para el gran público, y cumplir la receta del formato:
 
@@ -455,6 +492,8 @@ hizo, dónde y cuándo, descártala), poco conocida para el gran público, y cum
 Estas ya están hechas. No repitas ninguna, ni otra con el mismo protagonista, el mismo suceso o el mismo mecanismo:
 {_hechas(hist, nicho)}
 {otra_vez}
+{PRIMER_PLANO}
+
 Cómo se elige, para que no salga siempre la primera que viene a la cabeza:
 1. Apunta {CANDIDATAS} candidatas distintas entre sí (otro protagonista y, si puede ser, otro país u otra época; no variantes de
    la misma), una por línea y en menos de 15 palabras: quién, qué hizo, dónde y cuándo. Las {CANDIDATAS} tienen que cumplir las
@@ -474,7 +513,8 @@ que se aprende) y el remate. Como mucho 130 palabras)
 FICHA
 protagonista: (nombre y apellido de quien lo hizo; si fue un grupo, cuál)
 suceso: (qué pasó, dónde y en qué año, en menos de 14 palabras)
-mecanismo: (la idea que se aprende, en menos de 7 palabras)"""
+mecanismo: (la idea que se aprende, en menos de 7 palabras)
+primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 palabras)"""
 
 
 def _trocea(texto: str) -> tuple[str, dict, list[str]]:
@@ -500,12 +540,12 @@ def _trocea(texto: str) -> tuple[str, dict, list[str]]:
             idea.pop(0)
     datos = {}
     for linea in ficha:
-        m = re.match(r"^\W*(protagonista|suceso|mecanismo)\W*[:：]\s*(.+)$", linea.strip(), re.I)
+        m = re.match(r"^\W*(protagonista|suceso|mecanismo|primer plano)\W*[:：]\s*(.+)$", linea.strip(), re.I)
         if m:
             valor = m.group(2).strip()
             if valor.startswith("(") and valor.endswith(")"):     # si el modelo deja los paréntesis de la plantilla
                 valor = valor[1:-1].strip()
-            datos[m.group(1).lower()] = valor[:160]
+            datos[m.group(1).lower().replace(" ", "_")] = valor[:160]
     limpia = re.sub(r"\n{3,}", "\n\n", "\n".join(idea)).strip()
     limpia = re.sub(r"^\s*[\"“«]|[\"”»]\s*$", "", limpia).strip()
     return limpia, datos, [c.strip() for c in cand if c.strip()]
@@ -513,6 +553,8 @@ def _trocea(texto: str) -> tuple[str, dict, list[str]]:
 
 SISTEMA = ("Eres el guionista jefe de un canal de shorts animados que enseña con historias reales con un giro. Escribes ideas "
            "concretas, verdaderas, fáciles de dibujar y de las que se sale sabiendo algo del tema del canal.")
+SISTEMA_EXPLORADOR = ("Eres el editor de temas de un canal de shorts. Propones protagonistas concretos y reales, con público "
+                      "probado y una rareza que se ve en el primer segundo. Respondes solo con las líneas pedidas.")
 SISTEMA_MAQUINA = ("Eres el guionista jefe de un canal de shorts animados en 3D que explica cómo funcionan máquinas históricas, "
                    "con el rigor de un museo. Escribes ideas concretas, verdaderas y fáciles de animar, nunca instrucciones "
                    "para fabricar o mejorar armas.")
@@ -543,6 +585,32 @@ def _llama(claude: str, modelo: str, entorno: dict, prompt: str, limite: float =
     return texto, d
 
 
+def _pista(nicho: str, hist: list[dict], llama) -> dict | None:
+    """El tema de hoy según los datos (temas.py): la secuela de un ganador del canal una de cada tres veces, si los hay; si
+    no, el tema libre de más demanda. Si la lista de temas está vacía o vieja, se rehace en segundo plano. Sin internet o
+    sin datos, None: la idea sale de la baraja de siempre."""
+    try:
+        g = explorador.ganadores(nicho)
+        hechos = [h["texto"] + " " + h["protagonista"] for h in hist]
+        if g["ganadores"] and _saca("secuela:" + nicho, ["si", "no", "no"]) == "si":
+            titulos = [s["titulo"] for s in g["ganadores"]]
+            elegido = _saca("ganador:" + nicho, titulos)
+            s = next(x for x in g["ganadores"] if x["titulo"] == elegido)
+            veces = round(s["vistas"] / max(1, g["mediana"]))
+            return {"tipo": "secuela", "titulo": s["titulo"], "vistas": s["vistas"], "mediana": g["mediana"], "veces": veces,
+                    "porque": f"Secuela de «{s['titulo']}» ({s['vistas']:,} visitas, {veces}× la media del canal)"}
+        if explorador.caducada(nicho):
+            explorador.explora_en_segundo_plano(nicho, llama, _hechas(hist, nicho))
+        t = explorador.siguiente(nicho, hechos)
+        if t:
+            e = t.get("ejemplo") or {}
+            return {**t, "tipo": "demanda",
+                    "porque": f"Demanda probada: «{e.get('titulo', '')}» tiene {int(e.get('vistas') or 0):,} visitas"}
+    except Exception:
+        pass
+    return None
+
+
 def genera(cuenta: Path | None, claude: str | None, entorno: dict, nicho: str, idioma: str, modelo: str,
            evitar: list[str]) -> dict:
     if nicho == "sorpresa" or nicho not in NICHOS:
@@ -560,12 +628,14 @@ def genera(cuenta: Path | None, claude: str | None, entorno: dict, nicho: str, i
         tema = _saca("temas:" + nicho, NICHOS[nicho][4])
         angulo = _saca("angulos:" + ("pasado" if nicho in CON_PASADO else "hoy"), _angulos(nicho))
         numero = int(_saca("candidata", [str(i) for i in range(1, CANDIDATAS + 1)]))
+        pista = _pista(nicho, _historia(evitar),
+                       lambda prompt: _llama(claude, modelo, entorno, prompt, 240, sistema=SISTEMA_EXPLORADOR)[0])
         coste, repetida, intentos = 0.0, None, 0
         while True:
             intentos += 1
             limite = SEGUNDOS if intentos == 1 else max(60.0, TOPE_TOTAL - (time.time() - t0))
             sistema = {"sistema": SISTEMA_MAQUINA} if FORMATO_NICHO.get(nicho) == "como-funciona" else {}
-            texto, d = _llama(claude, modelo, entorno, _prompt(nicho, idioma, _historia(evitar), tema, angulo, numero, repetida),
+            texto, d = _llama(claude, modelo, entorno, _prompt(nicho, idioma, _historia(evitar), tema, angulo, numero, repetida, pista),
                               limite, **sistema)
             coste += float(d.get("total_cost_usd") or 0)
             idea, ficha, _candidatas = _trocea(texto)
@@ -577,11 +647,13 @@ def genera(cuenta: Path | None, claude: str | None, entorno: dict, nicho: str, i
                     apunta_linea(REGISTRO, {"ts": round(time.time()), "nicho": nicho, "modelo": modelo, "idioma": idioma,
                                             "segundos": round(time.time() - t0, 1), "coste_api_usd": round(coste, 6),
                                             "cuenta": str(cuenta), "tema": tema, "angulo": angulo, "candidata": numero,
-                                            "intentos": intentos, "ficha": ficha, "idea": idea[:900]})
+                                            "intentos": intentos, "ficha": ficha, "idea": idea[:900],
+                                            "pista": {k: (pista or {}).get(k) for k in ("tipo", "protagonista", "titulo", "porque")}
+                                            if pista else None})
                     break
             repetida = ficha                      # se lo decimos, y que desarrolle la siguiente de su lista
             numero = numero % CANDIDATAS + 1
         return {"idea": idea, "nicho": nicho, "formato": FORMATO_NICHO.get(nicho, "historia"),
-                "segundos": round(time.time() - t0, 1), "ficha": ficha}
+                "segundos": round(time.time() - t0, 1), "ficha": ficha, "porque": (pista or {}).get("porque") or ""}
     finally:
         _cerrojo.release()
