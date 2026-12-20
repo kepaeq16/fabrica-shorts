@@ -85,9 +85,11 @@ pedido = {}
 
 def llama_falsa(prompt):
     pedido["prompt"] = prompt
-    return ("Char B1 bis | char b1 | aims its gun by turning the whole tank\n"
-            "1. Tiger I | tiger tank | 48 overlapping road wheels\n"
-            "Maxim M1910 | maxim gun | a hatch on the water jacket for snow\n"
+    return ("Char B1 bis | char b1 | aims its gun by turning the whole tank | 8\n"
+            "1. Tiger I | tiger tank | 48 overlapping road wheels | 5\n"
+            "Maxim M1910 | maxim gun | a hatch on the water jacket for snow | 9\n"
+            "Tiger II | tiger 2 | it is very big | 3\n"
+            "Tiger tank crank | tiger tank | two men start it by hand | 8\n"
             "línea que no vale\n")
 
 
@@ -95,11 +97,13 @@ temas.SEMILLAS["militar"] = ["tiger tank"]
 lista = temas.explora("militar", llama_falsa, "- KV-2: torreta enorme")
 comprueba("Claude ve los títulos más vistos del nicho", "Tiger tank (9,000,000 visitas)" in pedido["prompt"], pedido["prompt"][:300])
 comprueba("y lo ya hecho", "KV-2" in pedido["prompt"])
-comprueba("los temas, de más a menos demanda", [t["consulta"] for t in lista["temas"]] == ["tiger tank", "maxim gun", "char b1"],
+comprueba("lo que solo es curioso (menos de 7) no entra", all(t["imposible"] >= 7 for t in lista["temas"]), lista["temas"])
+comprueba("primero lo más imposible; la demanda desempata", [t["consulta"] for t in lista["temas"]] == ["maxim gun", "tiger tank", "char b1"],
           [t["consulta"] for t in lista["temas"]])
+comprueba("Claude puntúa lo imposible y se le pide la rareza en 10 palabras", "de 1 a 10" in pedido["prompt"] and "10 palabras" in pedido["prompt"])
 comprueba("se guardan en disco", temas.lee("militar").get("temas") and not temas.caducada("militar"))
-t = temas.siguiente("militar", ["Ya hice un vídeo del Tiger I y sus ruedas"])
-comprueba("el siguiente se salta lo que ya cuenta un vídeo", t and t["consulta"] == "maxim gun", t)
+t = temas.siguiente("militar", ["Ya hice un vídeo de la Maxim M1910 y su trampilla"])
+comprueba("el siguiente se salta lo que ya cuenta un vídeo", t and t["consulta"] == "tiger tank", t)
 comprueba("y queda marcado", all(x["usado"] for x in temas.lee("militar")["temas"] if x["consulta"] in ("tiger tank", "maxim gun")))
 temas.explora("militar", llama_falsa)
 comprueba("al rehacer la lista, lo usado sigue usado", temas.siguiente("militar", [])["consulta"] == "char b1")

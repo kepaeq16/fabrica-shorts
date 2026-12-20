@@ -23,11 +23,12 @@ Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto m
   dos fuentes para el mecanismo. Con solo un nicho, cinco candidatas puntuadas con esos cuatro. Respeta los límites del § 7:
   si un tema los pisa, se descarta. En `investigacion.md`, además, **los matices** (qué versiones sí y cuáles no, qué se
   simplifica) para la descripción.
-- **Puerta 2**: el guion sigue la tabla del § 3.3 de esa biblia: gancho, lo que está en juego, qué es, el mecanismo, el giro
-  y el clac. **De 80 a 120 palabras** (no pasa con menos de 75 ni con más de 125). No hay burla ni personaje que se ríe ni
+- **Puerta 2**: el guion sigue la tabla del § 3.3 de esa biblia: gancho, lo que está en juego (una consecuencia física), el
+  mecanismo, el giro y el clac. **Sin frase de ficha** («It's a … from …»: ahí se iba la gente, § 3.2, lo medido el
+  20-12-2026). **De 80 a 100 palabras** (no pasa con menos de 75 ni con más de 110). No hay burla ni personaje que se ríe ni
   frases dichas en personaje: no se piden. En `guion.md`, el tramo de cada frase con esos nombres.
 - **Puerta 3**: `python herramientas/voz.py V --idioma <el del encargo> --pps 3.0 --pausa-max 0.3` (sin apretar la voz).
-  **No pasa si** la duración no está entre 28 y 45 s, o el ritmo baja de 2,6 palabras por segundo.
+  **No pasa si** la duración no está entre 28 y 40 s, o el ritmo baja de 2,6 palabras por segundo.
 - **Puerta 4**: el vídeo va en el **modo realista** (`estilo: 'realista'` en la historia; `motor/API.md` § 15; el § 5 de
   la biblia). **Antes de repartir**, tú: (1) buscas y bajas el modelo de la máquina con `python herramientas/modelos.py
   buscar "<máquina y versión>"` y `bajar <uid> V <nombre>` (licencia CC BY, CC BY-SA o CC0; limpio y sencillo como el del

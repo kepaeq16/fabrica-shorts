@@ -69,7 +69,7 @@ MODELOS = {"claude-fable-5-2": "Fable 5.2", "claude-opus-5-5": "Opus 5.5"}
 # y sus duraciones: la objetivo y el tope (`duracion_objetivo` y `duracion_max` del encargo). «historia» es el de siempre.
 FORMATOS = {
     "historia": {"nombre": "Historia con un giro", "biblia": "formato/BIBLIA.md", "duracion": 58, "tope": 59.5},
-    "como-funciona": {"nombre": "Cómo funciona", "biblia": "formato/COMO-FUNCIONA.md", "duracion": 35, "tope": 45.0},
+    "como-funciona": {"nombre": "Cómo funciona", "biblia": "formato/COMO-FUNCIONA.md", "duracion": 33, "tope": 40.0},
 }
 FORMATO = "historia"
 

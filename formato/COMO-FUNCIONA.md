@@ -12,7 +12,7 @@ motor, los subtítulos, las herramientas) sigue como en `formato/BIBLIA.md`.
 
 ## 1. El formato en cuatro líneas
 
-- Un short vertical de **28 a 42 s** (tope 45, nunca 60) que explica **una sola cosa** de **una sola máquina**: por qué un
+- Un short vertical de **30 a 36 s** (tope 40, nunca 60) que explica **una sola cosa** de **una sola máquina**: por qué un
   tanque se golpea a sí mismo, cómo un avión dispara a través de su hélice sin romperla, por qué una ametralladora lleva
   agua alrededor del cañón.
 - Una voz de narrador seria y clara, sin prisa pero sin pausas, desde el primer fotograma. Sin intro, sin logo, sin «sígueme».
@@ -25,8 +25,8 @@ motor, los subtítulos, las herramientas) sigue como en `formato/BIBLIA.md`.
 
 | | La referencia | Para la fábrica |
 |---|---|---|
-| Duración | 28 s | **30 a 40 s** (tope 45) |
-| Palabras | unas 75 | **80 a 120** (contadas con `wc -w`) |
+| Duración | 28 s | **30 a 36 s** (tope 40) |
+| Palabras | unas 75 | **80 a 100** (contadas con `wc -w`) |
 | Palabras por segundo | unas 2,7 | **2,8 a 3,2**: más despacio que el otro formato; la imagen tiene que dar tiempo a entender |
 | Frases | 10-12, de 3 a 12 palabras | frases **cortas**; ninguna de más de 15 palabras |
 | La voz empieza en | 0,0 s | 0,0 s |
@@ -65,8 +65,10 @@ Una frase de **4 a 10 palabras**, en presente, que afirma la rareza sin preparac
 | **Si no hiciera X, pasaría Y** (lo que está en juego, como segunda frase o dentro de la primera) | «And if it stops, the gun melts.» |
 | **Lo llevaban a propósito** | «They covered this tank in cement. On purpose.» |
 
-Justo después del gancho, **lo que está en juego** en una frase («Y si deja de hacerlo, pierde la oruga»). Nada de
-preguntas de entrada («Did you know…?»), nada de fechas ni de «In World War Two…» delante: el contexto va después.
+Justo después del gancho, **lo que está en juego** en una frase («Y si deja de hacerlo, pierde la oruga»): **una
+consecuencia física que se ve** (el cañón se funde, el planeador se rompe, el tanque se queda clavado), nunca una
+comparación abstracta («the same steel would stop far less») ni una frase que haya que pensar («Unfold him, and he no
+longer fits»). Nada de preguntas de entrada («Did you know…?»), nada de fechas ni de «In World War Two…» delante: el contexto va después.
 
 **Lo medido en el canal (13-12-2026).** Lo que decide si un Short despega es «Se quedaron viendo» en YouTube Studio: la
 parte de la gente que no lo desliza al verlo aparecer. La Maxim (74,5 %) hizo 100.000 visitas en dos días; el avión del
@@ -86,6 +88,25 @@ planeador (74,2 %) va por el mismo camino; el Tiger I (61 %) y el Maus con «¿a
 De los tres ganchos que se escriben (§ 4), gana el que pasa la prueba: **¿parece imposible y se puede ver en el primer
 fotograma?** El objetivo, a las 24 horas: **75 % o más** en «Se quedaron viendo». Por debajo del 70 %, se apunta el
 gancho en el `INFORME.md` para no repetirlo.
+
+**Lo medido en el canal (20-12-2026, con los nueve primeros vídeos del formato).** Las curvas de retención de YouTube Studio
+enseñan un precipicio **a los 5-8 s** en los que menos se vieron (el tronco: 60 % visto de media; el IS-3 y la cota de
+malla: 69 %; también el Char B1), y **justo ahí todos decían la ficha**: «It's a British Mark Four from nineteen
+seventeen», «It's the Soviet IS-3 of nineteen forty-five». Los que no caen ahí (el planeador, 80 %; la Maxim, 76 %) bajan
+despacio y sin escalón. Por eso (lo aprobó el dueño, 20-12-2026):
+
+1. **No hay frase de ficha.** Nada de «It's a … from …» ni «This is a …» después del gancho: de lo que está en juego se
+   pasa **directo al primer paso del mecanismo**. El nombre y la versión van en el rótulo del plano (la etiqueta de la
+   máquina) o, si hace falta, dentro de una frase del mecanismo («The Maxim's barrel runs inside a jacket of water»); el
+   año y los matices, en la descripción.
+2. **Lo que está en juego es una consecuencia física** (arriba).
+3. **El primer fotograma es un primer plano de la rareza**, nunca un plano general del sitio: el Tiger que arranca a
+   manivela empezó con un plano abierto de la nieve y se quedó en un 47 % de «Se quedaron viendo», el peor del canal.
+4. **Más corto**: de 30 a 36 s (tope 40) y de 80 a 100 palabras; los que más se vieron enteros duran de 33 a 36 s.
+
+Las metas, mirando YouTube Studio a las 48 horas: **70 % o más** en «Se quedaron viendo», **75 % o más** de «Porcentaje
+medio visto», y **ningún escalón** en la curva entre los 3 y los 10 s. El que no llega, se apunta en su `INFORME.md` con
+el segundo donde cae y lo que decía la voz ahí.
 
 ### 3.2 bis El gancho de los tanques: «¿Qué tanque es?» (desde el 08-12-2026, lo pidió el dueño del canal)
 
@@ -140,16 +161,15 @@ probó en el bosque y se usó en el desierto).
 Aquí la pregunta de entrada sí vale (es el juego del canal); el resto de las reglas del 3.2 siguen: corta, en presente, y
 el dato tiene que ser verdad y tener fuente.
 
-### 3.3 La estructura (para unos 35 s y 100 palabras)
+### 3.3 La estructura (para unos 33 s y 90 palabras)
 
 | Tramo | Segundos | Qué pasa |
 |---|---|---|
 | Gancho | 0 a 3 | La rareza, en una frase, y ya se ve |
-| Lo que está en juego | 3 a 5 | Qué pasaría si no lo hiciera |
-| Qué es | 5 a 8 | La máquina y su versión, en una frase («It's a late T-34-85.») |
-| El mecanismo | 8 a 28 | De tres a cinco pasos, uno por frase, cada uno con su imagen: la pieza, cómo se mueve, por qué se sale, se rompe o se calienta |
-| El giro | 28 a 32 | «Parece un error… hasta que llega aquí.» El hueco que se cierra |
-| El clac | 32 a 36 | La pieza que lo resuelve, en acción. Una palabra de sonido («Clack.») si cabe. Fin |
+| Lo que está en juego | 3 a 5 | Qué pasaría si no lo hiciera: una consecuencia física que se ve |
+| El mecanismo | 5 a 26 | Empieza ya en el segundo 5, sin frase de ficha (§ 3.2, lo medido el 20-12-2026). De tres a cinco pasos, uno por frase, cada uno con su imagen: la pieza, cómo se mueve, por qué se sale, se rompe o se calienta |
+| El giro | 26 a 30 | «Parece un error… hasta que llega aquí.» El hueco que se cierra |
+| El clac | 30 a 34 | La pieza que lo resuelve, en acción. Una palabra de sonido («Clack.») si cabe. Fin |
 
 Variante: **«dos maneras»** (cómo lo hacía uno y cómo lo hacía otro), solo si la diferencia se ve de un vistazo.
 
@@ -159,8 +179,8 @@ Variante: **«dos maneras»** (cómo lo hacía uno y cómo lo hacía otro), solo
 - **Presente**: «The pins slide out», no «would slide out».
 - **Concreto y verificable**: piezas con su nombre corriente («the track pins», «the propeller», «the barrel»), una o dos
   cifras como mucho. Nada de jerga sin explicar.
-- **Honesto con las versiones**: si no todas las versiones lo hacían, el guion dice cuál («a late T-34-85») y la
-  descripción matiza (§ 8). Nada de «all tanks» si no es verdad.
+- **Honesto con las versiones**: si no todas las versiones lo hacían, el guion lo dice dentro de una frase del mecanismo o
+  del gancho («a late T-34-85's tracks…»), nunca en una frase de ficha aparte, y la descripción matiza (§ 8). Nada de «all tanks» si no es verdad.
 - **Sin adjetivos de relleno** («incredible», «insane», «genius»): la rareza ya es el gancho.
 - **Nunca se describe lo que ya se ve** y nunca se explica el clac después de que suene.
 - **Verdad**: el mecanismo y cada cifra, comprobados en dos fuentes (§ 4). Si las fuentes no coinciden, se dice lo seguro.
@@ -169,7 +189,7 @@ Variante: **«dos maneras»** (cómo lo hacía uno y cómo lo hacía otro), solo
 
 **2,8 a 3,2 palabras por segundo**: la voz de la casa al natural, sin apretarla. Se locuta con
 `python herramientas/voz.py V --idioma en --pps 3.0 --pausa-max 0.3` (una pausa corta tras el gancho y antes del clac
-ayuda). **De 80 a 120 palabras** para 30-40 s. Con más de 125 se pasa de 45 s; con menos de 75 se queda en un vídeo de 25 s.
+ayuda). **De 80 a 100 palabras** para 30-36 s. Con más de 110 se pasa de 40 s; con menos de 75 se queda en un vídeo de 25 s.
 
 ### 3.6 El idioma
 
@@ -335,9 +355,12 @@ p. ej. «This tank hits itself. Why?»). Debajo, en inglés:
       fotograma es la pieza rara haciendo lo raro, en primer plano y con su etiqueta (§ 3.2, lo medido).
 - [ ] Tanques: el dato y la pregunta, `[pausa 3.5]` con el camino vacío, y el nombre solo cuando el tanque ya está entero
       en el plano; de 3 a 4 rasgos, uno por plano; de 35 a 45 s.
-- [ ] Hay lo que está en juego, la máquina con su versión, de tres a cinco pasos del mecanismo, el giro y el clac.
+- [ ] Hay lo que está en juego (una consecuencia física), de tres a cinco pasos del mecanismo, el giro y el clac.
+- [ ] **No hay frase de ficha** («It's a … from …», «This is a …»): del segundo 5 en adelante ya habla el mecanismo; el
+      nombre va en el rótulo y el año en la descripción.
+- [ ] El primer fotograma es un primer plano de la rareza (que ocupe al menos un tercio del cuadro), no un plano general.
 - [ ] El mecanismo y cada cifra tienen dos fuentes en `investigacion.md`; los matices van en la descripción.
-- [ ] De 80 a 120 palabras; el vídeo dura de 28 a 45 s y acaba en el clac.
+- [ ] De 80 a 100 palabras; el vídeo dura de 28 a 40 s y acaba en el clac.
 - [ ] Va en el modo realista; el modelo es la máquina y la versión del guion (mirado en una foto), con licencia válida y su
       crédito en `creditos.json`; limpio y sencillo como el del Maxim, nunca un escaneo ni uno rehecho con scripts. Si no
       lo había, la máquina está construida en el estilo de dibujos y se reconoce de un vistazo en la foto del banco.

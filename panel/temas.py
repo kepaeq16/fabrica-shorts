@@ -10,6 +10,12 @@ dedo se queda. Así que el tema sale de dos sitios con datos, en vez de la intui
    concretos. De cada uno se mide la demanda: las visitas de sus vídeos más vistos. El generador coge los de más demanda que
    aún no se han hecho. Que un tema tenga público no basta: además tiene que tener una rareza que se VEA en el primer segundo
    (la prueba del primer plano, que el generador pide en cada idea).
+
+   **Primero lo imposible, luego la demanda** (el dueño, 20-12-2026). Las dos primeras pruebas por demanda (el Tiger, el B-17)
+   salían de máquinas famosas con una rareza solo curiosa, y se quedaron en 1.100-1.300 visitas; la Maxim de 282.000 era una
+   rareza que suena imposible dicha en una frase («tiene una trampilla para la nieve»). Así que Claude puntúa cada candidata
+   de 1 a 10 según lo imposible que le suena a alguien que no sabe nada del tema; las de menos de 7 se tiran, y la lista va
+   de más a menos imposible, y la demanda solo desempata.
 2. **Secuelas.** Se leen los shorts del canal del nicho (Ajustes → canales) y los que han hecho al menos 5 veces la mediana
    del canal (y 10.000 visitas) son ganadores. Una de cada tres ideas es una secuela: otra de la misma familia que un
    ganador (la misma clase de rareza, otro protagonista).
@@ -246,6 +252,15 @@ def _seguro(f, *a, defecto=None):
         return defecto
 
 
+IMPOSIBLE_MINIMO = 7   # lo imposible que suena la rareza (1-10, lo puntúa Claude): por debajo, el tema no entra
+
+
+def _nota_imposible(texto: str) -> int:
+    """La nota de «lo imposible que suena» de una línea de Claude; sin nota (una lista vieja), pasa justo."""
+    m = re.search(r"\d+", texto or "")
+    return max(1, min(10, int(m.group()))) if m else IMPOSIBLE_MINIMO
+
+
 def _prompt_candidatos(nicho: str, nombre: str, deque: str, titulos: list[dict], hechas: str) -> str:
     lista = "\n".join(f"- {v['titulo']} ({v['vistas']:,} visitas)" for v in titulos) or "- (no se pudo leer YouTube)"
     return f"""Estos son los vídeos más vistos de YouTube sobre el tema de un canal de shorts de «{nombre}» ({deque}):
@@ -260,8 +275,13 @@ segundo, sin texto (una pieza o una forma rara, un cuerpo que hace algo imposibl
 Ya están hechos, no los repitas:
 {hechas}
 
+La rareza se tiene que poder decir en inglés en 10 palabras o menos, afirmada, y que quien no sabe nada del tema piense
+«¿cómo? ¿por qué?» («This machine gun has a hatch for snow»). Puntúala de 1 a 10: 10 es «parece imposible o un error»,
+5 es «curioso» (48 ruedas, un motor muy grande), 1 es «un dato técnico». Sé duro: la mayoría no pasa de 6. Lo famoso que sea
+la máquina no cuenta.
+
 Devuelve solo {CANDIDATOS} líneas, sin numerar y sin markdown, cada una así:
-protagonista | búsqueda en YouTube, en inglés, de 2 a 4 palabras | la rareza que se ve, en menos de 12 palabras"""
+protagonista | búsqueda en YouTube, en inglés, de 2 a 4 palabras | la rareza, en inglés, en 10 palabras o menos | la nota de 1 a 10"""
 
 
 def explora(nicho: str, llama, hechas: str = "- (ninguna)") -> dict:
@@ -275,8 +295,11 @@ def explora(nicho: str, llama, hechas: str = "- (ninguna)") -> dict:
     for linea in (texto or "").splitlines():
         partes = [p.strip(" -•*\t") for p in linea.split("|")]
         if len(partes) >= 2 and partes[0] and partes[1]:
+            imposible = _nota_imposible(partes[3] if len(partes) > 3 else "")
+            if imposible < IMPOSIBLE_MINIMO:
+                continue
             candidatos.append({"protagonista": partes[0][:120], "consulta": partes[1][:80],
-                               "rareza": (partes[2] if len(partes) > 2 else "")[:160]})
+                               "rareza": (partes[2] if len(partes) > 2 else "")[:160], "imposible": imposible})
     candidatos = candidatos[:CANDIDATOS + 5]
     with ThreadPoolExecutor(4) as ex:
         medidas = list(ex.map(lambda c: _seguro(demanda, c["consulta"], defecto={}), candidatos))
@@ -288,7 +311,7 @@ def explora(nicho: str, llama, hechas: str = "- (ninguna)") -> dict:
         viejo = anterior.get(_norma(c["protagonista"])) or {}
         temas.append({**c, **{k: m[k] for k in ("nota", "maximo", "millonarios", "ejemplo")},
                       "usado": bool(viejo.get("usado"))})
-    temas.sort(key=lambda t: -t["nota"])
+    temas.sort(key=lambda t: (-t.get("imposible", IMPOSIBLE_MINIMO), -t["nota"]))
     d = {"ts": time.time(), "nicho": nicho, "segundos": round(time.time() - t0, 1),
          "semilla": [{k: v[k] for k in ("titulo", "vistas")} for v in titulos[:20]], "temas": temas}
     escribe_json(_ruta(nicho), d)

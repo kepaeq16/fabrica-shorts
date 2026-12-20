@@ -47,6 +47,12 @@ Sin enfoque, lo miras todo. Tus hojas van en `videos/<nombre>/renders/critica-<e
 
 - **El gancho**: la primera frase y la primera imagen. Si en el segundo 1 no se entiende qué está pasando o no pasa nada
   raro, es lo primero que se arregla.
+- **Con `como-funciona`, dos cosas que mandan rehacer** (lo medido en el canal el 20-12-2026, § 3.2 de su biblia): (1) el
+  primer fotograma no es un primer plano de la rareza (la pieza rara ocupa menos de un tercio del cuadro, o es un plano
+  general del sitio o de la máquina entera): veredicto `rehacer`, nota de gancho 4 como mucho; (2) entre los 3 y los 10 s
+  la voz dice una frase de ficha («It's a … from …», «This is a …», nombre y año sin mecanismo): es donde la gente se iba;
+  veredicto `rehacer` y en el cambio, la frase que hay que quitar. Una consecuencia que no es física («the same steel
+  would stop far less») es un cambio, no un `rehacer`.
 - **Imagen que no cambia**: cualquier tramo de más de 3 s con la misma composición y nada moviéndose. Menos de 15 planos en 60 s.
 - **Frases sin imagen**: el guion dice algo concreto (una cifra, un objeto, una acción) y en pantalla hay otra cosa o nada.
 - **Personajes sin vida**: caras neutras donde tendría que haber una reacción, personajes de espaldas a lo que pasa, tiesos,

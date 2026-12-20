@@ -390,9 +390,11 @@ def _pista_texto(pista: dict | None) -> str:
     if pista.get("tipo") == "secuela":
         return (f"""
 HOY ES UNA SECUELA. Este short del canal funcionó {pista['veces']} veces mejor que la media del canal ({pista['vistas']:,}
-visitas frente a {pista['mediana']:,}): «{pista['titulo']}». Propón otro de LA MISMA FAMILIA: la misma clase de rareza y
-de giro, contada igual de directa, pero con otro protagonista (no el mismo, ni una variante suya). Olvida el tema que toca
-hoy si no encaja con eso.
+visitas frente a {pista['mediana']:,}): «{pista['titulo']}». Propón otro de LA MISMA FAMILIA: la misma clase de TRUCO
+(lo que hace que suene imposible: allí, meter algo inesperado en la máquina para que funcione), contado igual de directo,
+pero con otro protagonista (no el mismo, ni una variante suya). La misma época, el mismo país o el mismo tipo de arma NO
+hacen familia: la cota de malla de los tanquistas, secuela de la Maxim por ser de la misma guerra, se quedó en 1.900
+visitas. Olvida el tema que toca hoy si no encaja con eso.
 """)
     e = pista.get("ejemplo") or {}
     return (f"""
@@ -417,7 +419,7 @@ def _prompt_maquina(nicho: str, idioma: str, hist: list[dict], tema: str, angulo
     if repetida:
         otra_vez = (f"\nLa que acabas de proponer ({repetida.get('protagonista') or 'esa'}: {repetida.get('suceso') or ''}) "
                     "ya está hecha: tiene que ser otra máquina, o la misma con otra rareza que no se parezca.\n")
-    return f"""Propón UNA idea para un short animado en 3D de unos 35 segundos para un canal de «{nombre}» ({deque}).
+    return f"""Propón UNA idea para un short animado en 3D de unos 33 segundos para un canal de «{nombre}» ({deque}).
 
 El formato no cuenta una historia: explica CÓMO FUNCIONA una sola cosa de una sola máquina real, con una rareza que engancha
 y un «clac» al final. Quien lo vea tiene que llevarse {se_lleva}.
@@ -454,8 +456,9 @@ CANDIDATAS
 (las {CANDIDATAS}, numeradas)
 IDEA
 (sin título y sin comillas: primero el gancho, una frase de 4 a 10 palabras que afirma la rareza; luego, en un solo párrafo
-de 3 a 5 frases, qué máquina es (con su versión), el mecanismo en pasos que se ven, el giro que lo convierte de error en
-solución y el clac final. Como mucho 110 palabras)
+de 3 a 5 frases, lo que está en juego (una consecuencia física que se ve), el mecanismo en pasos que se ven, el giro que lo
+convierte de error en solución y el clac final. Sin frase de ficha («It's a … from …»): la máquina y su versión van dentro
+del gancho o de una frase del mecanismo, el año no hace falta. Como mucho 100 palabras)
 FICHA
 protagonista: (la máquina, con su modelo y versión)
 suceso: (la rareza, en menos de 14 palabras)
