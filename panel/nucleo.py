@@ -80,7 +80,9 @@ AJUSTES_DEFECTO = {
     "produccion": {"paralelo": 3, "tope_cupo": 92, "modelo": "claude-opus-5-6", "idioma": "es-ES", "voces": {}, "revisar": False,
                    "reanudar_solo": True, "max_min": 300,
                    # los arranques que se prueban antes de hacer cada vídeo (herramientas/deslizar.py); 0: no se prueban
-                   "arranques": 0},
+                   "arranques": 0,
+                   # el detalle alto (formato/DETALLE.md) en todos los vídeos nuevos del modo realista
+                   "detalle": False},
     "onboarding": {"hecho": False},
     # el canal de YouTube de cada nicho (su id UC… o su @): de ahí saca panel/temas.py los ganadores para las secuelas
     "canales": {},

@@ -12,6 +12,7 @@ import { clone as clonarConEsqueleto } from '../vendor/addons/SkeletonUtils.js';
 import { registrar } from './registro.js';
 import { Pieza } from './ayudas.js';
 import { limita, escalon, ruido1, rad } from './util.js';
+import { DETALLE, conDetalle } from './detalle.js';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Luz de entorno
@@ -96,8 +97,8 @@ function buscaNodo(raiz, nombre) {
 
 registrar('modelo', {
   mundo: 'realista',
-  desc: 'Un modelo 3D de verdad (.glb). Se mide y se apoya en el suelo con el morro hacia +X. `largo` = metros de largo (la medida horizontal mayor); `giro` = grados para que mire a +X si viene girado; `partes: { torreta: "Turret", canon: { nodo: "Gun", pivote: "base" } }` (pivote: base, centro, trasera u origen); `ocultar: ["Nodo"]`; `pintura: "#4b5320"` tiñe los materiales; `rugosidad`.',
-  op: { archivo: '', largo: 0, giro: 0, partes: {}, ocultar: [], pintura: null, rugosidad: null, sombra: true },
+  desc: 'Un modelo 3D de verdad (.glb). Se mide y se apoya en el suelo con el morro hacia +X. `largo` = metros de largo (la medida horizontal mayor); `giro` = grados para que mire a +X si viene girado; `partes: { torreta: "Turret", canon: { nodo: "Gun", pivote: "base" } }` (pivote: base, centro, trasera u origen); `ocultar: ["Nodo"]`; `pintura: "#4b5320"` tiñe los materiales; `rugosidad`. Con `detalle`: `manto` 0..1 (nieve o polvo que le cae encima; por defecto 0,5), `desgaste` 0..1 y `grano` 0..1.',
+  op: { archivo: '', largo: 0, giro: 0, partes: {}, ocultar: [], pintura: null, rugosidad: null, sombra: true, manto: 0.5, desgaste: 0.7, grano: 0.5 },
 }, (o) => {
   if (!o.archivo) throw new Error('la pieza «modelo» necesita `archivo` (un .glb dentro de la escena, p. ej. "modelos/sherman.glb")');
   const base = MODELOS.get(o.archivo);
@@ -120,7 +121,7 @@ registrar('modelo', {
   copia.traverse((m) => {
     if (!m.isMesh) return;
     m.castShadow = !!o.sombra; m.receiveShadow = true;
-    const uno = (mt) => { const x = mt.clone(); if (tinte && x.color) x.color.multiply(tinte); if (o.rugosidad !== null && 'roughness' in x) x.roughness = o.rugosidad; return x; };
+    const uno = (mt) => { const x = mt.clone(); if (tinte && x.color) x.color.multiply(tinte); if (o.rugosidad !== null && 'roughness' in x) x.roughness = o.rugosidad; if (DETALLE.activo && x.isMeshStandardMaterial && !x.transparent) conDetalle(x, { manto: o.manto, desgaste: o.desgaste, grano: o.grano }); return x; };
     m.material = Array.isArray(m.material) ? m.material.map(uno) : uno(m.material);
   });
   grupo.updateMatrixWorld(true);

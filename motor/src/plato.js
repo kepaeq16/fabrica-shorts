@@ -7,6 +7,7 @@ import { crearCielo, crearNubes, crearFondo } from './cielo.js';
 import { resolverLuz } from './luces.js';
 import { hacer } from './registro.js';
 import { azar, rad, semillaDe } from './util.js';
+import { DETALLE, UD, Aire, crearRelieve, mallaRelieve, resolverManto, ajustaDetalle } from './detalle.js';
 
 const MAX_LUCES = 10;
 const _v = new THREE.Vector3();
@@ -133,14 +134,31 @@ export class Plato {
     this.fondos = (def.fondos || []).map((f) => crearFondo(typeof f === 'string' ? { tipo: f } : f));
     for (const f of this.fondos) this.escena.add(f.malla);
 
+    // detalle alto: manto (nieve, polvo), viento y lo que flota en el aire
+    if (DETALLE.activo) {
+      this.manto = resolverManto(def.manto); this.viento = def.viento ?? 0.35;
+      this.aires = [].concat(def.ambiente || []).map((a) => new Aire(a));
+      for (const a of this.aires) { a.puntos.layers.set(CAPA.SIN_TINTA); this.escena.add(a.puntos); }
+    }
+
     // suelo
     if (def.suelo !== false && !(this.interior && def.suelo === undefined)) {
       const sd = def.suelo && typeof def.suelo === 'object' && !def.suelo.isTexture ? def.suelo : {};
       const mat = texturaDe(def.suelo && def.suelo.textura ? def.suelo.textura : (def.suelo ?? 'hierba'), '#6ab04c');
       const p = new Pieza('suelo', { tinta: 'suelo' });
       const tam = sd.tam ?? 900;
+      if (DETALLE.activo && sd.relieve) {
+        this.relieve = crearRelieve(sd.relieve === true ? {} : sd.relieve);
+        p.plano({ suelo: true, tam: [1, 1], en: [0, 0, 0], ...mat, sombra: false });
+        const g = p.fin(), m0 = g.children[0];
+        ajustaDetalle(g, { manto: 0, desgaste: 0.12, grano: 0.8, ...(sd.detalle || {}) });   // el manto no cae sobre el suelo: ya es del color que toca, y así se ven las rodadas
+        const malla = mallaRelieve(this.relieve, { material: m0.material, color: mat.textura ? sd.tinte || '#ffffff' : mat.color, metros: mat.textura ? mat.textura.userData.metros : null, tam, calidad, pisadoColor: sd.relieve.pisado });
+        malla.userData.tinta = m0.userData.tinta; malla.userData.tids = 2; g.remove(m0); g.add(malla); m0.geometry.dispose();
+        this._mete(g, 'suelo');
+      } else {
       p.plano({ suelo: true, tam: [tam, tam], en: [0, sd.y ?? 0, 0], ...mat, tinte: sd.tinte, sombra: false });
       this._mete(p.fin(), 'suelo');
+      }
     }
     if (def.sala) this._mete(construirSala(def.sala), 'sala');
 
@@ -218,11 +236,15 @@ export class Plato {
    */
   pon(entrada) {
     const [que, o = {}] = Array.isArray(entrada) ? entrada : [entrada, {}];
-    const { en, gira, escala, id, fila, rejilla, dispersa, ...propias } = o;
+    const { en, gira, escala, id, fila, rejilla, dispersa, detalle, apoya, ...propias } = o;
     const nombre = typeof que === 'string' ? que : 'pieza';
-    const crea = (extra) => (typeof que === 'string' ? hacer(que, { ...propias, ...extra }) : typeof que === 'function' ? que({ ...propias, ...extra }) : que);
+    const crea = (extra) => {
+      const g = typeof que === 'string' ? hacer(que, { ...propias, ...extra }) : typeof que === 'function' ? que({ ...propias, ...extra }) : que;
+      return detalle && DETALLE.activo ? ajustaDetalle(g, detalle) : g;
+    };
+    const sobre = (q) => (this.relieve && apoya !== false && (apoya || Math.abs(q[1] || 0) < 1e-6) ? [q[0], (q[1] || 0) + this.relieve.altura(q[0], q[2]), q[2]] : q);   // con relieve, lo que va a ras de suelo se apoya en él
     if (fila || rejilla || dispersa) {
-      const sitios = repeticiones(o, nombre + (id || ''));
+      const sitios = repeticiones(o, nombre + (id || '')).map((s) => ({ ...s, en: sobre(s.en) }));
       const muestra = crea();
       let viva = false;
       muestra.traverse((x) => { if (x.isLight || (x.userData.anima && x.userData.anima.length)) viva = true; });
@@ -247,7 +269,7 @@ export class Plato {
       return this._mete(grupo, id);
     }
     const g = crea();
-    colocar(g, { en: this._punto(en), gira, escala });
+    colocar(g, { en: sobre(this._punto(en)), gira, escala });
     return this._mete(g, id);
   }
 
@@ -287,6 +309,14 @@ export class Plato {
     this.sol.position.set(cx, cy, cz).addScaledVector(this.dirSol, 120);
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = 260; sc.updateProjectionMatrix();
     this.sol.target.updateMatrixWorld(); this.sol.updateMatrixWorld();
+    if (DETALLE.activo) {
+      const m = this.manto;
+      UD.uManto.value = m ? m.fuerza : 0; UD.uBarro.value = m ? m.barro : 0;
+      if (m) { UD.uMantoColor.value.set(m.color); UD.uBarroColor.value.set(m.barroColor); UD.uBarroAlto.value = m.barroAlto; }
+      UD.uTiempo.value = t; UD.uViento.value = this.viento;
+      this.sol.shadow.radius = Math.max(1.5, Math.min(14, 0.05 / ((r * 2) / this.sol.shadow.mapSize.x)));   // unos 5 cm de penumbra
+      for (const a of this.aires) a.poner(t, this.altoPx || 1920);
+    }
     this.cielo.seguir(camara, t);
     if (this.nubes) this.nubes.mover(t);
     for (const l of this._puntuales) {

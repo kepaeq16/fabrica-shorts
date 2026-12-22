@@ -16,6 +16,8 @@
                                                              empieza una sesión por encima, y la corta si llega (se mira cada 5 min)
         lanza al agente (el CLI de Claude, con todos los permisos: subagentes, web, consola) y espera a que acabe; si ya había
         trabajo hecho, sigue por donde iba (ESTADO.md). Al acabar destruye las máquinas alquiladas que quedaran
+    python fabrica.py remasteriza <vídeo> <nuevo> [--modelo …]
+        rehace la imagen de un vídeo terminado con el detalle alto (formato/DETALLE.md): mismo guion y misma voz, en otra carpeta
     python fabrica.py estado
         los vídeos y en qué punto está cada uno
     python fabrica.py seguir <nombre>
@@ -138,6 +140,8 @@ def nuevo() -> int:
                "voz": _arg("--voz") or "", "modelo": _arg("--modelo", MODELO) or MODELO,
                # cuántos arranques se prueban antes de hacer el vídeo (puerta 2 bis de la skill; 0: ninguno, como siempre)
                "arranques": int(_arg("--arranques", "0") or 0),
+               # el detalle alto (formato/DETALLE.md): escenas llenas, materiales con desgaste, más movimiento
+               "detalle": "--detalle" in sys.argv,
                "creado": datetime.now().strftime("%Y-%m-%d %H:%M")}
     if encargo["modelo"] not in MODELOS:
         sys.exit(f"--modelo: {', '.join(MODELOS)}")
@@ -145,6 +149,38 @@ def nuevo() -> int:
     (video / "encargo.json").write_text(json.dumps(encargo, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     if not _monta_escena(video):
         print("  (el motor no tiene plantilla todavía: la escena se montará al producir)")
+    print(f"{video}\n  lo siguiente: python fabrica.py producir {nombre}")
+    return 0
+
+
+def remasteriza() -> int:
+    """El mismo vídeo, mejor hecho: copia uno terminado (su guion, su voz, su sonido y su escena de partida) a una carpeta
+    nueva, con el motor de hoy, para rehacer la imagen con el detalle alto. El original no se toca."""
+    origen, nombre = VIDEOS / sys.argv[2], _slug(sys.argv[3])
+    video = VIDEOS / nombre
+    if not (origen / "voz" / "palabras.json").is_file() or not (origen / "escena" / "historia.js").is_file():
+        sys.exit(f"{origen} no es un vídeo terminado (le falta la voz o la escena)")
+    if video.exists():
+        sys.exit(f"{video} ya existe")
+    e = json.loads((origen / "encargo.json").read_text(encoding="utf-8"))
+    video.mkdir(parents=True)
+    for f in ("investigacion.md", "guion.txt", "guion.md", "verificacion.md", "sonido.json", "creditos.json"):
+        if (origen / f).is_file():
+            shutil.copy2(origen / f, video / f)
+    for c in ("voz", "escena", "audio"):
+        if (origen / c).is_dir():
+            shutil.copytree(origen / c, video / c, ignore=shutil.ignore_patterns("fotos", "fotos-banco", "snapshots", "node_modules", "motor", "mezcla*"))
+    (video / "antes").mkdir()                            # lo que hay que superar: su plan, su hoja y su crítica
+    for f in [origen / "planos.md", origen / "INFORME.md", *origen.glob("critica*.json"), *(origen / "renders" / "hojas").glob("*.jpg")]:
+        if f.is_file():
+            shutil.copy2(f, video / "antes" / f.name)
+    e.update({"nombre": nombre, "modelo": _arg("--modelo", MODELO) or MODELO, "detalle": True, "remaster": origen.name, "arranques": 0,
+              "creado": datetime.now().strftime("%Y-%m-%d %H:%M")})
+    if e["modelo"] not in MODELOS:
+        sys.exit(f"--modelo: {', '.join(MODELOS)}")
+    (video / "encargo.json").write_text(json.dumps(e, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    for c in ("src", "kit", "vendor", "fuentes"):
+        shutil.copytree(MOTOR / c, video / "escena" / "motor" / c, dirs_exist_ok=True)
     print(f"{video}\n  lo siguiente: python fabrica.py producir {nombre}")
     return 0
 
@@ -267,6 +303,20 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
     if e.get("arranques"):
         lineas += ["", f"**Este vídeo prueba {e['arranques']} arranques** antes de locutar nada: haz la puerta 2 bis de la skill y no "
                        "pases a la voz sin haberla pasado."]
+    if e.get("detalle"):
+        lineas += ["", "**Este vídeo va con el detalle alto**: `formato/DETALLE.md` (léelo entero antes de la puerta 4) y `motor/API.md` "
+                       "§ 16. La escena se crea con `detalle: true`; en `planos.md`, la hoja de detalle; tras las críticas, la vuelta "
+                       "de pulido. A cada subagente (constructores de platós y montadores) dile que lea los dos. Aquí se puede gastar "
+                       "más tiempo y más máquina que en un vídeo normal: lo que se busca es la mejor imagen que sepas hacer."]
+    if e.get("remaster"):
+        lineas += ["", f"**Es una nueva versión de `videos/{e['remaster']}/`** (no lo toques): el dueño quiere ver cuánto se puede mejorar "
+                       "la imagen con el mismo guion. **El guion, la voz (`voz/`) y sus tiempos ya están y no se cambian**: las puertas 1, "
+                       "2 y 3 están hechas; empieza en la 4. `escena/` es la del original, tu punto de partida: aprovecha sus modelos y "
+                       "lo que funcione, y rehaz los platós, las piezas y los planos que se queden cortos (todos los que haga falta). En "
+                       "`antes/` tienes su plan, sus críticas y las hojas de sus fotogramas: míralas primero y apunta plano por plano qué "
+                       "se queda pobre; el resultado tiene que ganarle a cada una de vista, sin dudar. La mezcla de sonido parte de su "
+                       "`sonido.json`: añádele los efectos de lo que ahora se mueve. El primer plano, sin rótulos y con alguien o algo "
+                       "haciendo la acción desde el fotograma 0; pásale `python herramientas/deslizar.py puntua` y compárala con la del original."]
     if hasta < 8:
         lineas[4] = ("Carga la skill `short-animado` (`.claude/skills/short-animado/SKILL.md`), léela entera y síguela "
                      f"**solo hasta la puerta {hasta} incluida**. Ahí paras: deja `{rel}/ESTADO.md` al día (lo hecho, lo decidido y que "
@@ -777,8 +827,8 @@ def lanzar() -> int:
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    ordenes = {"nuevo": nuevo, "producir": producir, "estado": estado, "seguir": seguir, "lanzar": lanzar}
-    if len(sys.argv) < 2 or sys.argv[1] not in ordenes or (sys.argv[1] in ("nuevo", "producir", "seguir", "lanzar") and len(sys.argv) < 3):
+    ordenes = {"nuevo": nuevo, "remasteriza": remasteriza, "producir": producir, "estado": estado, "seguir": seguir, "lanzar": lanzar}
+    if len(sys.argv) < 2 or sys.argv[1] not in ordenes or (sys.argv[1] in ("nuevo", "producir", "seguir", "lanzar") and len(sys.argv) < 3) or (sys.argv[1] == "remasteriza" and len(sys.argv) < 4):
         print(__doc__)
         return 2
     return ordenes[sys.argv[1]]()

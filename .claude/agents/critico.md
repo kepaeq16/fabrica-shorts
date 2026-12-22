@@ -57,6 +57,8 @@ Sin enfoque, lo miras todo. Tus hojas van en `videos/<nombre>/renders/critica-<e
 - **Frases sin imagen**: el guion dice algo concreto (una cifra, un objeto, una acción) y en pantalla hay otra cosa o nada.
 - **Personajes sin vida**: caras neutras donde tendría que haber una reacción, personajes de espaldas a lo que pasa, tiesos,
   flotando sobre el suelo, cortados por el borde, o todos iguales (no se distingue al protagonista).
+- **Con `"detalle": true` en el `encargo.json`**: la vara es `formato/DETALLE.md`. Di qué planos tienen menos de cinco capas, menos
+  de tres cosas moviéndose o una superficie lisa grande; y también cuándo el relleno tapa o quita fuerza a lo que se explica.
 - **Platós pobres o confusos**: un sitio que no se reconoce de un vistazo, fondo vacío, objetos que no se sabe qué son,
   colores apagados, todo a la misma luz durante todo el vídeo.
 - **Cámara**: paradas completamente quietas, movimientos que marean, encuadres con el sujeto tapado por el subtítulo (la

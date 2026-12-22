@@ -5,4 +5,5 @@ import './dinero.js';
 import './naturaleza.js';
 import './comun.js';
 import './guerra.js';
+import './detalle.js';
 export { KIT, FICHAS } from '../src/registro.js';

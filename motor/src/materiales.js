@@ -2,6 +2,7 @@
 // la luz ambiente de un hemisferio azulado, que es el color de las sombras. Las tarjetas (personajes) reciben las
 // mismas luces sin ángulo: se tiñen con el plató y las oscurece la sombra arrojada, pero no se modelan.
 import * as THREE from './tres.js';
+import { DETALLE, conDetalle } from './detalle.js';
 
 /** Estilo de imagen del corto: `realista` (lo pone `crearCorto({ estilo: 'realista' })` antes de montar los platós)
  *  cambia el material del mundo por uno de PBR que recibe la luz de entorno; los dibujos siguen siendo lo de siempre. */
@@ -149,6 +150,7 @@ function matMundoRealista(k, { mapa, emiteMapa, fuerza, alfa, cristal }) {
   if (alfa) { m.alphaTest = alfa; m.alphaToCoverage = true; }
   if (cristal) { m.transparent = true; m.opacity = cristal; m.depthWrite = false; }
   realista(m);
+  if (DETALLE.activo && !emiteMapa && !cristal) conDetalle(m);
   CACHE.set(k, m);
   return m;
 }

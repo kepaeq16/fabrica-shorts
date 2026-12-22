@@ -165,6 +165,8 @@ class Trabajos:
             arranques = int(idea.get("arranques") or AJUSTES.get("produccion", "arranques") or 0)
             if arranques:
                 args += ["--arranques", str(arranques)]
+            if idea.get("detalle") or AJUSTES.get("produccion", "detalle"):
+                args += ["--detalle"]
             if (idea.get("voz") or "").strip():
                 args += ["--voz", idea["voz"].strip()]
             r = corre(args, timeout=180)

@@ -1,0 +1,291 @@
+// Kit · mundo «detalle»: lo que llena un plató en el detalle alto (`crearCorto({ estilo: 'realista', detalle: true })`):
+// árboles con ramas de verdad, matas que mueve el viento, piedras, un campamento (tienda, cajas, bidones, fogata, camión,
+// cabaña, postes) y soldaditos de fondo que trabajan solos. Formas de dibujo, colores vivos; nada de fotos ni escaneos.
+import * as THREE from '../src/tres.js';
+import { Pieza } from '../src/ayudas.js';
+import { tex } from '../src/pintura.js';
+import { registrar } from '../src/registro.js';
+import { azar, tono, mezclaColor, ruido1 } from '../src/util.js';
+import { DETALLE, ajustaDetalle } from '../src/detalle.js';
+
+const M = 'detalle';
+const listo = (g, o) => (DETALLE.activo ? ajustaDetalle(g, o) : g);
+
+// ---- vegetación ----
+/** Falda de ramas: un cono de borde dentado que cae, con las puntas más claras que lo de dentro. */
+function falda(p, { y, radio, alto, puntas, r, color, cae = 0.34 }) {
+  const v = [], n = puntas * 2;
+  const borde = Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, k = i % 2 ? r.entre(0.62, 0.74) : r.entre(0.9, 1.14); return [Math.cos(a) * radio * k, y - (i % 2 ? 0 : radio * cae * r.entre(0.75, 1.2)), Math.sin(a) * radio * k]; });
+  const med = Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, k = 0.46 * r.entre(0.92, 1.1); return [Math.cos(a) * radio * k, y + alto * 0.42 + (i % 2 ? -0.03 : 0.05) * alto, Math.sin(a) * radio * k]; });
+  const cima = [0, y + alto, 0], hueco = [0, y + alto * 0.12, 0];
+  const tri = (a, b, c) => v.push(...a, ...b, ...c);
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(cima, med[j], med[i]); tri(med[i], med[j], borde[i]); tri(med[j], borde[j], borde[i]); tri(borde[i], borde[j], hueco); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); g.computeVertexNormals();
+  p._mete(g, { color, plana: true }, true);
+}
+
+registrar('abeto', { mundo: M, desc: 'Abeto frondoso (7 m): siete faldas de ramas dentadas que caen, tronco y ramas secas abajo. Con `manto: "nieve"` se nieva solo. `semilla` lo cambia; `calvo` 0..1 le quita ramas de abajo.', op: { alto: 7, color: '#2f6b45', semilla: 1, calvo: 0.2 } }, (o) => {
+  const p = new Pieza('abeto'), r = azar(o.semilla * 13 + 5), H = o.alto, y0 = H * (0.08 + 0.16 * o.calvo), pisos = 7;
+  p.torno({ perfil: [[H * 0.04, 0], [H * 0.026, H * 0.06], [H * 0.018, H * 0.6], [H * 0.004, H * 0.95]], lados: 7, plana: true, color: '#5d4433' });
+  for (let i = 0; i < 5; i++) { const a = r() * 360, y = y0 * r.entre(0.45, 0.95); p.cilindro({ radio: H * 0.004, radio2: 0.002, alto: H * r.entre(0.05, 0.09), lados: 4, en: [0, y, 0], gira: [0, a, -r.entre(70, 105)], color: '#6b5140' }); }
+  for (let i = 0; i < pisos; i++) {
+    const k = i / (pisos - 1), rad = H * (0.235 * Math.pow(1 - k, 0.85) + 0.035);
+    falda(p, { y: y0 + (H * 0.9 - y0) * (k * 0.86 + 0.05), radio: rad * r.entre(0.94, 1.07), alto: H * (0.2 - 0.05 * k), puntas: 11 - Math.round(k * 4), r, color: mezclaColor(tono(o.color, 0.78 + k * 0.3 + r.entre(-0.05, 0.05)), '#8fbf5a', k * 0.1) });
+  }
+  return listo(p.fin(), { desgaste: 0.25, grano: 0.3 });
+});
+
+/** Una bola de hojas: icosaedro con bultos, más clara arriba. */
+function bola(p, { en, radio, r, color }) {
+  const g = new THREE.IcosahedronGeometry(radio, 2), q = g.attributes.position, s = r() * 100;
+  for (let i = 0; i < q.count; i++) {
+    const x = q.getX(i), y = q.getY(i), z = q.getZ(i), k = 0.86 + 0.3 * ruido1(Math.round(x / radio * 90) + s * 7, Math.round(y / radio * 90) * 31 + Math.round(z / radio * 90));
+    q.setXYZ(i, x * k, y * k * 0.88, z * k);
+  }
+  p._mete(g, { en, color, plana: true }, true);
+}
+
+registrar('arbol_frondoso', { mundo: M, desc: 'Árbol de hoja (6 m): tronco que se abre en ramas y copa de muchas bolas de hojas facetadas, claras arriba y oscuras abajo. `color`, `semilla`; `pelado: true` lo deja sin hojas (invierno o guerra).', op: { alto: 6, color: '#5b9a35', tronco: '#6b4f3a', semilla: 1, pelado: false } }, (o) => {
+  const p = new Pieza('arbol_frondoso'), r = azar(o.semilla * 17 + 3), H = o.alto, ht = H * r.entre(0.34, 0.42);
+  p.torno({ perfil: [[H * 0.075, 0], [H * 0.042, H * 0.05], [H * 0.034, ht * 0.7], [H * 0.03, ht]], lados: 8, plana: true, color: o.tronco });
+  for (let i = 0; i < 4; i++) { const a = i * 90 + r.entre(-20, 20); p.cilindro({ radio: H * 0.018, radio2: 0.01, alto: H * 0.12, lados: 5, en: [Math.cos(a * 0.01745) * H * 0.03, H * 0.02, -Math.sin(a * 0.01745) * H * 0.03], gira: [0, a, -100], color: o.tronco }); }
+  const puntas = [];
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * 6.283 + r.entre(-0.3, 0.3), L = H * r.entre(0.24, 0.36), inc = r.entre(0.35, 0.95), b = [0, ht * r.entre(0.86, 1), 0];
+    const t = [Math.cos(a) * Math.cos(inc) * L, b[1] + Math.sin(inc) * L, Math.sin(a) * Math.cos(inc) * L];
+    p.tubo({ puntos: [b, [t[0] * 0.5, b[1] + (t[1] - b[1]) * 0.62, t[2] * 0.5], t], radio: H * 0.012, lados: 5, tramos: 6, color: o.tronco });
+    puntas.push(t);
+    if (o.pelado) for (let j = 0; j < 4; j++) { const k = r.entre(0.4, 1), q = [t[0] * k, b[1] + (t[1] - b[1]) * k, t[2] * k]; p.tubo({ puntos: [q, [q[0] + r.entre(-0.5, 0.5) * H * 0.14, q[1] + r.entre(0.05, 0.16) * H, q[2] + r.entre(-0.5, 0.5) * H * 0.14]], radio: H * 0.004, lados: 4, tramos: 3, color: o.tronco }); }
+  }
+  if (!o.pelado) {
+    const cy = ht + H * 0.24;
+    for (let i = 0; i < 24; i++) {
+      const a = r() * 6.283, b = Math.acos(r.entre(-0.55, 1)), d = H * 0.24 * Math.cbrt(r.entre(0.35, 1));
+      const e = [Math.sin(b) * Math.cos(a) * d * 1.18, cy + Math.cos(b) * d * 0.95, Math.sin(b) * Math.sin(a) * d * 1.18], k = (e[1] - cy) / (H * 0.24);
+      bola(p, { en: e, radio: H * r.entre(0.075, 0.125), r, color: mezclaColor(tono(o.color, 0.8 + 0.26 * k + r.entre(-0.06, 0.06)), '#e3e86a', Math.max(0, k) * 0.22) });
+    }
+  }
+  return listo(p.fin(), { desgaste: 0.15, grano: 0.2, manto: 0.7 });
+});
+
+/** Briznas: triángulos finos y curvados, de base oscura y punta clara. */
+function briznas(p, { n, ancho, alto, r, color, punta, grueso = 0.018, abre = 0.45 }) {
+  for (let i = 0; i < n; i++) {
+    const a = r() * 6.283, d = Math.sqrt(r()) * ancho * 0.5, x = Math.cos(a) * d, z = Math.sin(a) * d, h = alto * r.entre(0.55, 1.1), g = r() * 3.14, w = grueso * r.entre(0.7, 1.3);
+    const lx = (x / ancho) * abre * h * 2 + r.entre(-0.12, 0.12) * h, lz = (z / ancho) * abre * h * 2 + r.entre(-0.12, 0.12) * h, cx = Math.cos(g) * w, cz = Math.sin(g) * w;
+    const A = [x - cx, 0, z - cz], B = [x + cx, 0, z + cz], C = [x + lx * 0.4 - cx * 0.7, h * 0.58, z + lz * 0.4 - cz * 0.7], D = [x + lx * 0.4 + cx * 0.7, h * 0.58, z + lz * 0.4 + cz * 0.7], E = [x + lx, h, z + lz];
+    const mete = (tri, col) => { const v = new Float32Array(tri.flat()), ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(v, 3)); const nn = new Float32Array(v.length); for (let q = 1; q < nn.length; q += 3) nn[q] = 1; ge.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); p._mete(ge, { color: col, sombra: false, tinta: false }, true); };
+    const c1 = tono(color, r.entre(0.7, 0.95)), c2 = mezclaColor(color, punta, r.entre(0.4, 1));
+    mete([A, B, C, B, D, C, B, A, C, D, B, C], c1); mete([C, D, E, D, C, E], c2);
+  }
+}
+
+registrar('mata', { mundo: M, desc: 'Mata de hierba que mueve el viento (0,45 m; con `dispersa` se siembran cientos y se pintan de una vez). `tipo`: "verde", "seca" (paja, para nieve, arena u otoño), "alta" (0,9 m) o "flores".', op: { tipo: 'verde', alto: null, ancho: 0.5, n: 26, semilla: 1 } }, (o) => {
+  const p = new Pieza('mata'), r = azar(o.semilla * 7 + 1);
+  const T = { verde: ['#4f8f2f', '#b9d957', 0.4], seca: ['#9a7d45', '#e6cf8f', 0.45], alta: ['#5c8f38', '#d9d978', 0.9], flores: ['#4f8f2f', '#a9d04f', 0.35] }[o.tipo] || ['#4f8f2f', '#b9d957', 0.4];
+  const H = o.alto ?? T[2];
+  briznas(p, { n: o.n, ancho: o.ancho, alto: H, r, color: T[0], punta: T[1], grueso: o.tipo === 'seca' ? 0.011 : 0.018 });
+  if (o.tipo === 'flores') for (let i = 0; i < 6; i++) { const x = r.entre(-0.5, 0.5) * o.ancho, z = r.entre(-0.5, 0.5) * o.ancho; p.esfera({ radio: 0.028, lados: 6, en: [x, H * r.entre(0.8, 1.15), z], escala: [1, 0.6, 1], color: ['#ffffff', '#ffd84a', '#e8604c', '#a98be0'][i % 4], sombra: false, tinta: false }); }
+  return listo(p.fin(), { viento: true, manto: 0, desgaste: 0, grano: 0 });
+});
+
+registrar('helecho', { mundo: M, desc: 'Arbusto bajo de ramas arqueadas (0,8 m) para el pie de los árboles; se mueve con el viento. `seco: true` lo pone marrón.', op: { alto: 0.8, seco: false, semilla: 1 } }, (o) => {
+  const p = new Pieza('helecho'), r = azar(o.semilla * 11 + 2), c = o.seco ? '#8a6238' : '#3f7d35', c2 = o.seco ? '#c99a5a' : '#9ccc52';
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * 6.283 + r.entre(-0.3, 0.3), L = o.alto * r.entre(0.8, 1.2);
+    const q = (k) => [Math.cos(a) * L * 0.85 * k, o.alto * (1.5 * k - 0.95 * k * k) * r.entre(0.97, 1.03) + 0.02, Math.sin(a) * L * 0.85 * k];
+    for (let j = 1; j < 7; j++) { const k = j / 7, m = q(k), w = 0.17 * o.alto * Math.sin(Math.min(1, k + 0.18) * 3.14159) + 0.02; p.esfera({ radio: 1, lados: 6, plana: true, en: m, escala: [0.075 * o.alto, 0.012, w], gira: [0, -a * 57.3, 20 - 55 * k], color: mezclaColor(c, c2, k), funde: j > 1, tinta: false }); }
+  }
+  return listo(p.fin(), { viento: true, desgaste: 0.1, grano: 0, manto: 0.6 });
+});
+
+registrar('piedras', { mundo: M, desc: 'Grupo de piedras medio enterradas (`ancho` 1,6 m; de 5 a 9, una grande): facetadas y con canto. Con `dispersa` llenan un suelo.', op: { ancho: 1.6, color: '#8d8a86', semilla: 1, n: 7 } }, (o) => {
+  const p = new Pieza('piedras'), r = azar(o.semilla * 5 + 9);
+  for (let i = 0; i < o.n; i++) {
+    const s = i === 0 ? o.ancho * 0.24 : o.ancho * r.entre(0.05, 0.13), a = r() * 6.283, d = i === 0 ? 0 : o.ancho * r.entre(0.2, 0.5);
+    const g = new THREE.IcosahedronGeometry(s, 1), q = g.attributes.position, k0 = r() * 99;
+    for (let j = 0; j < q.count; j++) { const x = q.getX(j), y = q.getY(j), z = q.getZ(j), k = 0.78 + 0.42 * ruido1(Math.round(x / s * 50) + k0 * 9, Math.round(y / s * 50) * 17 + Math.round(z / s * 50)); q.setXYZ(j, x * k * 1.2, y * k * 0.78, z * k); }
+    p._mete(g, { en: [Math.cos(a) * d, s * 0.28, Math.sin(a) * d], gira: [r.entre(-12, 12), r() * 360, r.entre(-12, 12)], color: tono(o.color, r.entre(0.86, 1.12)), plana: true }, true);
+  }
+  return p.fin();
+});
+
+// ---- el campamento ----
+registrar('cajas_apiladas', { mundo: M, desc: 'Pila de cajas de munición de madera (1,6 m de ancho) con listones, asas y herrajes, una abierta. `n`: cuántas (hasta 8); `color` de la madera.', op: { n: 6, color: '#8a7348', semilla: 1 } }, (o) => {
+  const p = new Pieza('cajas_apiladas'), r = azar(o.semilla * 3 + 4), sitios = [[-0.42, 0, 0], [0.42, 0, 0.05], [-0.4, 0, 0.55], [0.44, 0, 0.6], [-0.3, 0.32, 0.12], [0.45, 0.32, 0.2], [0.02, 0.64, 0.15], [1.2, 0, 0.3]];
+  for (const [i, e] of sitios.slice(0, o.n).entries()) {
+    const g = r.entre(-9, 9), c = tono(o.color, r.entre(0.86, 1.1)), M4 = new THREE.Matrix4().makeRotationY((g * Math.PI) / 180), q = (x, y, z) => { const v = new THREE.Vector3(x, 0, z).applyMatrix4(M4); return [e[0] + v.x, e[1] + y, e[2] + v.z]; };
+    p.caja({ tam: [0.76, 0.28, 0.42], en: q(0, 0.02, 0), gira: g, textura: tex.tablones({ color: c, tablas: 4, metros: 0.8 }) });
+    for (const x of [-0.27, 0.27]) p.caja({ tam: [0.06, 0.31, 0.46], en: q(x, 0.005, 0), gira: g, color: tono(c, 0.82) });
+    for (const x of [-0.39, 0.39]) p.tubo({ puntos: [q(x, 0.2, -0.08), q(x * 1.08, 0.13, 0), q(x, 0.2, 0.08)], radio: 0.012, lados: 5, tramos: 6, color: '#c9b88e' });
+    p.caja({ tam: [0.07, 0.08, 0.02], en: q(0, 0.2, 0.225), gira: g, color: '#4b4b46' });
+  }
+  return p.fin();
+});
+
+registrar('bidones', { mundo: M, desc: 'Grupo de bidones de combustible (0,9 m de alto) con sus aros, uno tumbado y un par de latas con asa. `n` de pie (1 a 5); `color`.', op: { n: 3, color: '#5f6b3c', semilla: 1, tumbado: true } }, (o) => {
+  const p = new Pieza('bidones'), r = azar(o.semilla * 3 + 8), sit = [[0, 0], [0.64, 0.1], [0.3, -0.56], [-0.6, -0.2], [0.95, -0.5]];
+  const uno = (en, gira, c) => {
+    p.torno({ perfil: [[0.001, 0.02], [0.27, 0.02], [0.29, 0], [0.29, 0.29], [0.305, 0.3], [0.29, 0.31], [0.29, 0.59], [0.305, 0.6], [0.29, 0.61], [0.29, 0.9], [0.27, 0.88], [0.001, 0.88]], lados: 20, en, gira, color: c });
+  };
+  sit.slice(0, o.n).forEach((s) => { const c = tono(o.color, r.entre(0.85, 1.12)); uno([s[0], 0, s[1]], r() * 360, c); p.cilindro({ radio: 0.035, alto: 0.03, lados: 8, en: [s[0] + 0.15, 0.88, s[1]], color: '#8a8a80' }); });
+  if (o.tumbado) uno([-0.95, 0.3, 0.55], [90, 35, 0], tono(o.color, 0.95));
+  for (const [x, z] of [[1.15, 0.35], [1.38, 0.28]]) { p.caja({ tam: [0.17, 0.42, 0.34], en: [x, 0, z], color: tono(o.color, 0.9) }); p.caja({ tam: [0.04, 0.05, 0.26], en: [x, 0.43, z], color: tono(o.color, 0.75) }); for (const s of [-1, 1]) p.extrusion({ forma: [[-0.12, 0.06], [-0.09, 0.03], [0.12, 0.33], [0.09, 0.36]], fondo: 0.012, en: [x + s * 0.088, 0, z], gira: 90, color: tono(o.color, 0.78) }); }
+  return p.fin();
+});
+
+registrar('tienda_campana', { mundo: M, desc: 'Tienda de campaña de lona a dos aguas (3 × 3,6 m, 2 de alto) con faldón, vientos, estacas y la entrada abierta hacia +Z. `color` de la lona.', op: { color: '#8b8557', ancho: 3, fondo: 3.6, alto: 2 } }, (o) => {
+  const p = new Pieza('tienda_campana'), W = o.ancho / 2, D = o.fondo / 2, H = o.alto, v = [];
+  // la lona, con la comba que hace entre los palos
+  const N = 8, punto = (s, k, u) => { const z = -D + 2 * D * u, comba = Math.sin(u * Math.PI) * 0.1; return [s * W * k * (1 - 0.05 * Math.sin(k * Math.PI)), H * (1 - k) - comba * (1 - k * 0.4) - Math.sin(k * Math.PI) * 0.1, z]; };
+  for (const s of [-1, 1]) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = punto(s, i / N, j / N), b = punto(s, (i + 1) / N, j / N), c = punto(s, i / N, (j + 1) / N), d = punto(s, (i + 1) / N, (j + 1) / N); const t = s > 0 ? [a, c, b, b, c, d] : [a, b, c, b, d, c]; v.push(...t.flat(), ...t.slice().reverse().flat()); }
+  // el fondo cerrado
+  const f = [[-W, 0, -D], [W, 0, -D], [0, H, -D]]; v.push(...f.flat(), ...f.slice().reverse().flat());
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); g.computeVertexNormals(); p._mete(g, { color: o.color }, true);
+  // las puertas recogidas
+  for (const s of [-1, 1]) p.extrusion({ forma: [[0, 0], [W * 0.42, 0], [0, H * 0.62]], fondo: 0.05, en: [s * W * 0.98, 0, D + 0.02], gira: s > 0 ? 160 : 20, color: tono(o.color, 0.88) });
+  for (const z of [-D, D]) { p.cilindro({ radio: 0.035, alto: H + 0.12, lados: 7, en: [0, 0, z], color: '#7a5b38' }); }
+  for (const s of [-1, 1]) for (const z of [-D, 0, D]) { p.tubo({ puntos: [[s * W * 0.55, H * 0.46, z], [s * (W + 0.75), 0.06, z * 1.12]], radio: 0.012, lados: 4, tramos: 2, color: '#d8c79a', tinta: false }); p.cilindro({ radio: 0.022, alto: 0.24, lados: 5, en: [s * (W + 0.75), -0.04, z * 1.12], gira: [0, 0, s * -20], color: '#7a5b38' }); }
+  p.plano({ suelo: true, tam: [o.ancho * 0.9, o.fondo * 0.95], en: [0, 0.015, 0], color: '#5c5138', sombra: false });
+  return p.fin();
+});
+
+registrar('fogata', { mundo: M, desc: 'Hoguera (0,9 m) en un corro de piedras: troncos cruzados, brasas, llamas que se mueven y luz que parpadea. `olla: true` le cuelga una olla.', op: { olla: false, luz: true } }, (o) => {
+  const p = new Pieza('fogata'), r = azar(4);
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; p.esfera({ radio: 0.12, lados: 6, plana: true, en: [Math.cos(a) * 0.46, 0.05, Math.sin(a) * 0.46], escala: [1.2, 0.8, 1], gira: i * 40, color: tono('#7d7a76', r.entre(0.8, 1.1)) }); }
+  for (let i = 0; i < 5; i++) p.cilindro({ radio: 0.05, radio2: 0.035, alto: 0.6, lados: 7, en: [Math.cos(i * 1.257) * 0.27, 0.03, Math.sin(i * 1.257) * 0.27], gira: [0, -i * 72, 48], color: i % 2 ? '#3a2a20' : '#5b4230' });
+  p.esfera({ radio: 0.25, media: true, achata: 0.35, lados: 10, plana: true, en: [0, 0.01, 0], color: '#ff6a1f', emite: '#ff5a14', fuerza: 2.2, sombra: false });
+  const llamas = [];
+  for (let i = 0; i < 6; i++) { const h = p.parte('llama' + i, { en: [Math.cos(i * 1.05) * 0.1 * (i ? 1 : 0), 0.08, Math.sin(i * 1.05) * 0.1 * (i ? 1 : 0)] }); h.torno({ perfil: [[0.02, 0], [0.09, 0.1], [0.07, 0.24], [0.001, i ? 0.42 : 0.62]], lados: 6, color: '#ff9a2a', emite: i % 2 ? '#ff8a1f' : '#ffc04a', fuerza: 2.4, sombra: false }); llamas.push('llama' + i); }
+  if (o.luz) p.luz({ color: '#ff9a4a', fuerza: 9, alcance: 9, en: [0, 0.7, 0], parpadea: 0.35 });
+  if (o.olla) { for (const s of [-1, 1]) p.cilindro({ radio: 0.022, alto: 1.05, lados: 5, en: [s * 0.55, 0, 0], color: '#6b4f3a' }); p.cilindro({ radio: 0.018, alto: 1.2, lados: 5, en: [0.6, 1.02, 0], gira: [0, 0, 90], color: '#6b4f3a' }); p.torno({ perfil: [[0.001, 0], [0.13, 0.02], [0.17, 0.12], [0.16, 0.24]], lados: 12, en: [0, 0.62, 0], color: '#3b3d40' }); }
+  p.anima((t, g) => { llamas.forEach((n, i) => { const x = g.userData.partes[n]; const k = 1 + 0.28 * Math.sin(t * (9 + i * 1.7) + i * 2) + 0.14 * Math.sin(t * 17 + i); x.scale.set(1.05 - 0.15 * k, k, 1.05 - 0.15 * k); x.rotation.z = 0.16 * Math.sin(t * 6 + i * 1.3); }); });
+  return listo(p.fin(), { manto: 0, desgaste: 0.3 });
+});
+
+registrar('camion', { mundo: M, desc: 'Camión militar de los años 40 (6 m a lo largo de X, morro hacia +X): cabina, morro con aletas, toldo de lona con costillas, caja de tablas y ruedas en `partes` (rueda_di, rueda_dd, rueda_ti, rueda_td). `color`, `lona`.', op: { color: '#6f7a4a', lona: '#a39a6a', toldo: true } }, (o) => {
+  const p = new Pieza('camion'), c = o.color, k = tono(c, 0.72);
+  p.caja({ tam: [5.7, 0.2, 0.9], en: [0, 0.62, 0], color: '#2f322c' });
+  p.caja({ tam: [1.35, 0.62, 1.15], en: [2.05, 0.8, 0], color: c }); p.cilindro({ radio: 0.575, alto: 1.35, lados: 14, arco: 180, en: [2.725, 1.42, 0], gira: [90, 0, 90], escala: [1, 1, 0.42], color: c, funde: true });
+  for (let i = 0; i < 7; i++) p.caja({ tam: [0.03, 0.55, 0.06], en: [2.74, 0.84, -0.42 + i * 0.14], color: '#23251f' });
+  for (const s of [-1, 1]) {
+    p.esfera({ radio: 0.15, lados: 12, en: [2.72, 1.02, s * 0.72], color: '#dfe3d8' }); p.cilindro({ radio: 0.165, alto: 0.16, lados: 14, en: [2.56, 1.02, s * 0.72], gira: [0, 0, -90], color: k });
+    p.tubo({ puntos: [[2.75, 0.62, s * 0.85], [2.4, 1.0, s * 0.85], [1.75, 1.0, s * 0.85], [1.15, 0.62, s * 0.88], [0.6, 0.58, s * 0.9]], radio: 0.07, lados: 6, color: k });
+    for (let i = 0; i < 6; i++) p.caja({ tam: [0.05, 0.3, 0.02], en: [1.65 + i * 0.13, 0.95, s * 0.585], gira: [0, 0, -14], color: '#30342a' });
+    p.caja({ tam: [0.62, 0.34, 0.02], en: [0.92, 1.62, s * 0.86], color: '#9fc0cc' }); p.caja({ tam: [0.06, 0.05, 0.05], en: [0.7, 1.35, s * 0.87], color: '#30342a' });
+  }
+  p.caja({ tam: [1.0, 1.35, 1.7], en: [0.9, 0.75, 0], color: c }); p.caja({ tam: [1.12, 0.09, 1.78], en: [0.92, 2.08, 0], color: tono(c, 0.9) });
+  for (const s of [-1, 1]) p.caja({ tam: [0.02, 0.38, 0.7], en: [1.41, 1.58, s * 0.41], color: '#a9cbd6' });
+  p.caja({ tam: [0.12, 0.16, 2.0], en: [2.92, 0.55, 0], color: k });
+  p.caja({ tam: [3.1, 0.12, 1.95], en: [-1.35, 0.86, 0], color: '#6d573a' });
+  const tb = tex.tablones({ color: tono(c, 0.95), tablas: 3, metros: 1 });
+  for (const s of [-1, 1]) p.caja({ tam: [3.1, 0.5, 0.06], en: [-1.35, 0.98, s * 0.97], textura: tb });
+  p.caja({ tam: [0.06, 0.5, 1.95], en: [-2.9, 0.98, 0], textura: tb });
+  if (o.toldo) {
+    const v = [], N = 10, J = 12, q = (i, j) => { const a = (i / N) * Math.PI, u = j / J, h = 0.06 * Math.abs(Math.sin(u * Math.PI * 4)); return [0.2 - 3.1 * u, 1.46 + Math.sin(a) * (0.86 - h), Math.cos(a) * (0.99 - h * 0.6)]; };
+    for (let i = 0; i < N; i++) for (let j = 0; j < J; j++) { const a = q(i, j), b = q(i + 1, j), d = q(i, j + 1), e = q(i + 1, j + 1); v.push(...a, ...b, ...d, ...b, ...e, ...d); v.push(...a, ...d, ...b, ...b, ...d, ...e); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); g.computeVertexNormals(); p._mete(g, { color: o.lona }, true);
+    p.extrusion({ forma: Array.from({ length: 13 }, (_, i) => [Math.cos((i / 12) * Math.PI) * 0.97, Math.sin((i / 12) * Math.PI) * 0.84]), fondo: 0.03, en: [0.2, 1.46, 0], gira: 90, color: tono(o.lona, 0.9) });
+  }
+  for (const [n, x, z] of [['rueda_di', 2.05, 0.82], ['rueda_dd', 2.05, -0.82], ['rueda_ti', -1.7, 0.8], ['rueda_td', -1.7, -0.8]]) {
+    const h = p.parte(n, { en: [x, 0.46, z] });
+    h.torno({ perfil: [[0.3, -0.13], [0.43, -0.13], [0.46, -0.08], [0.46, 0.08], [0.43, 0.13], [0.3, 0.13]], lados: 22, gira: [90, 0, 0], color: '#26272a' });
+    for (let i = 0; i < 16; i++) h.caja({ tam: [0.05, 0.03, 0.27], centro: true, en: [Math.cos(i * 0.3927) * 0.465, Math.sin(i * 0.3927) * 0.465, 0], gira: [0, 0, i * 22.5 + 90], color: '#1d1e21', tinta: false });
+    h.cilindro({ radio: 0.31, alto: 0.16, lados: 18, centro: true, gira: [90, 0, 0], color: c }); h.cilindro({ radio: 0.1, alto: 0.3, lados: 10, centro: true, gira: [90, 0, 0], color: k });
+    for (let i = 0; i < 6; i++) h.cilindro({ radio: 0.022, alto: 0.2, lados: 6, centro: true, en: [Math.cos(i * 1.047) * 0.19, Math.sin(i * 1.047) * 0.19, 0], gira: [90, 0, 0], color: '#b9bba6', tinta: false });
+  }
+  return p.fin();
+});
+
+registrar('cabana', { mundo: M, desc: 'Cabaña de troncos (6 × 5 m) con porche, chimenea que echa humo, ventanas encendidas, leña apilada y tejado de tablas. La puerta da a +Z. `encendida: false` apaga las ventanas; `humo: false`.', op: { color: '#8a6440', tejado: '#6b4a38', encendida: true, humo: true } }, (o) => {
+  const p = new Pieza('cabana', { tinta: 'edificio' }), W = 6, D = 5, H = 2.5, R = 0.15, n = Math.round(H / (R * 1.85)), r = azar(3);
+  for (let i = 0; i < n; i++) { const y = R + i * R * 1.85; for (const s of [-1, 1]) { p.cilindro({ radio: R, alto: W + 0.5, lados: 9, en: [W / 2 + 0.25, y, s * D / 2], gira: [0, 0, 90], color: tono(o.color, r.entre(0.86, 1.1)) }); p.cilindro({ radio: R, alto: D + 0.5, lados: 9, en: [s * W / 2, y + R * 0.9, -D / 2 - 0.25], gira: [90, 0, 0], color: tono(o.color, r.entre(0.86, 1.1)) }); } }
+  for (const s of [-1, 1]) p.extrusion({ forma: [[-W / 2, 0], [W / 2, 0], [0, 2.1]], fondo: 0.14, en: [0, H, s * D / 2], textura: tex.tablones({ color: o.color, tablas: 5, metros: 1.4 }) });
+  const L = Math.hypot(W / 2 + 0.5, 2.45), an = (Math.atan2(2.1, W / 2) * 180) / Math.PI;
+  for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const k = (i + 0.5) / 8; p.caja({ tam: [L / 8 + 0.07, 0.07, D + 1], centro: true, en: [s * (W / 2 + 0.5) * k, H + 2.2 - (2.1 / (W / 2)) * (W / 2 + 0.5) * k + 0.03, 0], gira: [0, 0, -s * (an - 5)], color: tono(o.tejado, r.entre(0.85, 1.12)) }); }
+  p.caja({ tam: [1.05, 2.05, 0.1], en: [0.2, 0, D / 2 + 0.16], textura: tex.tablones({ color: '#6b4a2e', tablas: 5, metros: 1 }) }); p.caja({ tam: [1.25, 0.12, 0.2], en: [0.2, 2.05, D / 2 + 0.15], color: '#55391f' }); p.esfera({ radio: 0.05, lados: 8, en: [0.6, 1.05, D / 2 + 0.24], color: '#d9b45a' });
+  for (const x of [-1.8, 2.05]) { p.caja({ tam: [0.95, 0.95, 0.08], en: [x, 1.0, D / 2 + 0.14], color: '#55391f' }); p.caja({ tam: [0.8, 0.8, 0.04], en: [x, 1.075, D / 2 + 0.18], color: o.encendida ? '#ffcf7a' : '#5d7480', ...(o.encendida ? { emite: '#ffb54a', fuerza: 1.5 } : {}) }); p.caja({ tam: [0.05, 0.8, 0.05], en: [x, 1.075, D / 2 + 0.2], color: '#55391f' }); p.caja({ tam: [0.8, 0.05, 0.05], en: [x, 1.45, D / 2 + 0.2], color: '#55391f' }); }
+  p.caja({ tam: [0.8, 3.1, 0.8], en: [-1.7, H - 0.4, -0.9], textura: tex.ladrillo({ color: '#8a6a5c', junta: '#5a4a42' }) }); p.caja({ tam: [0.95, 0.12, 0.95], en: [-1.7, H + 2.7, -0.9], color: '#6d5a50' });
+  for (let f = 0; f < 4; f++) for (let i = 0; i < 9 - f; i++) p.cilindro({ radio: 0.1, alto: 0.7, lados: 8, en: [W / 2 + 0.35 + 0.1, 0.1 + f * 0.175, -1.4 + i * 0.21 + f * 0.105], gira: [0, 0, 90], color: tono('#a37a4c', r.entre(0.8, 1.15)) });
+  if (o.humo) {
+    const hu = [];
+    for (let i = 0; i < 12; i++) { const h = p.parte('humo' + i, { en: [-1.7, H + 2.9, -0.9] }); for (let j = 0; j < 4; j++) h.esfera({ radio: 0.3 - j * 0.035, lados: 12, en: [r.entre(-0.24, 0.24), r.entre(-0.14, 0.2), r.entre(-0.2, 0.2)], color: '#eef1f6', cristal: 0.34 }); hu.push('humo' + i); }
+    p.anima((t, g) => hu.forEach((n, i) => { const k = (((t * 0.16 + i / hu.length) % 1) + 1) % 1, x = g.userData.partes[n]; x.position.set(-1.7 + k * k * 2.4, H + 2.85 + k * 3.4, -0.9 + 0.3 * Math.sin(i * 2.1 + k * 4)); x.scale.setScalar(Math.sin(Math.pow(k, 0.6) * Math.PI) * (0.7 + 2.1 * k) + 0.001); x.rotation.y = i + k * 2; }));
+  }
+  return p.fin();
+});
+
+registrar('postes', { mundo: M, desc: 'Línea de telégrafo: `n` postes de 6 m cada `cada` m a lo largo de X, con crucetas, aisladores y cables que cuelgan. Da profundidad a un fondo.', op: { n: 4, cada: 14, alto: 6 } }, (o) => {
+  const p = new Pieza('postes'), r = azar(6), L = (o.n - 1) * o.cada, tops = [];
+  for (let i = 0; i < o.n; i++) { const x = -L / 2 + i * o.cada, inc = r.entre(-2.5, 2.5); p.cilindro({ radio: 0.11, radio2: 0.075, alto: o.alto, lados: 8, en: [x, 0, 0], gira: [0, 0, inc], color: '#6b5140' }); const tx = x - Math.sin(inc * 0.01745) * o.alto * 0.92; p.caja({ tam: [0.1, 0.1, 1.5], en: [tx, o.alto * 0.9, 0], color: '#5b4433' }); for (const z of [-0.65, 0.65]) p.cilindro({ radio: 0.045, alto: 0.13, lados: 7, en: [tx, o.alto * 0.9 + 0.1, z], color: '#dfe9e6' }); tops.push(tx); }
+  for (let i = 1; i < tops.length; i++) for (const z of [-0.65, 0.65]) p.tubo({ puntos: [0, 0.25, 0.5, 0.75, 1].map((k) => [tops[i - 1] + (tops[i] - tops[i - 1]) * k, o.alto * 0.9 + 0.22 - 0.7 * 4 * k * (1 - k), z]), radio: 0.014, lados: 4, tramos: 12, color: '#2b2b2e', tinta: false });
+  return p.fin();
+});
+
+registrar('valla_rota', { mundo: M, desc: 'Valla de campo vieja (`largo` 8 m a lo largo de X): postes torcidos, travesaños con alguno caído y alambre.', op: { largo: 8, color: '#7d6248', semilla: 1 } }, (o) => {
+  const p = new Pieza('valla_rota'), r = azar(o.semilla * 9 + 1), n = Math.max(2, Math.round(o.largo / 2)), d = o.largo / n;
+  for (let i = 0; i <= n; i++) p.cilindro({ radio: 0.075, radio2: 0.06, alto: 1.15 * r.entre(0.85, 1.08), lados: 6, plana: true, en: [-o.largo / 2 + i * d, -0.03, 0], gira: [r.entre(-7, 7), r() * 90, r.entre(-7, 7)], color: tono(o.color, r.entre(0.85, 1.1)) });
+  for (let i = 0; i < n; i++) for (const [k, y] of [0.85, 0.45].entries()) { if (r() < 0.12) continue; const cae = r() < 0.18 ? 16 : r.entre(-2, 2); p.caja({ tam: [d * 1.06, 0.1, 0.045], centro: true, en: [-o.largo / 2 + (i + 0.5) * d, y - (cae > 10 ? 0.22 : 0), 0.08 * (k ? 1 : -1) * 0.6], gira: [0, 0, cae], color: tono(o.color, r.entre(0.88, 1.14)) }); }
+  return p.fin();
+});
+
+// ---- soldaditos de fondo ----
+const ACCIONES = {
+  quieto: (t) => ({ tr: 0.02 * Math.sin(t * 1.6), hi: [0.12, 0, 0.1], hd: [0.12, 0, -0.1], ci: 0.25, cd: 0.25, ca: 0.25 * Math.sin(t * 0.6) }),
+  vigila: (t) => ({ hi: [-0.75, 0, -0.25], hd: [-0.55, 0, 0.2], ci: 1.35, cd: 1.5, ca: 0.6 * Math.sin(t * 0.7), tr: 0.015 * Math.sin(t * 1.5) }),
+  camina: (t) => { const s = Math.sin(t * 5.6), c = Math.cos(t * 5.6); return { pi: 0.55 * s, pd: -0.55 * s, ri: 0.75 * Math.max(0, c), rd: 0.75 * Math.max(0, -c), hi: [-0.45 * s, 0, 0.08], hd: [0.45 * s, 0, -0.08], ci: 0.4, cd: 0.4, sube: 0.035 * Math.abs(c), tr: 0.06, ca: 0.05 * s }; },
+  martillea: (t) => { const k = (t * 1.35) % 1, g = k < 0.62 ? Math.sin((k / 0.62) * Math.PI / 2) : 1 - Math.pow((k - 0.62) / 0.14, 2) * (k < 0.76 ? 1 : 0) - (k >= 0.76 ? 1 : 0); return { tr: 0.55 - 0.2 * g, hd: [-0.9 - 1.5 * g, 0, 0], cd: 0.5 + 0.6 * g, hi: [-0.8, 0, -0.1], ci: 0.5, pi: -0.25, pd: 0.2, ri: 0.3, ca: 0.15 }; },
+  carga: (t) => { const s = Math.sin(t * 4.6), c = Math.cos(t * 4.6); return { pi: 0.42 * s, pd: -0.42 * s, ri: 0.6 * Math.max(0, c), rd: 0.6 * Math.max(0, -c), hi: [-0.95, 0, -0.05], hd: [-0.95, 0, 0.05], ci: 0.95, cd: 0.95, tr: -0.08, sube: 0.03 * Math.abs(c) }; },
+  frota: (t) => { const s = Math.sin(t * 9); return { hi: [-0.7, 0, -0.35], hd: [-0.7, 0, 0.35], ci: 1.25 + 0.12 * s, cd: 1.25 - 0.12 * s, tr: 0.14 + 0.03 * Math.sin(t * 3), ca: 0.1, ri: 0.08 + 0.06 * Math.sin(t * 6), rd: 0.08 - 0.06 * Math.sin(t * 6) }; },
+  senala: (t) => ({ hd: [-1.5 + 0.06 * Math.sin(t * 3), 0, -0.1], cd: 0.08, hi: [0.1, 0, 0.35], ci: 1.2, tr: 0.02, ca: -0.1 }),
+  agachado: (t) => { const s = Math.sin(t * 3.4); return { baja: 0.4, pi: -1.35, pd: -0.75, ri: 1.75, rd: 2.0, tr: 0.5, hi: [-1.0 + 0.12 * s, 0, 0.05], hd: [-1.0 - 0.12 * s, 0, -0.05], ci: 0.55, cd: 0.55, ca: 0.1 * s }; },
+};
+export const ACCIONES_SOLDADO = Object.keys(ACCIONES);
+
+registrar('soldado', { mundo: M, desc: 'Soldadito de fondo (1,75 m, cabezón, redondeado, con cara) que se mueve solo. Mira a +Z. `accion`: quieto, vigila, camina, martillea, carga (una caja), frota (se calienta las manos), senala o agachado. `recorre: [dx, dz]` (con camina o carga) va y vuelve hasta ese punto a `velocidad` m/s. `gorro`: "casco", "gorra", "lana"; `color` del uniforme, `abrigo: true`, `vaho: true` (aliento de frío), `fase` para que no vayan todos a una.', op: { accion: 'quieto', recorre: null, velocidad: 1.1, gorro: 'casco', color: '#6d7150', piel: '#e8b48f', abrigo: false, bufanda: null, vaho: false, fase: 0 } }, (o) => {
+  const f = ACCIONES[o.accion]; if (!f) throw new Error(`soldado: acción desconocida «${o.accion}» (${ACCIONES_SOLDADO.join(', ')})`);
+  const p = new Pieza('soldado'), u = o.color, k = tono(u, 0.8), bota = '#3a2c22', guante = '#4a3a2c';
+  const capsula = (q, L, r1, r2, c) => { q.torno({ perfil: [[0.001, -L - r2 * 0.8], [r2 * 0.75, -L - r2 * 0.5], [r2, -L], [(r1 + r2) / 2, -L / 2], [r1, 0], [r1 * 0.7, r1 * 0.6], [0.001, r1 * 0.85]], lados: 10, color: c }); };
+  const cu = p.parte('cuerpo', { en: [0, 0.86, 0] });
+  const to = cu.parte('torso', { en: [0, 0, 0] });
+  to.torno({ perfil: o.abrigo ? [[0.24, -0.34], [0.225, -0.1], [0.19, 0.06], [0.21, 0.26], [0.2, 0.42], [0.11, 0.52], [0.06, 0.55]] : [[0.12, -0.1], [0.18, -0.06], [0.18, 0.06], [0.205, 0.26], [0.195, 0.42], [0.11, 0.52], [0.06, 0.55]], lados: 14, escala: [1, 1, 0.78], color: u });
+  to.torno({ perfil: [[0.192, 0.02], [0.2, 0.03], [0.2, 0.075], [0.192, 0.085]], lados: 14, escala: [1, 1, 0.8], color: '#4b3524' }); to.caja({ tam: [0.06, 0.05, 0.02], en: [0, 0.027, 0.157], color: '#c9b06a' });
+  for (const s of [-1, 1]) { to.caja({ tam: [0.09, 0.1, 0.05], en: [s * 0.1, 0.05, 0.14], color: '#5c4630' }); to.caja({ tam: [0.1, 0.09, 0.02], en: [s * 0.09, 0.27, 0.145], color: k }); }
+  for (let i = 0; i < 4; i++) to.esfera({ radio: 0.012, lados: 6, en: [0, 0.14 + i * 0.09, 0.165 - Math.abs(i - 1.5) * 0.004], color: '#c9b06a', tinta: false });
+  to.caja({ tam: [0.3, 0.28, 0.13], en: [0, 0.14, -0.24], color: mezclaColor(u, '#8a7a55', 0.5) }); to.cilindro({ radio: 0.06, alto: 0.34, lados: 9, en: [0.17, 0.47, -0.22], gira: [0, 0, 90], color: '#8a7a5c' });
+  if (o.bufanda) to.torno({ perfil: [[0.1, 0.45], [0.145, 0.48], [0.14, 0.54], [0.09, 0.57]], lados: 12, color: o.bufanda });
+  const ca = to.parte('cabeza', { en: [0, 0.56, 0.01] });
+  ca.esfera({ radio: 0.165, lados: 18, en: [0, 0.14, 0], escala: [1, 1.04, 0.98], color: o.piel });
+  ca.esfera({ radio: 0.17, lados: 16, en: [0, 0.15, -0.012], escala: [1.01, 1.03, 0.98], color: '#5b3d28' }); ca.esfera({ radio: 0.163, lados: 16, en: [0, 0.125, 0.014], escala: [1, 1, 0.98], color: o.piel, funde: true });
+  for (const s of [-1, 1]) { ca.esfera({ radio: 0.027, lados: 8, en: [s * 0.062, 0.155, 0.147], escala: [1, 1.25, 0.5], color: '#1d1a1c', tinta: false }); ca.esfera({ radio: 0.009, lados: 6, en: [s * 0.062 + 0.009, 0.168, 0.162], color: '#ffffff', tinta: false }); ca.caja({ tam: [0.055, 0.013, 0.02], en: [s * 0.062, 0.2, 0.148], gira: [0, 0, s * -7], color: '#5b3d28', tinta: false }); ca.esfera({ radio: 0.036, lados: 8, en: [s * 0.163, 0.13, 0], color: o.piel }); }
+  ca.esfera({ radio: 0.03, lados: 8, en: [0, 0.115, 0.165], color: mezclaColor(o.piel, '#e0604a', 0.3) }); ca.caja({ tam: [0.06, 0.011, 0.02], en: [0, 0.055, 0.143], color: '#7d3a30', tinta: false });
+  if (o.gorro === 'casco') { ca.torno({ perfil: [[0.215, 0.165], [0.2, 0.185], [0.19, 0.235], [0.145, 0.31], [0.07, 0.345], [0.001, 0.352]], lados: 20, color: tono(u, 0.82) }); ca.torno({ perfil: [[0.17, 0.2], [0.215, 0.165]], lados: 20, color: tono(u, 0.6) }); }
+  else if (o.gorro === 'gorra') { ca.torno({ perfil: [[0.172, 0.19], [0.178, 0.23], [0.19, 0.29], [0.1, 0.32], [0.001, 0.322]], lados: 18, color: tono(u, 0.86) }); ca.cilindro({ radio: 0.12, alto: 0.018, lados: 16, arco: 180, en: [0, 0.2, 0.1], gira: [12, -90, 0], color: tono(u, 0.62) }); }
+  else { ca.torno({ perfil: [[0.174, 0.17], [0.186, 0.18], [0.186, 0.225], [0.176, 0.235], [0.155, 0.3], [0.08, 0.34], [0.001, 0.345]], lados: 16, color: o.bufanda || '#7a4a3a' }); ca.esfera({ radio: 0.04, lados: 8, en: [0, 0.36, 0], color: '#e9e2d2' }); }
+  for (const [n, s] of [['i', 1], ['d', -1]]) {
+    const h = to.parte('hombro_' + n, { en: [s * 0.215, 0.42, 0] }); capsula(h, 0.24, 0.075, 0.06, u);
+    const c = h.parte('codo_' + n, { en: [0, -0.25, 0] }); capsula(c, 0.2, 0.06, 0.052, u); c.esfera({ radio: 0.062, lados: 9, en: [0, -0.27, 0.01], color: guante });
+    if (n === 'd' && o.accion === 'martillea') { c.cilindro({ radio: 0.016, alto: 0.42, lados: 6, en: [0, -0.28, 0.0], gira: [90, 0, 0], color: '#a07a4a' }); c.caja({ tam: [0.09, 0.18, 0.09], centro: true, en: [0, -0.28, 0.42], color: '#54585c' }); }
+    const m = cu.parte('cadera_' + n, { en: [s * 0.095, -0.02, 0] }); capsula(m, 0.36, 0.095, 0.075, k);
+    const r = m.parte('rodilla_' + n, { en: [0, -0.38, 0] }); capsula(r, 0.3, 0.075, 0.068, k); r.torno({ perfil: [[0.085, -0.42], [0.08, -0.3], [0.088, -0.18], [0.075, -0.17]], lados: 10, color: bota }); r.caja({ tam: [0.13, 0.085, 0.25], en: [0, -0.46, 0.05], color: bota }); r.caja({ tam: [0.14, 0.025, 0.27], en: [0, -0.465, 0.05], color: '#1f1814' });
+  }
+  if (o.accion === 'carga') { to.caja({ tam: [0.52, 0.28, 0.34], en: [0, 0.12, 0.36], textura: tex.tablones({ color: '#8a7348', tablas: 3, metros: 0.6 }) }); for (const x of [-0.19, 0.19]) to.caja({ tam: [0.05, 0.3, 0.36], en: [x, 0.11, 0.36], color: '#6d5a36' }); }
+  if (o.accion === 'vigila') { to.tubo({ puntos: [[-0.14, 0.06, 0.24], [0.2, 0.52, 0.24]], radio: 0.028, lados: 6, tramos: 2, color: '#6b4a2e' }); to.tubo({ puntos: [[0.16, 0.47, 0.24], [0.4, 0.8, 0.24]], radio: 0.013, lados: 6, tramos: 2, color: '#3a3d40' }); }
+  if (o.vaho) for (let i = 0; i < 3; i++) { const v = ca.parte('vaho' + i, { en: [0, 0.07, 0.22] }); v.esfera({ radio: 0.05, lados: 7, color: '#ffffff', cristal: 0.4 }); }
+  let base = null;
+  p.anima((t0, g) => {
+    const t = t0 + o.fase, e = f(t), q = g.userData.partes;
+    if (!base) base = { p: g.position.clone(), r: g.rotation.y };
+    q.cuerpo.position.y = 0.94 - (e.baja || 0) + (e.sube || 0); q.torso.rotation.x = e.tr || 0; q.cabeza.rotation.set(-(e.tr || 0) * 0.6, e.ca || 0, 0);
+    const br = (n, h, c) => { const v = h || [0, 0, 0]; q['hombro_' + n].rotation.set(v[0], v[1], v[2]); q['codo_' + n].rotation.x = -(c || 0); };
+    br('i', e.hi, e.ci); br('d', e.hd, e.cd);
+    q.cadera_i.rotation.x = e.pi || 0; q.cadera_d.rotation.x = e.pd || 0; q.rodilla_i.rotation.x = e.ri || 0; q.rodilla_d.rotation.x = e.rd || 0;
+    if (o.recorre) {
+      const [dx, dz] = o.recorre, L = Math.hypot(dx, dz), T = L / o.velocidad, u2 = (((t / T) % 2) + 2) % 2, ida = u2 < 1, s = ida ? u2 : 2 - u2, gir = Math.atan2(dx, dz);
+      g.position.set(base.p.x + dx * s, base.p.y, base.p.z + dz * s);
+      const v = Math.min(1, Math.min(u2 % 1, 1 - (u2 % 1)) * T / 0.35); g.rotation.y = gir + (ida ? 0 : Math.PI) + (1 - v) * (Math.PI / 2) * ((u2 % 1) < 0.5 ? -1 : 1);
+    }
+    if (o.vaho) for (let i = 0; i < 3; i++) { const kk = (((t * 0.42 + i * 0.1) % 1) + 1) % 1, x = q['vaho' + i], w = Math.min(1, kk / 0.55); x.position.set(0.02 * i, 0.07 + w * 0.09, 0.2 + w * (0.24 + 0.05 * i)); x.scale.setScalar(kk < 0.55 ? (0.35 + 1.5 * w) * Math.sin(w * Math.PI) + 0.001 : 0.001); }
+  });
+  return listo(p.fin(), { manto: 0.35, desgaste: 0.35, grano: 0.25 });
+});

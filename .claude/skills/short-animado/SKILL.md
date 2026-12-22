@@ -241,6 +241,10 @@ Al final de `planos.md`:
 **No pasa si**: hay menos de 15 planos, alguna palabra sin plano, un tramo de más de 5 s sin cambio de imagen o un solo ánimo
 de luz en todo el vídeo.
 
+**Con `"detalle": true` en el encargo**: `formato/DETALLE.md` manda sobre lo de arriba en lo que se ve (sus cinco capas, los
+materiales, el movimiento), la hoja de detalle va en `planos.md`, los platós se hacen con `motor/API.md` § 16, y entre las
+críticas y el render final va su vuelta de pulido (`V/pulido.json`).
+
 ## Puerta 5 · La escena (deja `V/escena/` montada, con sus fotos)
 
 La escena es un proyecto del motor (`motor/API.md`, arriba, dice qué es cada fichero). Se monta en cuatro tiempos, y en el

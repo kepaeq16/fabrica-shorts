@@ -399,7 +399,7 @@ Se regeneran con `node herramientas/catalogo.mjs` (en la carpeta del motor).
 - **Texturas** `tex.*` (23): sillares, ladrillo, tablones, madera, tejas, paja, enlucido, hierba, tierra, adoquin, baldosa, chapa, hormigon, papel, marmol, agua, roca, tela, alfombra, pantalla, cartel, estandarte, cuadro
 - **Fondos** (7): montanas, colinas, bosque, ciudad, muralla, pueblo, dunas
 
-### Catálogo del kit (163 piezas)
+### Catálogo del kit (177 piezas)
 
 Cada línea: **nombre** — qué es y cómo va colocada · `opciones con su valor por defecto`. Además, todas aceptan `en`, `gira`, `escala`, `id` y las repeticiones.
 
@@ -582,10 +582,27 @@ Cada línea: **nombre** — qué es y cómo va colocada · `opciones con su valo
 - **muro_ruina** — Muro de ladrillo roto (6 × 4 m, 0,4 de grueso) con el borde de arriba mellado y huecos de ventana. A lo largo de X. `ventanas`: cuántas; `roto`: 0..1 (cuánto le falta arriba); `color` del ladrillo. · `ancho: 6, alto: 4, grosor: 0.4, ventanas: 2, roto: 0.5, color: "#9a5a44", semilla: 1`
 - **sacos** — Parapeto de sacos terreros a lo largo de X (3 m de largo, 3 filas al tresbolillo, 0,75 m de alto). `largo`, `filas`, `curva` (grados de curvatura). · `largo: 3, filas: 3, color: "#a3916b", curva: 0, semilla: 4`
 
+#### Detalle (para `detalle: true`) (14)
+
+- **abeto** — Abeto frondoso (7 m): siete faldas de ramas dentadas que caen, tronco y ramas secas abajo. Con `manto: "nieve"` se nieva solo. `semilla` lo cambia; `calvo` 0..1 le quita ramas de abajo. · `alto: 7, color: "#2f6b45", semilla: 1, calvo: 0.2`
+- **arbol_frondoso** — Árbol de hoja (6 m): tronco que se abre en ramas y copa de muchas bolas de hojas facetadas, claras arriba y oscuras abajo. `color`, `semilla`; `pelado: true` lo deja sin hojas (invierno o guerra). · `alto: 6, color: "#5b9a35", tronco: "#6b4f3a", semilla: 1, pelado: false`
+- **bidones** — Grupo de bidones de combustible (0,9 m de alto) con sus aros, uno tumbado y un par de latas con asa. `n` de pie (1 a 5); `color`. · `n: 3, color: "#5f6b3c", semilla: 1, tumbado: true`
+- **cabana** — Cabaña de troncos (6 × 5 m) con porche, chimenea que echa humo, ventanas encendidas, leña apilada y tejado de tablas. La puerta da a +Z. `encendida: false` apaga las ventanas; `humo: false`. · `color: "#8a6440", tejado: "#6b4a38", encendida: true, humo: true`
+- **cajas_apiladas** — Pila de cajas de munición de madera (1,6 m de ancho) con listones, asas y herrajes, una abierta. `n`: cuántas (hasta 8); `color` de la madera. · `n: 6, color: "#8a7348", semilla: 1`
+- **camion** — Camión militar de los años 40 (6 m a lo largo de X, morro hacia +X): cabina, morro con aletas, toldo de lona con costillas, caja de tablas y ruedas en `partes` (rueda_di, rueda_dd, rueda_ti, rueda_td). `color`, `lona`. · `color: "#6f7a4a", lona: "#a39a6a", toldo: true`
+- **fogata** — Hoguera (0,9 m) en un corro de piedras: troncos cruzados, brasas, llamas que se mueven y luz que parpadea. `olla: true` le cuelga una olla. · `olla: false, luz: true`
+- **helecho** — Arbusto bajo de ramas arqueadas (0,8 m) para el pie de los árboles; se mueve con el viento. `seco: true` lo pone marrón. · `alto: 0.8, seco: false, semilla: 1`
+- **mata** — Mata de hierba que mueve el viento (0,45 m; con `dispersa` se siembran cientos y se pintan de una vez). `tipo`: "verde", "seca" (paja, para nieve, arena u otoño), "alta" (0,9 m) o "flores". · `tipo: "verde", alto: null, ancho: 0.5, n: 26, semilla: 1`
+- **piedras** — Grupo de piedras medio enterradas (`ancho` 1,6 m; de 5 a 9, una grande): facetadas y con canto. Con `dispersa` llenan un suelo. · `ancho: 1.6, color: "#8d8a86", semilla: 1, n: 7`
+- **postes** — Línea de telégrafo: `n` postes de 6 m cada `cada` m a lo largo de X, con crucetas, aisladores y cables que cuelgan. Da profundidad a un fondo. · `n: 4, cada: 14, alto: 6`
+- **soldado** — Soldadito de fondo (1,75 m, cabezón, redondeado, con cara) que se mueve solo. Mira a +Z. `accion`: quieto, vigila, camina, martillea, carga (una caja), frota (se calienta las manos), senala o agachado. `recorre: [dx, dz]` (con camina o carga) va y vuelve hasta ese punto a `velocidad` m/s. `gorro`: "casco", "gorra", "lana"; `color` del uniforme, `abrigo: true`, `vaho: true` (aliento de frío), `fase` para que no vayan todos a una. · `accion: "quieto", recorre: null, velocidad: 1.1, gorro: "casco", color: "#6d7150", piel: "#e8b48f", abrigo: false, bufanda: null, vaho: false, fase: 0`
+- **tienda_campana** — Tienda de campaña de lona a dos aguas (3 × 3,6 m, 2 de alto) con faldón, vientos, estacas y la entrada abierta hacia +Z. `color` de la lona. · `color: "#8b8557", ancho: 3, fondo: 3.6, alto: 2`
+- **valla_rota** — Valla de campo vieja (`largo` 8 m a lo largo de X): postes torcidos, travesaños con alguno caído y alambre. · `largo: 8, color: "#7d6248", semilla: 1`
+
 #### Modo realista: modelos y maniquíes (2)
 
 - **maniqui** — Persona sin cara (1,75 m) para la escala y los puestos: `pose`: de_pie, sentado, agachado, cargando (brazos al frente), senala (brazo derecho al frente). Mira a +Z. `color` del uniforme, `casco: true`. · `pose: "de_pie", color: "#5d6650", piel: "#b9a089", casco: true, alto: 1.75`
-- **modelo** — Un modelo 3D de verdad (.glb). Se mide y se apoya en el suelo con el morro hacia +X. `largo` = metros de largo (la medida horizontal mayor); `giro` = grados para que mire a +X si viene girado; `partes: { torreta: "Turret", canon: { nodo: "Gun", pivote: "base" } }` (pivote: base, centro, trasera u origen); `ocultar: ["Nodo"]`; `pintura: "#4b5320"` tiñe los materiales; `rugosidad`. · `archivo: "", largo: 0, giro: 0, partes: {}, ocultar: [], pintura: null, rugosidad: null, sombra: true`
+- **modelo** — Un modelo 3D de verdad (.glb). Se mide y se apoya en el suelo con el morro hacia +X. `largo` = metros de largo (la medida horizontal mayor); `giro` = grados para que mire a +X si viene girado; `partes: { torreta: "Turret", canon: { nodo: "Gun", pivote: "base" } }` (pivote: base, centro, trasera u origen); `ocultar: ["Nodo"]`; `pintura: "#4b5320"` tiñe los materiales; `rugosidad`. Con `detalle`: `manto` 0..1 (nieve o polvo que le cae encima; por defecto 0,5), `desgaste` 0..1 y `grano` 0..1. · `archivo: "", largo: 0, giro: 0, partes: {}, ocultar: [], pintura: null, rugosidad: null, sombra: true, manto: 0.5, desgaste: 0.7, grano: 0.5`
 
 <!-- CATALOGO:FIN -->
 
@@ -711,3 +728,35 @@ repartidos y la máquina en el centro; luz `diorama` o `ruinas`.
 Lo mismo que siempre (`python herramientas/fotos.py`). Un modelo con texturas de 4K sube el montaje unos segundos; más de
 40 MB o 600.000 caras, busca otro. La oclusión ambiental y la luz de entorno cuestan poco en una tarjeta; sin tarjeta las
 fotos tardan algo más.
+
+## 16. Detalle alto (`detalle: true`)
+
+`crearCorto({ estilo: 'realista', detalle: true, … })`: el mismo mundo de dibujo, más lleno. Cuándo y cómo se usa, en
+`formato/DETALLE.md`. Enciende solo: relieve fino y regueros en los materiales, cantos gastados, sombras de borde suave y
+una oclusión más marcada. Y permite, en cada plató:
+
+| Opción | Qué hace |
+|---|---|
+| `suelo: { textura: 'hierba', relieve: { … } }` | El suelo con relieve de verdad (`textura` puede ser un color: `'#e3ebf7'` para la nieve). `alto` de los montículos (0,35 m), `libre: [[x, z, r], …]` círculos llanos (por defecto `[[0, 0, 7]]`: pon uno bajo cada máquina), `colinas` y `lejos` (lomas al fondo), `rodadas: [{ puntos: [[x, z], …], via: 2.4, ancho: 0.45, hondo: 0.13 }]`, `huellas: [{ puntos, hondo }]`, `pisado: '#…'` (color de lo pisado), `semilla`, `zona` (16 m: dónde es fino). Lo que se pone con y = 0 **se apoya solo en él** (`apoya: false` lo quita; `plato.relieve.altura(x, z)` da la altura, para lo que se mueve). |
+| `manto: 'nieve'` | Se posa en lo que mira hacia arriba y mancha los bajos: `nieve`, `polvo`, `ceniza`, `arena`, `hojas`, o `{ tipo, fuerza, color, barro, barroColor, barroAlto }`. No cae sobre el suelo. |
+| `ambiente: 'nieve'` | Lo que flota: `nieve`, `ventisca`, `polvo`, `ceniza`, `polen`, `pavesas`, o `{ tipo, densidad, vel, tam, color }`; vale una lista. |
+| `viento: 0.35` | Cuánto se mueven las matas y los helechos (0 a 1). |
+
+- **Por pieza**: `detalle: { manto: 0, desgaste: 0.8, grano: 0.5 }` en cualquier pieza (una caliente, sin nieve; una bajo
+  techo, `manto: 0`). En la pieza `modelo` van sueltos: `manto` (0,5), `desgaste` (0,7), `grano` (0,5).
+- **Lo que construyas** con `Pieza` recibe todo esto sin hacer nada. La suciedad va pegada a la pieza, no al mundo.
+- **`soldado`** se anima solo; si lo mueve la historia, dale `id` y usa `alFotograma`. Con `recorre` anda y vuelve.
+- **Cuántas cosas**: con `dispersa`, cientos de matas o de árboles se pintan de una vez (las piezas que se animan solas, como
+  `soldado` o `fogata`, no: de una en una, y pocas). Luces puntuales, dos o tres por plató.
+- **En una VPS** (sin tarjeta) las fotos tardan más o menos el doble que sin detalle.
+
+```js
+nieve: {
+  luz: { base: 'campo', sol: { az: 60, el: 26 } }, manto: 'nieve', ambiente: 'nieve',
+  suelo: { textura: '#e3ebf7', relieve: { alto: 0.45, libre: [[0, 0, 4.2]], pisado: '#a9bad4', rodadas: [{ puntos: [[-30, 3], [-9, 0.5], [0, 0]] }], huellas: [{ puntos: [[4, 2], [-1, 3.2]] }] } },
+  piezas: [
+    ['abeto', { dispersa: { n: 60, zona: [-45, -60, 45, -13], escala: [0.7, 1.5] } }], ['mata', { tipo: 'seca', n: 16, dispersa: { n: 240, zona: [-18, -14, 18, 9], libre: [[0, 0, 3.8]] } }],
+    ['cabana', { en: [-9, 0, -14], gira: 25 }], ['camion', { en: [8, 0, -8], gira: 200 }], ['soldado', { en: [4, 0, 1.5], gira: -60, accion: 'frota', vaho: true, abrigo: true }],
+  ],
+}
+```

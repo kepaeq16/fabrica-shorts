@@ -14,6 +14,7 @@ import { limita } from './util.js';
 import { ESTILO } from './materiales.js';
 import { crearEntornos, modelosDe, cargarModelos, EfectosReales, Particulas, prepararParticulas } from './realista.js';
 import { Hud, prepararHud } from './hud.js';
+import { DETALLE, sombrasSuaves } from './detalle.js';
 
 export { Pieza, pieza, medidas } from './ayudas.js';
 export { tex, texturaPropia, TEXTURAS } from './pintura.js';
@@ -61,6 +62,9 @@ class Corto {
     this.realista = def.estilo === 'realista';
     if (def.estilo && !['realista', 'dibujos'].includes(def.estilo)) console.warn(`[motor] estilo desconocido «${def.estilo}» (realista o dibujos)`);
     ESTILO.realista = this.realista;   // antes de montar nada: decide el material del mundo
+    this.detalle = this.realista && !!def.detalle; DETALLE.activo = this.detalle;
+    if (def.detalle && !this.realista) console.warn("[motor] `detalle` es del modo realista: falta estilo: 'realista'");
+    if (this.detalle) sombrasSuaves();
     window.addEventListener('hf-seek', (e) => { if (this.montado) this.render(e.detail.time); else this.pendiente = e.detail.time; });
     this.listo = this._montar().catch((err) => { this._falla(err); throw err; });
   }
@@ -107,8 +111,9 @@ class Corto {
     this.tuberia = new Tuberia(r, this.ancho, this.alto, { calidad: this.calidad });
     if (def.tinta) Object.assign(this.tuberia.tinta, def.tinta);
     if (this.realista) {
-      r.shadowMap.type = THREE.PCFSoftShadowMap; r.localClippingEnabled = true;
+      r.shadowMap.type = this.detalle ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; r.localClippingEnabled = true;
       this.tuberia.tinta.activa = false;
+      if (this.detalle) Object.assign(this.tuberia.ao, { radio: 0.75, fuerza: 1.15, canto: 0.55 });
       this.tuberia.ao.activa = def.ao !== false; if (def.ao && typeof def.ao === 'object') Object.assign(this.tuberia.ao, def.ao);
       this.entornos = crearEntornos(r);
       this.efReal = new EfectosReales();
@@ -119,7 +124,7 @@ class Corto {
     this.platos = {};
     for (const [nombre, pd] of Object.entries(def.platos || {})) {
       const t1 = performance.now();
-      this.platos[nombre] = new Plato(nombre, pd, { calidad: this.calidad });
+      this.platos[nombre] = new Plato(nombre, pd, { calidad: this.calidad }); this.platos[nombre].altoPx = this.alto;
       if (this.entornos) { const p = this.platos[nombre]; p.entornos = this.entornos; p.aplicarLuz(p.luz); p.particulas = new Particulas(); p.escena.add(p.particulas.grupo); }
       this.tiempos['plato:' + nombre] = Math.round(performance.now() - t1);
     }
