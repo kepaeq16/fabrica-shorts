@@ -122,7 +122,7 @@ class Corto {
     }
     // con detalle y tarjeta, desenfoque de movimiento de 8 instantes; por software, no (las fotos tardarían ocho veces más)
     const ob = new URLSearchParams(location.search).get('obturador');
-    this.obturador = def.obturador === false ? null : ob ? { n: +ob } : this.detalle && !software ? { n: 8, ...(def.obturador || {}) } : null;
+    this.obturador = def.obturador === false ? null : ob ? { n: +ob } : this.detalle && !software ? { n: 16, ...(def.obturador || {}) } : null;
     this.hud = new Hud(this.lienzoHud, this.ancho, this.alto);
 
     // platós
@@ -297,14 +297,14 @@ class Corto {
    * obturador está abierto y los suma. De paso, cada uno va movido una fracción de píxel: bordes más limpios.
    */
   _pintaPlano(pl, t, destino) {
-    const o = this.obturador; if (!o || o.n < 2) return this._pintaInstante(pl, t, destino);
+    const o = this.obturador && pl.obturador !== undefined ? (pl.obturador ? { ...this.obturador, ...pl.obturador } : null) : this.obturador; if (!o || o.n < 2) return this._pintaInstante(pl, t, destino);
     const abre = (o.angulo ?? 180) / 360 / this.fps, cam = this.camara, plato = this.platos[pl.plato];
     // cuántos instantes: los justos para que en un barrido de cámara no se vean copias (uno por cada 5 px de recorrido)
     const pose = (tt) => evaluarCamara(pl.camara, Math.max(0, tt), (n, x) => this._sujeto(pl, plato, n, x), this.ancho / this.alto);
     plato.restaurar();
     const A = pose(t - abre / 2), B = pose(t + abre / 2), pA = new THREE.Vector3(...A.pos), pB = new THREE.Vector3(...B.pos), dA = new THREE.Vector3(...A.mira).sub(pA), dB = new THREE.Vector3(...B.mira).sub(pB);
     const px = ((dA.angleTo(dB) + pA.distanceTo(pB) / Math.max(1, Math.min(dA.length(), dB.length()) * 0.7)) / ((A.fov * Math.PI) / 180)) * this.alto;
-    const n = Math.round(limita(px / 5, o.n, o.max ?? 32));
+    const n = Math.round(limita(px / 5, o.n, o.max ?? 40));
     this._tSac = t;                       // la sacudida es la del fotograma: si cada instante lleva la suya, se ven dos imágenes
     for (let k = 0; k < n; k++) {
       const u = (k + 0.5) / n, jx = ((k * 0.7548776662) % 1) - 0.5, jy = ((k * 0.569840291) % 1) - 0.5;

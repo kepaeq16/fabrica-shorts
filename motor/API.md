@@ -749,8 +749,8 @@ una oclusión más marcada. Y permite, en cada plató:
 - **Subtítulos**: cada palabra entra con un saltito, y `subtitulos: { destaca: { 8: '#ff8a1f' } }` pone de color las palabras que mandan (por su
   índice): de 4 a 8 en todo el vídeo, y siempre el mismo color para lo mismo (lo caliente naranja, lo frío azul, la cifra amarilla).
 - **Desenfoque de movimiento**: en el render (con tarjeta) sale solo, y más fino cuanto más deprisa va la cámara. Las fotos por
-  software no lo llevan: un movimiento rápido que en la foto parece seco, en el vídeo queda bien. `obturador: { n: 8, angulo: 180 }`
-  en `crearCorto` lo cambia (`false` lo quita). Por eso `alFotograma` tiene que ser función pura de `t`: se llama varias veces por fotograma.
+  software no lo llevan: un movimiento rápido que en la foto parece seco, en el vídeo queda bien. `obturador: { n: 16, angulo: 180 }`
+  en `crearCorto` o en un plano lo cambia (`false` lo quita): algo que gira muy deprisa y sale en copias sueltas pide `{ n: 32 }`; si se borra tanto que no se reconoce, `{ angulo: 90 }`. Por eso `alFotograma` tiene que ser función pura de `t`: se llama varias veces por fotograma.
 - **Por pieza**: `detalle: { manto: 0, desgaste: 0.8, grano: 0.5 }` en cualquier pieza (una caliente, sin nieve; una bajo
   techo, `manto: 0`). En la pieza `modelo` van sueltos: `manto` (0,5), `desgaste` (0,7), `grano` (0,5).
 - **Lo que construyas** con `Pieza` recibe todo esto sin hacer nada. La suciedad va pegada a la pieza, no al mundo.
