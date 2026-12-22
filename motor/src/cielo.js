@@ -85,7 +85,7 @@ export function crearCielo() {
         c += vec3( 0.9, 0.92, 1.0 ) * s * uEstrellas * ( 0.6 + 0.8 * fract( hs * 91.7 ) );
         // halo y disco
         c += uDisco * uHalo * ( exp( -a * 5.5 ) * 0.55 + exp( -a * 22.0 ) * 0.6 );
-        float disco = smoothstep( uTam, uTam * 0.9, a );
+        float disco = uTam > 1e-4 ? smoothstep( uTam, uTam * 0.9, a ) : 0.0;   // sin disco, smoothstep(0,0) lo pintaba todo de blanco
         vec3 cd = uDisco * mix( 2.6, 1.5, uLuna );
         if ( uLuna > 0.5 ) { // cráteres planos
           vec2 uvl = vec2( dot( d - uSol, normalize( cross( uSol, vec3( 0.0, 1.0, 0.0 ) ) ) ), ( d - uSol ).y ) / uTam;

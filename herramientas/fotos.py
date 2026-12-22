@@ -550,6 +550,14 @@ def tiempos(proyecto: Path) -> int:
     return 0
 
 
+def _duenno(ruta: Path) -> str:
+    """El vídeo de una carpeta, aunque sea una de dentro (`videos/<vídeo>/arranques/a1`): así las pruebas usan la máquina de
+    guardia de su vídeo y no alquilan una cada una (en el tanque helado costaron siete veces más que el resto)."""
+    p = ruta.parts
+    i = max((k for k, x in enumerate(p[:-1]) if x == "videos"), default=None)
+    return p[i + 1] if i is not None else ""
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) < 3:
@@ -560,7 +568,7 @@ def main() -> int:
                      _arg("--video", "") or "")
     ruta = Path(sys.argv[1]).resolve()
     proyecto, destino = _proyecto(ruta)
-    video = ruta.name if proyecto != ruta else proyecto.name       # el nombre del vídeo: de quién es la máquina de guardia
+    video = _duenno(ruta) or (ruta.name if proyecto != ruta else proyecto.name)       # el nombre del vídeo: de quién es la máquina de guardia
     if "--comprobar" in sys.argv:
         return comprobar(proyecto)
     if "--tiempos" in sys.argv:

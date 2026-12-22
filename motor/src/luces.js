@@ -14,6 +14,7 @@
 //   puntuales  cuánto cuentan las luces puntuales de las piezas (antorchas, lámparas, pantallas): de día casi nada.
 //   grado      corrección final: exposicion, saturacion, contraste, vineta, resplandor.
 import { mezcla, mezcla3, mezclaColor } from './util.js';
+import { DETALLE } from './detalle.js';
 
 export const LUCES = {
   dia: {
@@ -194,14 +195,24 @@ function funde(base, extra) {
   return r;
 }
 
+/** Retoques de un preajuste cuando el cielo lleva cúmulos (detalle alto): el nublado de siempre se quemaba en blanco. */
+const CON_CUMULOS = {
+  nublado: {
+    sol: { fuerza: 1.55, color: [1.0, 0.95, 0.88] }, nubes: { luz: '#dbe3ec', sombra: '#7389a8' },
+    cielo: { arriba: '#4a6f9d', medio: '#7d9fc4', horizonte: '#b4c9dd', disco: '#b9c6d3', halo: 0, nubosidad: 0.62 },
+    niebla: { color: '#93acc7' }, grado: { exposicion: 1.05, saturacion: 1.18, contraste: 1.12, resplandor: 0.25 },
+  },
+};
+const base_ = (n) => (DETALLE.activo && CON_CUMULOS[n] ? funde(LUCES[n], CON_CUMULOS[n]) : LUCES[n]);
+
 /** Resuelve una luz dada por nombre, o `{ base: 'dia', ...retoques }`, a un preajuste completo. */
 export function resolverLuz(luz) {
   if (!luz) return funde(LUCES.dia);
   if (typeof luz === 'string') {
     if (!LUCES[luz]) throw new Error(`luz desconocida: «${luz}». Las que hay: ${NOMBRES_LUZ.join(', ')}`);
-    return funde(LUCES[luz]);
+    return funde(base_(luz));
   }
-  const base = LUCES[luz.base || 'dia'];
+  const base = base_(luz.base || 'dia');
   if (!base) throw new Error(`luz base desconocida: «${luz.base}»`);
   return funde(base, luz);
 }

@@ -305,13 +305,14 @@ class Corto {
     const A = pose(t - abre / 2), B = pose(t + abre / 2), pA = new THREE.Vector3(...A.pos), pB = new THREE.Vector3(...B.pos), dA = new THREE.Vector3(...A.mira).sub(pA), dB = new THREE.Vector3(...B.mira).sub(pB);
     const px = ((dA.angleTo(dB) + pA.distanceTo(pB) / Math.max(1, Math.min(dA.length(), dB.length()) * 0.7)) / ((A.fov * Math.PI) / 180)) * this.alto;
     const n = Math.round(limita(px / 5, o.n, o.max ?? 32));
+    this._tSac = t;                       // la sacudida es la del fotograma: si cada instante lleva la suya, se ven dos imágenes
     for (let k = 0; k < n; k++) {
       const u = (k + 0.5) / n, jx = ((k * 0.7548776662) % 1) - 0.5, jy = ((k * 0.569840291) % 1) - 0.5;
       cam.setViewOffset(this.ancho, this.alto, jx, jy, this.ancho, this.alto);
       this._pintaInstante(pl, Math.max(0, t + (u - 0.5) * abre), destino);
       this.tuberia.acumula(destino, k, n);
     }
-    cam.clearViewOffset();
+    cam.clearViewOffset(); this._tSac = undefined;
     this._pintaInstante(pl, t, null);      // sin pintar: deja la cámara y las piezas en el instante justo, para la infografía
   }
   _pintaInstante(pl, t, destino) {
@@ -325,7 +326,7 @@ class Corto {
     // cámara
     const sujeto = (n, tt) => this._sujeto(pl, plato, n, tt);
     const pose = evaluarCamara(pl.camara, t, sujeto, aspecto);
-    aplicarCamara(cam, pose, t, pl.sacudidas, this.fps, pl.mano ?? this.def.mano ?? 0);
+    aplicarCamara(cam, pose, t, pl.sacudidas, this.fps, pl.mano ?? this.def.mano ?? 0, this._tSac ?? t);
     // actores
     for (const a of Object.values(this.reparto)) a.grupo.visible = false;
     const derecha = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
