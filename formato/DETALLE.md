@@ -145,7 +145,9 @@ Lo que vieron los tres críticos en el tanque helado, el primero hecho con detal
 8. **Un contador es uno**: LAP 1, LAP 2 y LAP 3 como tres rótulos parpadean; uno fijo en el que cambia el número se lee.
 9. **El bucle encaja**: el último fotograma tiene la postura, el encuadre y las cosas del primero. Compáralos lado a lado.
 10. **Una bocanada nace en un tubo**: el humo de un escape sale de su boca, comprobado en foto, y no de mitad del casco.
-11. **Lo que se prueba, se apaga**: al acabar los arranques, `python herramientas/manos.py guardia-fin <vídeo>` si no vas a hacer fotos
+11. **Las manos tocan lo que hacen.** `soldado` lleva cada mano a un punto (`userData.agarra({ i, d, k })`) e inclina el cuerpo para llegar;
+    `userData.accion('celebra')` cambia lo que hace en su palabra (celebra, empuja, tirita, saluda…), y cada uno, 0,15 o 0,2 s después que el otro.
+12. **Lo que se prueba, se apaga**: al acabar los arranques, `python herramientas/manos.py guardia-fin <vídeo>` si no vas a hacer fotos
     en un rato. Las miniescenas de `V/arranques/` usan ya la máquina de guardia del vídeo: no alquilan una cada una.
 
 ## 11. La segunda pasada (`"pase": "vida"` en el encargo)

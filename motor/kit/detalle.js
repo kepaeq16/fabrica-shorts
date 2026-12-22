@@ -297,6 +297,15 @@ const ACCIONES = {
   senala: (t) => ({ hd: [-1.5 + 0.06 * Math.sin(t * 3), 0, -0.1], cd: 0.08, hi: [0.1, 0, 0.35], ci: 1.2, tr: 0.02, ca: -0.1 }),
   agachado: (t) => { const s = Math.sin(t * 3.4); return { baja: 0.4, pi: -1.35, pd: -0.75, ri: 1.75, rd: 2.0, tr: 0.5, hi: [-1.0 + 0.12 * s, 0, 0.05], hd: [-1.0 - 0.12 * s, 0, -0.05], ci: 0.55, cd: 0.55, ca: 0.1 * s }; },
 };
+Object.assign(ACCIONES, {
+  // salta de alegría: se encoge, salta con los brazos arriba y cae doblando las rodillas; los puños no van a la vez
+  celebra: (t) => { const k = (((t / 0.62) % 1) + 1) % 1, v = k > 0.3 ? Math.sin(((k - 0.3) / 0.7) * Math.PI) : 0, a = k <= 0.3 ? Math.sin((k / 0.3) * Math.PI) : 0, w = Math.sin(t * 13); return { sube: 0.2 * v, baja: 0.09 * a, pi: -0.5 * a - 0.25 * v, pd: -0.5 * a + 0.15 * v, ri: 0.95 * a + 0.7 * v, rd: 0.95 * a + 0.35 * v, hi: [-2.75 + 0.22 * w, 0, 0.3], hd: [-2.6 - 0.25 * w, 0, -0.38], ci: 0.35 + 0.3 * a, cd: 0.5 - 0.2 * v, tr: 0.1 * a - 0.09 * v, ca: 0.12 * Math.sin(t * 5) }; },
+  // empuja algo muy pesado: el cuerpo tumbado hacia delante, a tirones, y los pies que patinan
+  empuja: (t) => { const k = (((t * 1.15) % 1) + 1) % 1, g = k < 0.55 ? Math.pow(k / 0.55, 0.5) : 1 - (k - 0.55) / 0.45, s = Math.sin(t * 7.2); return { baja: 0.17 - 0.03 * g, tr: 0.62 + 0.1 * g, hi: [-1.95 - 0.1 * g, 0, 0.08], hd: [-1.95 - 0.1 * g, 0, -0.08], ci: 0.62 - 0.34 * g, cd: 0.62 - 0.34 * g, pi: -0.7 + 0.32 * s, pd: 0.55 + 0.3 * s, ri: 0.95 - 0.3 * s, rd: 0.35 + 0.25 * Math.max(0, -s), ca: 0.04 * Math.sin(t * 17) }; },
+  // tirita: encogido, abrazado a sí mismo, con un temblor rápido y golpes de pies
+  tirita: (t) => { const s = Math.sin(t * 34) * (0.6 + 0.4 * Math.sin(t * 2.3)), p = Math.max(0, Math.sin(t * 5.2)), q = Math.max(0, -Math.sin(t * 5.2)); return { hi: [-0.62, -0.85, 0.05], hd: [-0.5, 0.85, -0.05], ci: 1.62 + 0.03 * s, cd: 1.72 - 0.03 * s, tr: 0.17 + 0.012 * s, ca: 0.05 * s, pi: -0.34 * p, ri: 0.62 * p, pd: -0.34 * q, rd: 0.62 * q, baja: 0.02 }; },
+  saluda: (t) => ({ hd: [-0.25, 0, -2.5 + 0.12 * Math.sin(t * 2)], cd: 0.35 + 0.4 * Math.sin(t * 9), hi: [0.1, 0, 0.12], ci: 0.25, tr: 0.02, ca: 0.08 * Math.sin(t * 2.2) }),
+});
 export const ACCIONES_SOLDADO = Object.keys(ACCIONES);
 /** Expresiones: qué boca, cuánto suben (y se inclinan) las cejas, cuánto se cierran los ojos y cuánto se abren. */
 const CARAS = {
@@ -304,10 +313,10 @@ const CARAS = {
   esfuerzo: { boca: 'esfuerzo', ceja: -0.012, incl: -20, cierra: 0.42, abre: 1 }, frio: { boca: 'esfuerzo', ceja: 0.004, incl: 16, cierra: 0.34, abre: 1 }, triste: { boca: 'triste', ceja: 0.008, incl: 20, cierra: 0.16, abre: 1 }, enfado: { boca: 'triste', ceja: -0.014, incl: -22, cierra: 0.22, abre: 1 }, dormido: { boca: 'neutra', ceja: -0.004, incl: 8, cierra: 1, abre: 1 },
 };
 export const CARAS_SOLDADO = Object.keys(CARAS);
-const CARA_DE = { martillea: 'esfuerzo', carga: 'esfuerzo', frota: 'frio', agachado: 'neutra', senala: 'feliz' };
+const CARA_DE = { celebra: 'feliz', empuja: 'esfuerzo', tirita: 'frio', saluda: 'feliz', martillea: 'esfuerzo', carga: 'esfuerzo', frota: 'frio', agachado: 'neutra', senala: 'feliz' };
 
-registrar('soldado', { mundo: M, desc: 'Soldadito (1,75 m, cabezón, redondeado) que se mueve solo; aguanta un primer plano: parpadea, mira y pone caras. `cara`: neutra, feliz, sorpresa, esfuerzo, frio, triste, enfado o dormido (sin ella, la de su acción); para cambiarla en una palabra, en `alFotograma`: `piezas.ana.userData.cara("sorpresa")` y `piezas.ana.userData.mira(x, y)` (−1..1: hacia dónde miran los ojos). Mira a +Z. `accion`: quieto, vigila, camina, martillea, carga (una caja), frota (se calienta las manos), senala o agachado. `recorre: [dx, dz]` (con camina o carga) va y vuelve hasta ese punto a `velocidad` m/s. `gorro`: "casco", "gorra", "lana"; `color` del uniforme, `abrigo: true`, `vaho: true` (aliento de frío), `fase` para que no vayan todos a una.', op: { accion: 'quieto', cara: null, recorre: null, velocidad: 1.1, gorro: 'casco', color: '#6d7150', piel: '#e8b48f', abrigo: false, bufanda: null, vaho: false, fase: 0 } }, (o) => {
-  const f = ACCIONES[o.accion]; if (!f) throw new Error(`soldado: acción desconocida «${o.accion}» (${ACCIONES_SOLDADO.join(', ')})`);
+registrar('soldado', { mundo: M, desc: 'Soldadito (1,75 m, cabezón, redondeado) que se mueve solo; aguanta un primer plano: parpadea, mira y pone caras. `cara`: neutra, feliz, sorpresa, esfuerzo, frio, triste, enfado o dormido (sin ella, la de su acción); para cambiarla en una palabra, en `alFotograma`: `piezas.ana.userData.cara("sorpresa")` y `piezas.ana.userData.mira(x, y)` (−1..1: hacia dónde miran los ojos). Mira a +Z. `accion`: quieto, vigila, camina, martillea, carga (una caja), frota (se calienta las manos), senala, agachado, celebra (salta con los brazos en alto), empuja (algo muy pesado, los pies patinan), tirita o saluda. **Manos que llegan**: en `alFotograma`, `piezas.ana.userData.agarra({ i: [x, y, z], d: [x, y, z] })` lleva cada mano a ese punto del plató (inclina el cuerpo si no alcanza; `k` 0..1 para ir llegando; `inclina: false`); `userData.accion("celebra")` cambia lo que hace en una palabra. `recorre: [dx, dz]` (con camina o carga) va y vuelve hasta ese punto a `velocidad` m/s. `gorro`: "casco", "gorra", "lana"; `color` del uniforme, `abrigo: true`, `vaho: true` (aliento de frío), `fase` para que no vayan todos a una.', op: { accion: 'quieto', cara: null, recorre: null, velocidad: 1.1, gorro: 'casco', color: '#6d7150', piel: '#e8b48f', abrigo: false, bufanda: null, vaho: false, fase: 0 } }, (o) => {
+  let f = ACCIONES[o.accion]; if (!f) throw new Error(`soldado: acción desconocida «${o.accion}» (${ACCIONES_SOLDADO.join(', ')})`);
   const p = new Pieza('soldado'), u = o.color, k = tono(u, 0.8), bota = '#3a2c22', guante = '#4a3a2c';
   const capsula = (q, L, r1, r2, c) => { q.torno({ perfil: [[0.001, -L - r2 * 0.8], [r2 * 0.75, -L - r2 * 0.5], [r2, -L], [(r1 + r2) / 2, -L / 2], [r1, 0], [r1 * 0.7, r1 * 0.6], [0.001, r1 * 0.85]], lados: 10, color: c }); };
   const cu = p.parte('cuerpo', { en: [0, 0.86, 0] });
@@ -359,17 +368,41 @@ registrar('soldado', { mundo: M, desc: 'Soldadito (1,75 m, cabezón, redondeado)
     const ci = Math.max(c.cierra, parpadeo);
     for (const [n, s] of [['i', 1], ['d', -1]]) { q['ceja_' + n].position.y = 0.187 + c.ceja; q['ceja_' + n].rotation.z = (-s * c.incl * Math.PI) / 180; q['ojo_' + n].scale.set(c.abre, c.abre, 1); const pa = q['parpado_' + n]; pa.visible = ci > 0.02; q['pupila_' + n].visible = ci < 0.8; pa.scale.set(c.abre, Math.max(0.02, ci) * c.abre, 1.02); pa.position.y = 0.128 + 0.044 * (1 - ci) * c.abre; }
   };
-  p.anima((t0, g) => {
-    const t = t0 + o.fase, e = f(t), q = g.userData.partes;
-    // parpadeo: uno cada 2-4 s, de 0,14 s; a veces doble
-    const cic = 2.9, nb = Math.floor((t + o.fase * 1.7) / cic), fb = (t + o.fase * 1.7) - nb * cic - 0.4 - ruido1(nb, 5) * 1.8, pp = (x) => (x > 0 && x < 0.14 ? Math.sin((x / 0.14) * Math.PI) : 0), parp = Math.min(1, pp(fb) * 1.3 + (ruido1(nb, 8) > 0.7 ? pp(fb - 0.2) * 1.3 : 0));
-    ponCara(g, caraPor, parp); g.userData.cara = (n) => ponCara(g, n, parp);
-    const mx = Math.sin(nb * 2.1) * 0.35, mira = (x, y) => { for (const n of ['i', 'd']) q['pupila_' + n].position.set(x * 0.0105, y * 0.0125, 0.011); }; mira(mx, -0.1); g.userData.mira = mira;
-    if (!base) base = { p: g.position.clone(), r: g.rotation.y };
+  let posar = null;
+  const pose = (g, e) => {
+    const q = g.userData.partes;
     q.cuerpo.position.y = 0.94 - (e.baja || 0) + (e.sube || 0); q.torso.rotation.x = e.tr || 0; q.cabeza.rotation.set(-(e.tr || 0) * 0.6, e.ca || 0, 0);
     const br = (n, h, c) => { const v = h || [0, 0, 0]; q['hombro_' + n].rotation.set(v[0], v[1], v[2]); q['codo_' + n].rotation.x = -(c || 0); };
     br('i', e.hi, e.ci); br('d', e.hd, e.cd);
     q.cadera_i.rotation.x = e.pi || 0; q.cadera_d.rotation.x = e.pd || 0; q.rodilla_i.rotation.x = e.ri || 0; q.rodilla_d.rotation.x = e.rd || 0;
+  };
+  // la mano a un punto: dos huesos (0,25 y 0,29 m), con el codo hacia abajo y hacia fuera
+  const L1 = 0.25, L2 = 0.29, vT = new THREE.Vector3(), vH = new THREE.Vector3(), vE = new THREE.Vector3(), vP = new THREE.Vector3(), vX = new THREE.Vector3(), mA = new THREE.Matrix4(), mB = new THREE.Matrix4(), qA = new THREE.Quaternion();
+  const brazo = (q, n, punto, k, prueba) => {
+    const s = n === 'i' ? 1 : -1, h = q['hombro_' + n], c = q['codo_' + n];
+    q.torso.updateWorldMatrix(true, false); vT.set(...punto); q.torso.worldToLocal(vT).sub(h.position);
+    const d = vT.length(); if (prueba) return d;
+    const dd = Math.min(L1 + L2 - 0.004, Math.max(0.09, d)), ang = Math.acos(Math.min(1, Math.max(-1, (dd * dd - L1 * L1 - L2 * L2) / (2 * L1 * L2))));
+    vH.set(0, -L1 - L2 * Math.cos(ang), L2 * Math.sin(ang)).normalize(); vE.set(0, -1, 0).addScaledVector(vH, vH.y).normalize(); if (vE.lengthSq() < 0.5) vE.set(0, 0, -1);
+    vT.normalize(); vP.set(s * 0.55, -1, -0.35); vP.addScaledVector(vT, -vP.dot(vT)).normalize();
+    mA.makeBasis(vH, vE, vX.crossVectors(vH, vE)); const x2 = new THREE.Vector3().crossVectors(vT, vP); mB.makeBasis(vT, vP, x2); mB.multiply(mA.transpose());
+    qA.setFromRotationMatrix(mB); h.quaternion.slerp(qA, k); c.rotation.x += (-ang - c.rotation.x) * k; return d;
+  };
+  p.anima((t0, g) => {
+    const t = t0 + o.fase, e = f(t), q = g.userData.partes;
+    // parpadeo: uno cada 2-4 s, de 0,14 s; a veces doble
+    const cic = 2.9, nb = Math.floor((t + o.fase * 1.7) / cic), fb = (t + o.fase * 1.7) - nb * cic - 0.4 - ruido1(nb, 5) * 1.8, pp = (x) => (x > 0 && x < 0.14 ? Math.sin((x / 0.14) * Math.PI) : 0), parp = Math.min(1, pp(fb) * 1.3 + (ruido1(nb, 8) > 0.7 ? pp(fb - 0.2) * 1.3 : 0));
+    pose(g, e); posar = (n, desde) => { const h = ACCIONES[n]; if (!h) throw new Error(`soldado: acción desconocida «${n}» (${ACCIONES_SOLDADO.join(', ')})`); pose(g, h(desde === undefined ? t : t0 - desde)); ponCara(g, o.cara || CARA_DE[n] || 'neutra', parp); };
+    g.userData.accion = (n, desde) => posar(n, desde);
+    ponCara(g, caraPor, parp); g.userData.cara = (n) => ponCara(g, n, parp);
+    const mx = Math.sin(nb * 2.1) * 0.35, mira = (x, y) => { for (const n of ['i', 'd']) q['pupila_' + n].position.set(x * 0.0105, y * 0.0125, 0.011); }; mira(mx, -0.1); g.userData.mira = mira;
+    g.userData.agarra = ({ i = null, d = null, k = 1, inclina = true } = {}) => {
+      const falta = () => Math.max(i ? brazo(q, 'i', i, 1, true) : 0, d ? brazo(q, 'd', d, 1, true) : 0) - (L1 + L2 - 0.01);
+      if (inclina && k > 0) { const r0 = q.torso.rotation.x; let r = r0; for (let n = 0; n < 26 && falta() > 0 && r < r0 + 1.25; n++) { r += 0.05; q.torso.rotation.x = r; } r = r0 + (r - r0) * k; q.torso.rotation.x = r; q.cabeza.rotation.x = -(r - r0) * 0.45 - r0 * 0.6; }
+      if (i) brazo(q, 'i', i, k); if (d) brazo(q, 'd', d, k);
+      return Math.max(0, falta());
+    };
+    if (!base) base = { p: g.position.clone(), r: g.rotation.y };
     if (o.recorre) {
       const [dx, dz] = o.recorre, L = Math.hypot(dx, dz), T = L / o.velocidad, u2 = (((t / T) % 2) + 2) % 2, ida = u2 < 1, s = ida ? u2 : 2 - u2, gir = Math.atan2(dx, dz);
       g.position.set(base.p.x + dx * s, base.p.y, base.p.z + dz * s);
