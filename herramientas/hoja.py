@@ -136,7 +136,7 @@ def qa(mp4: Path) -> int:
     tope = e.get("duracion_max")
     # el formato «como-funciona» (formato/COMO-FUNCIONA.md) va de 28 a 40 s; el de siempre, de 55 a 59,5
     corto = e.get("formato") in ("como-funciona", "que-pasaria")
-    minimo, maximo = (25, 44) if corto else (45, 75)
+    minimo, maximo = (25, 48) if corto else (45, 75)
     if tope and s["duracion"] > float(tope) + 0.1:
         fallos.append(f"dura {s['duracion']:.2f} s y su tope es {float(tope):g} s")
     elif not minimo <= s["duracion"] <= maximo:

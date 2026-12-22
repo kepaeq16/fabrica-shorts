@@ -56,7 +56,7 @@ De 4 a 9 palabras y **a la vez** que se ve el peligro ya empezado. Moldes (elige
   pantalla, no por lo que sabe quien mira («Can you guess which tank…» fue el 52,5 %).
 - *La apuesta*: «Only one of these gets across.»
 
-### 3.3 La estructura (30 a 36 s; tope 40)
+### 3.3 La estructura (38 a 44 s; tope 46)
 
 | Tramo | Segundos | `apuro` | `escalera` y `apuesta` |
 |---|---|---|---|
@@ -65,13 +65,20 @@ De 4 a 9 palabras y **a la vez** que se ve el peligro ya empezado. Moldes (elige
 | Por qué no | 10 a 17 | El corte: qué te lo impide, con su cifra | El segundo, que parecía mejor, falla de otra manera |
 | La salida | 17 a 28 | Lo contrario de lo que pide el cuerpo, en dos o tres gestos que se ven | El tercero: tensión, casi falla… |
 | El golpe | 28 a 34 | Sales por los pelos, y una última cosa que nadie esperaba | …y la razón, en una frase que da la vuelta a lo que creías |
+| **La conclusión** | 34 a 42 | Respira. Está a salvo, se ve de lejos de qué ha salido, y la voz cierra la idea | Los tres juntos, el resultado a la vista, y la voz cierra la idea |
 
-- **El final encaja con el principio** (último fotograma ≈ primero): se vuelve a ver sin darse cuenta.
-- Nada de «sígueme» ni resúmenes. En la `apuesta` cabe una pregunta corta al final, solo si va con el rótulo y no alarga.
+- **La conclusión no se salta** (el dueño, 22-12-2026, con los dos primeros: «too short… there is no conclusion, the tank video ends
+  too quick»). Son de 6 a 9 s con **tres cosas, en este orden**: (1) **el alivio**, 2 s sin voz: el peligro ha pasado, la música suelta y
+  la cara cambia; (2) **la idea en una frase** que contesta a la primera del vídeo y que alguien repetiría en voz alta («The way out was
+  to let the water in.»); (3) **el dato de verdad** que lo remata, dicho sin prisa. El último plano es un plano de final (abierto, quieto o
+  alejándose), aguanta 1 s largo después de la última palabra y la música **termina** ahí. Nada nuevo que explicar en este tramo.
+- **No se corta al principio para hacer bucle.** Vale que el último plano recuerde al primero (el mismo tanque, el mismo sitio), pero ya
+  resuelto: si el número vuelve a correr, parece que falta un trozo.
+- Nada de «sígueme». En la `apuesta` cabe una pregunta corta al final, solo si va con el rótulo y no alarga.
 
 ### 3.4 Cómo se escribe: pocas palabras
 
-- **De 45 a 75 palabras** (contadas con `wc -w`, sin las marcas de pausa). Frases de 2 a 8. La imagen cuenta; la voz remata.
+- **De 60 a 95 palabras** (contadas con `wc -w`, sin las marcas de pausa). Frases de 2 a 8. La imagen cuenta; la voz remata.
 - **Silencios a propósito**: de 3 a 6 marcas `[pausa 0.8]` a `[pausa 2]` en `guion.txt`, en su sitio: después de un golpe, mientras
   el número baja, antes del resultado. En una pausa **siempre pasa algo grande en pantalla**: si no, sobra.
 - La voz no lee el número que se ve: dice lo que significa.
@@ -119,12 +126,13 @@ persona, tu respiración y todo lo de fuera sordo (`filtro`); **silencio de verd
 - [ ] Alguien que no sabe nada de tanques entiende el apuro en el primer segundo, con el sonido quitado.
 - [ ] El número está en todos los planos, cambia por algo que se ve y no miente con el tiempo (`pie`).
 - [ ] El instinto falla en pantalla y se entiende por qué, con una cifra.
-- [ ] De 45 a 75 palabras, de 3 a 6 pausas y en ninguna se queda la imagen quieta.
+- [ ] De 60 a 95 palabras, de 3 a 6 pausas y en ninguna se queda la imagen quieta.
 - [ ] `apuro`: de 3 a 6 planos en primera persona. `escalera` y `apuesta`: el mismo encuadre en cada prueba.
 - [ ] La física tiene su cuenta y dos fuentes; en la descripción se dice qué se inventa (la situación) y qué se simplifica.
 - [ ] Nadie muere en pantalla; nada que se pueda imitar en casa ni que enseñe a hacer daño.
-- [ ] El último fotograma encaja con el primero. Dura de 28 a 40 s.
+- [ ] Hay conclusión de 6 a 9 s: alivio, la idea en una frase y el dato de verdad; el último plano aguanta 1 s y la música termina.
+- [ ] Dura de 36 a 46 s.
 - [ ] La descripción acaba en «3D animated simulation made with AI. Not real footage. Synthetic narration.»
 
-**Metas a las 48 horas**: 70 % o más en «Se quedaron viendo» y 80 % o más de «Porcentaje medio visto» (el final que encaja ayuda).
+**Metas a las 48 horas**: 70 % o más en «Se quedaron viendo» y 80 % o más de «Porcentaje medio visto» (con más segundos cuesta más: si la curva cae al empezar la conclusión, se acorta ella, no el resto).
 Lo que mida cada uno se apunta en este § para corregir la receta.
