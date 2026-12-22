@@ -2,6 +2,7 @@
 
     python deslizar.py puntua <vídeo o arranque> [...]     nota de 0 a 100 de cada arranque, y qué cree que ve
     python deslizar.py ordena <vídeo o arranque> [...]     los compara entre sí (acierta menos que la nota: ver abajo)
+    python deslizar.py preve <vídeo o arranque> [...]      qué % se quedaría de verdad, viendo antes los nuestros con su dato real
     python deslizar.py calibra <medidos.json>              ¿acierta? contra lo que midió YouTube («Se quedaron viendo»)
 
 Un vídeo es su carpeta o su .mp4; un arranque, la carpeta de su miniescena (con su index.html, su palabras.json y las fotos
@@ -165,6 +166,76 @@ def _puestos(v: list[float]) -> list[float]:
     return [sum(y < x for y in v) + (sum(y == x for y in v) - 1) / 2 for x in v]
 
 
+def _datos() -> Path:
+    raiz = Path(os.environ.get("FABRICA_VIDEOS") or Path(__file__).resolve().parents[1] / "videos").resolve()
+    return raiz.parent / "deslizar"
+
+
+def _ejemplos(grupo: str | None = None) -> dict[str, dict]:
+    """Los vídeos ya medidos en YouTube, con su tira (se hace una vez y se guarda junto a `medidos.json`)."""
+    d = _datos()
+    try:
+        medidos = json.loads((d / "medidos.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    sale = {}
+    (d / "tiras").mkdir(parents=True, exist_ok=True)
+    for g, lista in medidos.items():
+        if grupo and g != grupo:
+            continue
+        for n, real in lista.items():
+            j, t = d / "tiras" / f"{n}.jpg", d / "tiras" / f"{n}.txt"
+            if not t.is_file():
+                try:
+                    t.write_text(tira(d.parent / "videos" / n, j), encoding="utf-8")
+                except (OSError, subprocess.SubprocessError):
+                    continue
+            if j.is_file():
+                sale[n] = {"tira": j, "dice": t.read_text(encoding="utf-8"), "real": real}
+    return sale
+
+
+def preve(origenes: list[Path], votos: int = VOTOS, grupo: str | None = "ingles", cuantos: int = 9) -> list[dict]:
+    """La misma pregunta, pero enseñando antes nuestros vídeos con lo que midió YouTube: cada jurado ve otros ejemplos."""
+    ej = _ejemplos(grupo)
+    if len(ej) < 6:
+        return [{"video": o.name, "previsto": None, "votos": 0} for o in origenes]
+    with tempfile.TemporaryDirectory() as dd:
+        tmp = Path(dd)
+        voces = _prepara(origenes, tmp)
+
+        def uno(i: int):
+            c = tmp / f"v{i}-{random.random()}"
+            c.mkdir()
+            shutil.copyfile(tmp / f"{i:02d}.jpg", c / "new.jpg")
+            otros = [k for k in ej if k != origenes[i].name]
+            elige = random.sample(otros, min(cuantos, len(otros)))
+            lista = []
+            for j, k in enumerate(elige):
+                shutil.copyfile(ej[k]["tira"], c / f"ex{j + 1}.jpg")
+                lista.append(f'ex{j + 1}.jpg — narrator: "{ej[k]["dice"]}" — REAL: {ej[k]["real"]:g}% did not swipe away')
+            return _pregunta(c, f"""You predict how many people keep watching a YouTube Short instead of swiping it away in the first two seconds.
+Each picture is one Short: four frames, left to right, from its first two seconds.
+
+These are real Shorts of the same channel, with what YouTube measured:
+{chr(10).join(lista)}
+
+Look at every example picture, compare the high ones with the low ones, and work out what THIS audience stays for (it may not be
+what you would expect). Then look at new.jpg. Its narrator says: "{voces[i]}"
+
+What percentage will YouTube measure for new.jpg? Use the whole range the examples show. Answer only with JSON:
+{{"pattern": "what separates high from low here, in 20 words", "stay": 0-100, "why": "in 15 words"}}""")
+        trabajos = [i for i in range(len(origenes)) for _ in range(votos)]
+        with ThreadPoolExecutor(6) as ex:
+            dichos = list(ex.map(lambda i: _seguro(uno, i), trabajos))
+    sale = []
+    for i, o in enumerate(origenes):
+        v = [x for k, x in zip(trabajos, dichos) if k == i and isinstance(x, dict) and isinstance(x.get("stay"), (int, float))]
+        sale.append({"video": o.name, "previsto": round(statistics.mean(x["stay"] for x in v), 1) if v else None, "votos": len(v),
+                     "patron": [x.get("pattern") for x in v], "por": [x.get("why") for x in v]})
+    return sale
+
+
 def acierto(notas: list[float], reales: list[float]) -> dict:
     """La correlación de orden (1: el mismo orden; 0: al azar) y en qué parte de las parejas acierta cuál va mejor."""
     a, b = _puestos(notas), _puestos(reales)
@@ -180,18 +251,21 @@ def calibra(fichero: Path) -> None:
         rutas = [raiz / k for k in medidos]
         notas = {x["video"]: x for x in puntua(rutas)}
         orden = {x["video"]: x["nota"] for x in ordena(rutas)}
-        print(f"\n== {grupo}\n real  nota  orden  vídeo")
+        prev = {x["video"]: x for x in preve(rutas, grupo=grupo)}              # cada uno, sin verse a sí mismo
+        print(f"\n== {grupo}\n real  nota  orden  previsto  vídeo")
         for k, real in sorted(medidos.items(), key=lambda x: -x[1]):
-            print(f"{real:5}  {notas[k]['nota']!s:>5} {orden[k]!s:>5}  {k[:26]} | {(notas[k]['ve'] or [''])[0]}")
-        for que, d in (("nota", {k: v["nota"] for k, v in notas.items()}), ("orden", orden)):
+            print(f"{real:5}  {notas[k]['nota']!s:>5} {orden[k]!s:>5} {prev[k]['previsto']!s:>5}  {k[:26]} | {(notas[k]['ve'] or [''])[0]}")
+        print("lo que ven que separa a unos de otros:", *[f"  - {x}" for v in list(prev.values())[:6] for x in v["patron"][:1]], sep="\n")
+        for que, d in (("nota", {k: v["nota"] for k, v in notas.items()}), ("orden", orden),
+                       ("previsto", {k: v["previsto"] for k, v in prev.items()})):
             si = [k for k in medidos if d.get(k) is not None]
             print(que, acierto([d[k] for k in si], [medidos[k] for k in si]))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3 or sys.argv[1] not in ("puntua", "ordena", "calibra"):
+    if len(sys.argv) < 3 or sys.argv[1] not in ("puntua", "ordena", "preve", "calibra"):
         sys.exit(__doc__)
     if sys.argv[1] == "calibra":
         calibra(Path(sys.argv[2]))
     else:
-        print(json.dumps({"puntua": puntua, "ordena": ordena}[sys.argv[1]]([Path(x) for x in sys.argv[2:]]), ensure_ascii=False, indent=1))
+        print(json.dumps({"puntua": puntua, "ordena": ordena, "preve": preve}[sys.argv[1]]([Path(x) for x in sys.argv[2:]]), ensure_ascii=False, indent=1))
