@@ -328,7 +328,8 @@ def main() -> None:
     idioma = _arg("--idioma", ficha.get("idioma"))
     if idioma not in idiomas.IDIOMAS:
         sys.exit("falta --idioma: uno de los de `python herramientas/idiomas.py`")
-    nombre, voz_id = _voz_de(idioma, _arg("--voz", ficha.get("voz_id")))
+    encargo = json.loads((video / "encargo.json").read_text(encoding="utf-8")) if (video / "encargo.json").is_file() else {}
+    nombre, voz_id = _voz_de(idioma, _arg("--voz", ficha.get("voz_id") or encargo.get("voz")))      # la que pidió el encargo, si pidió una
     texto, marcas = _marcas(" ".join(linea.strip() for linea in guion.read_text(encoding="utf-8").splitlines() if linea.strip()))
     cruda, crudas = dvoz / "voz-cartesia.wav", dvoz / "palabras-cartesia.json"
     pedir = ("--rehacer" in sys.argv or not cruda.exists() or not crudas.exists() or ficha.get("voz_id") != voz_id

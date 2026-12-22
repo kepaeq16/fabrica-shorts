@@ -366,7 +366,7 @@ class Corto {
     for (const [clave, m] of Object.entries(this.multitudes)) if (clave.startsWith(pl.plato + '/')) { m.grupo.visible = pl.multitudes.includes(clave.split('/')[1]); if (m.grupo.visible) m.actualizar(t, cam, plato); }
     this.efectos[pl.plato].actualizar(pl.efectos, t, cam, (nombre, ancla, v) => { const a = this.reparto[nombre]; return a && estados[nombre] ? a.ancla(ancla, v) : null; });
     if (pl.acciones.length) aplicarAcciones(pl.acciones, t, (n) => this._objeto(plato, n));
-    if (typeof pl.alFotograma === 'function') pl.alFotograma(t - pl.de, { t, plato, piezas: plato.piezas, camara: cam, actores: estados, THREE });
+    if (typeof pl.alFotograma === 'function') { pl.alFotograma(t - pl.de, { t, plato, piezas: plato.piezas, camara: cam, actores: estados, THREE }); cam.updateMatrixWorld(true); }   // si ha movido la cámara, la infografía tiene que saberlo
     if (this.realista) {
       plato.escena.updateMatrixWorld(true);
       this.efReal.aplicar(pl, t, (n) => this._objeto(plato, n), (x) => this.tiempo(x, pl.de));

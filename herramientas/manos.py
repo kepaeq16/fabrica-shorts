@@ -944,6 +944,7 @@ def correr(paquete: Path, orden: str, salida: Path, nombre: str, max_min: float 
 # --- la guardia: una máquina por vídeo, que pinta sus fotos y hace sus renders ---
 
 def _guardia_f(video: str) -> Path:
+    video = Path(str(video).rstrip("/\\")).name             # vale el nombre o su carpeta (videos/<nombre>): es la misma guardia
     return GUARDIAS / (re.sub(r"[^A-Za-z0-9_.-]", "_", video)[:120] + ".json")
 
 
@@ -1336,6 +1337,8 @@ def main() -> int:
         elif orden == "guardia":
             guardia(sys.argv[2])
         elif orden == "guardia-fin":
+            if not _guardia_f(sys.argv[2]).is_file():
+                print(f"{Path(sys.argv[2]).name} no tiene máquina de guardia: nada que apagar")
             guardia_fin(sys.argv[2])
         elif orden == "ofertas":
             for o in ofertas(12):

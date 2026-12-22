@@ -49,7 +49,8 @@ Sin enfoque, lo miras todo. Tus hojas van en `videos/<nombre>/renders/critica-<e
   raro, es lo primero que se arregla.
 - **Con `como-funciona`, dos cosas que mandan rehacer** (lo medido en el canal el 20-12-2026, § 3.2 de su biblia): (1) el
   primer fotograma no es un primer plano de la rareza (la pieza rara ocupa menos de un tercio del cuadro, o es un plano
-  general del sitio o de la máquina entera): veredicto `rehacer`, nota de gancho 4 como mucho; (2) entre los 3 y los 10 s
+  general del sitio o de la máquina entera): veredicto `rehacer`, nota de gancho 4 como mucho, **salvo que `V/arranques.json` diga que
+  ese encuadre ganó la prueba del dedo con 60 o más** (entonces es un cambio que se propone, no un `rehacer`); (2) entre los 3 y los 10 s
   la voz dice una frase de ficha («It's a … from …», «This is a …», nombre y año sin mecanismo): es donde la gente se iba;
   veredicto `rehacer` y en el cambio, la frase que hay que quitar. Una consecuencia que no es física («the same steel
   would stop far less») es un cambio, no un `rehacer`.

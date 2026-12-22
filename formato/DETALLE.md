@@ -160,3 +160,15 @@ Lo que vieron los tres críticos en el tanque helado, el primero hecho con detal
 La imagen ya está hecha: se rehacen el movimiento (§ 7), el sonido (§ 8) y la información (§ 9), y se deja todo lo demás. Antes de
 tocar, `V/vida.md`: plano por plano, qué se mueve ahora y cómo se va a mover, qué se oye y qué se aprende. Al acabar, en el
 `INFORME.md`, lo mismo con lo que ha quedado, y qué le faltó al motor.
+
+## 12. Lo que ya está hecho (se copia a `V/escena/piezas/` y se adapta)
+
+| Qué | Dónde |
+|---|---|
+| Agua cortada tipo acuario, columna de agua, torrente, burbujas | `videos/this-bomb-skips-across-water/escena/piezas/agua.js` |
+| Una presa que se rompe por sillares, laderas con bosque | la misma carpeta: `presa.js`, `valle.js` |
+| Cadenas que azotan, tierra cortada con lo enterrado, hierba que se aparta | `videos/this-tank-whips-the-ground/escena/piezas/` (`crab.js`, `tierra.js`) |
+| Nieve posada según la forma, losas que resbalan, motor V12 en corte | `videos/frozen-tank-full/escena/piezas/` (`panzer.js`, `base.js`, `motor12.js`) |
+| Gente que reacciona: bufanda que llega tarde, respingo en cada golpe | la misma carpeta: `actua.js`, `gente.js` |
+
+Y son el listón: antes de la puerta 4, mira sus hojas (`renders/hojas/`). Lo nuevo no puede quedar por debajo.
