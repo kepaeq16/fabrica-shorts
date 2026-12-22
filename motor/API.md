@@ -808,7 +808,7 @@ la mitad para abajo: ponlos arriba.
 | `tipo` | Qué es | Lo suyo |
 |---|---|---|
 | `termometro` | tubo que sube y cambia de azul a rojo | `min`, `max`, `unidad`, `titulo`, `marca: { v: 60, texto: '60°' }` (se pone verde al llegar) |
-| `medidor` | reloj de aguja, que tiembla | `min`, `max`, `unidad: 'RPM'`, `titulo`, `zonas: [[600, 900, 'verde']]` |
+| `medidor` | reloj de aguja, que tiembla | `min`, `max`, `unidad: 'RPM'`, `titulo`, `cifra: false` con `pie: 'cranking'` (una palabra en vez del número), `zonas: [[600, 900, 'verde']]` |
 | `contador` | cifra que cuenta y salta: «LAP 3» | `antes: 'Lap'`, `unidad`, `titulo`, `decimales` |
 | `barra` | de un extremo a otro, sin cifra: «TAR» → «OIL» | `titulo`, `izq`, `der`, `valores` de 0 a 1 |
 | `pasos` | por dónde vamos: 1, 2, 3, arriba | `pasos: [{ texto: 'Connect', t: 'p26' }, …]` |

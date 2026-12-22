@@ -118,7 +118,7 @@ Un rótulo que repite la voz («STUCK», «HOT IN») no informa. Lo que sí:
 4. **Un dato que sorprenda** que no está en el guion, donde la voz deja un hueco: lo que pesa, lo que tardaba, cuántos había.
 5. **Cuánto**: un instrumento y una etiqueta a la vez, como mucho (los `pasos` no cuentan); cada cosa en pantalla 1,5 s o más; en
    todo el vídeo, de 4 a 7 datos. Más texto no es más información: el KV-2 (52 s, el más cargado) fue el que menos se vio.
-6. Un instrumento **se queda en su sitio** de un plano a otro mientras mida lo mismo: el ojo lo busca allí. Y se mueve con lo que pasa:
+6. Un instrumento **se queda en su sitio** (con el mismo `titulo` en dos planos seguidos, el motor lo deja puesto en el corte) de un plano a otro mientras mida lo mismo: el ojo lo busca allí. Y se mueve con lo que pasa:
    si el motor tose, la aguja salta.
 7. Los dos primeros segundos, limpios.
 8. `node motor/herramientas/acciones.mjs V/escena` acaba diciendo qué rótulos no dan tiempo a leerse, cuáles repiten la voz y si hay demasiados

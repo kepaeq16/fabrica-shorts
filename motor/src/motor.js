@@ -146,6 +146,7 @@ class Corto {
     this.montado = true;
     // calentar: compila programas y sube texturas (un fotograma de cada plató)
     const vistos = new Set();
+    this._sondea();
     for (const pl of this.planos) if (!vistos.has(pl.plato)) { vistos.add(pl.plato); this.render(pl.de + 0.001); }
     { const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }   // que la tarjeta termine: el montaje medido es el de verdad
     this.tiempos.montaje = Math.round(performance.now() - t0);
@@ -224,6 +225,12 @@ class Corto {
         efectos: (p.efectos || []).map((e) => ({ ...e, t: T(e.t ?? p.de), dur: e.hasta !== undefined ? T(e.hasta) - T(e.t ?? p.de) : e.dur, en: Array.isArray(e.en) || e.en === undefined ? e.en : (plato.marcas[e.en] ? plato.marcas[e.en] : e.en) })),
       };
     });
+    // un instrumento que mide lo mismo en dos planos seguidos se queda puesto: ni se va ni vuelve a entrar en el corte
+    const idHud = (e) => (['termometro', 'medidor', 'barra', 'contador', 'pasos'].includes(e.tipo) ? e.tipo + '|' + (e.titulo || e.antes || '') : null);
+    for (let i = 1; i < this.planos.length; i++) for (const e of this.planos[i].hud) {
+      const id = idHud(e), v = id && this.planos[i - 1].hud.find((x) => idHud(x) === id && x.t1 >= this.planos[i].de - 0.06);
+      if (v && e.t0 <= this.planos[i].de + 0.06) { v.sigue = true; e.viene = true; }
+    }
     // multitudes: se montan una vez por plató
     this.multitudes = {};
     for (const [np, plato] of Object.entries(this.platos)) for (const [nm, md] of Object.entries(plato.def.multitudes || {})) {
@@ -382,6 +389,17 @@ class Corto {
     const foco = fc.dist, desenfoque = fc.px;
     if (destino === null) return;
     this.tuberia.pintar(destino, { escena: plato.escena, camara: cam, foco, desenfoque, ao: pl.ao, grado: { ...luz.grado, ...(this.def.grado || {}), ...(pl.grado || {}) } });
+  }
+
+  /**
+   * Cada plano, puesto en pose en tres instantes al montar (sin pintar): si su `alFotograma` o una pieza falla, se sabe ya y se
+   * dice qué plano es. Sin esto, un fallo en un plano dejaba en pantalla el último fotograma bueno y la comprobación pasaba.
+   */
+  _sondea() {
+    for (const pl of this.planos) for (const k of [0.02, 0.5, 0.98]) {
+      const t = pl.de + (pl.a - pl.de) * k;
+      try { this._pintaInstante(pl, t, null); } catch (err) { const e = new Error(`el plano ${pl.i + 1} falla en ${t.toFixed(2)} s: ${err && err.message}`); e.stack = (err && err.stack) || e.stack; throw e; }
+    }
   }
 
   /** Pinta el instante t (segundos). */

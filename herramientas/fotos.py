@@ -472,16 +472,18 @@ def fotos(proyecto: Path, destino: Path, instantes: list[float], nombre: str, en
                 hechas.append(f)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    if en_gpu() and not donde:
+        donde = ", con el procesador: la máquina de guardia no está lista (o se apagó) y así es mucho más lento; pide pocas"
     print(f"{len(hechas)} fotos en {carpeta} ({time.time() - t0:.0f} s{donde}): " + (", ".join(f.name for f in hechas) if len(hechas) <= 12
                                                                               else f"{hechas[0].name} … {hechas[-1].name}"))
     if hoja and len(hechas) > 1:
         col = 8 if len(hechas) > 8 else len(hechas)
         filas = math.ceil(len(hechas) / col)
         lista = carpeta / ".lista.txt"
-        lista.write_text("".join(f"file '{f.as_posix()}'\nduration 1\n" for f in hechas), encoding="utf-8")
+        lista.write_text("".join(f"file '{f.as_posix()}'\nduration 1\n" for f in hechas) + f"file '{hechas[-1].as_posix()}'\n", encoding="utf-8")
         sale = destino / f"hoja-{nombre}.jpg"
         r2 = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lista), "-vf",
-                             f"fps=1,scale=216:384,tile={col}x{filas}:padding=3:color=white", "-frames:v", "1", "-q:v", "4", str(sale)],
+                             f"fps=1,trim=end_frame={len(hechas)},scale=216:384,tile={col}x{filas}:padding=3:color=white", "-frames:v", "1", "-q:v", "4", str(sale)],
                             capture_output=True, text=True)
         lista.unlink(missing_ok=True)
         if r2.returncode == 0:
