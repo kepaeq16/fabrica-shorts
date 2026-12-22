@@ -316,7 +316,7 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
                        "`motor/API.md` § 17, enteros. **El guion, la voz y sus tiempos no se cambian** (puertas 1 a 3 hechas), y los platós y "
                        "los encuadres se quedan salvo que un movimiento pida otro. Empieza por `vida.md` (§ 11; y lee la § 10: lo que falló); luego los actos, el "
                        "`sonidista` (cuando los actos estén: rehace `sonido.json` de cero), la previa, los tres críticos (diles que miren y "
-                       "midan justo esto), la vuelta de pulido y el render final. En `antes/` tienes su plan, sus críticas y sus hojas. Puedes "
+                       "midan justo esto), la vuelta de pulido y el render final. En `antes/` tienes su plan, sus críticas y sus hojas (y si hay un `NOTAS-DEL-DUENO.md`, manda sobre todo lo demás). Puedes "
                        "gastar más tiempo y más máquina que en un vídeo normal."]
     elif e.get("remaster"):
         lineas += ["", f"**Es una nueva versión de `videos/{e['remaster']}/`** (no lo toques): el dueño quiere ver cuánto se puede mejorar "
