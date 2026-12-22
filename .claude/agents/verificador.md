@@ -19,7 +19,8 @@ Te dan el nombre del vídeo: su carpeta es `videos/<nombre>/`. Lee `guion.txt` e
 3. **Separa lo que el formato permite inventar de lo que no**. La historia va contada como fábula: personajes sin nombre,
    escenas, diálogos y chistes inventados están bien **si son verosímiles y no contradicen lo comprobado**. No están bien: una
    cifra falsa, un mecanismo mal explicado, atribuir a una persona real algo que no hizo, o presentar una leyenda como hecho
-   (si es leyenda, el guion puede decir «cuentan que…» o contarla sin nombres ni fechas).
+   (en el formato `que-pasaria` la situación es inventada a propósito y eso no es un fallo; la física, las medidas y las cuentas se
+   comprueban igual: rehaz tú cada cálculo) (si es leyenda, el guion puede decir «cuentan que…» o contarla sin nombres ni fechas).
 
 Escribe `videos/<nombre>/verificacion.md`:
 

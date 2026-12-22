@@ -9,7 +9,7 @@ Trabajas desde la raíz de la fábrica. `V` es la carpeta de tu vídeo, `videos/
 decides tú con lo que dice esta skill, y lo que decidas y por qué lo dejas escrito.
 
 **Antes de nada, lee enteros** `V/encargo.json`, **la biblia de su formato** (el campo `formato` del encargo: sin él o con
-`historia`, `formato/BIBLIA.md`; con `como-funciona`, `formato/COMO-FUNCIONA.md`; es la vara con la que se mide todo lo que
+`historia`, `formato/BIBLIA.md`; con `como-funciona`, `formato/COMO-FUNCIONA.md`; con `que-pasaria`, `formato/QUE-PASARIA.md` **y** `formato/COMO-FUNCIONA.md`; es la vara con la que se mide todo lo que
 hagas, y donde esta skill dice «la biblia», es esa) y, a partir de la puerta 4, `motor/API.md` (lo que el motor sabe hacer y
 cómo se le pide; su demo, `motor/demo/`, es un ejemplo entero que funciona). No sigas sin haberlos leído: lo que viene da
 por sabido lo que dicen.
@@ -80,6 +80,22 @@ Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto m
 - **Puertas 7 y 8**: los críticos miden con `COMO-FUNCIONA.md` (díselo en su encargo). La descripción sigue el § 8 de esa
   biblia: títulos en inglés, el mecanismo en tres o cuatro frases, una pregunta, los matices, las fuentes y la línea
   «3D animated recreation. Not real footage. Synthetic narration.», y debajo los créditos.
+
+## Si el formato es «que-pasaria»
+
+Todo lo de «como-funciona» de arriba (modo realista, modelos, mundos de día, límites del § 7, críticos, descripción), con estos
+cambios, que mandan (`formato/QUE-PASARIA.md`):
+
+- **Puerta 1**: los cuatro requisitos de su § 3.1 y la `forma` (`apuro`, `escalera` o `apuesta`). `investigacion.md` lleva **la cuenta
+  entera** de cada cifra (fórmula, datos, resultado, fuente de cada dato) y qué número va a estar en pantalla, de cuánto a cuánto.
+- **Puerta 2**: la tabla de su § 3.3. **De 45 a 75 palabras** y de 3 a 6 marcas `[pausa X]` (no cuentan como palabras).
+- **Puerta 2 bis**: entre los arranques, al menos uno con el número `vivo` desde el fotograma 0 y otro sin él; y, en el `apuro`, al
+  menos uno desde tus ojos (`manos_yo`) y otro desde el corte lateral.
+- **Puerta 3**: `voz.py V --idioma en --pps 2.9 --pausa-max 0.3`. **No pasa si** no dura entre 26 y 40 s; el ritmo medio puede bajar
+  hasta 1,4 palabras por segundo.
+- **Puerta 4**: en `planos.md`, dos columnas más: **el número** (cuánto vale al entrar y al salir del plano) y **quién mira** (corte, ojos,
+  fuera). De 12 a 18 planos. Las pausas son planos: di qué pasa en cada una.
+- **Puerta 5**: el § 18 de `motor/API.md` (`vivo`, `opciones`, `manos_yo` y las acciones nuevas de `soldado`).
 
 ## Cómo se trabaja aquí
 

@@ -1,0 +1,130 @@
+# La biblia del formato «¿Qué pasaría si…?»
+
+El tercer formato de la fábrica (desde el 22-12-2026; lo pidió el dueño: «videos with different formats», «a type of quiz»).
+`COMO-FUNCIONA.md` explica una máquina; este **mete a alguien en un apuro real y lo simula hasta el final**. La máquina, el
+agua, el barro o la onda se ponen a prueba delante de quien mira, con **un número que no para de moverse**.
+
+**Lo que este documento no dice, como en `COMO-FUNCIONA.md`** (el modo realista del motor, los modelos, los mundos de dibujo a
+pleno día, el sonido, los límites del § 7, el inglés, la descripción) y, con detalle, `DETALLE.md`. Donde choquen, manda este.
+
+## 1. De dónde sale
+
+Los shorts que se salieron de lo normal entre octubre y diciembre de 2026, casi todos de canales de menos de 15.000
+suscriptores. Se aprende la forma; **no se copia ninguno** (ni tema, ni frases, ni planos, ni su nombre):
+
+| Lo que hacía | Dura | Visitas | Lo que enseña |
+|---|---|---|---|
+| Alguien atrapado bajo tierra, con el aire que le queda arriba | 46 s | 8,5 M | el reloj desde el fotograma 0; se alterna el corte lateral con los ojos de la víctima; lo que parece bueno (gritar) empeora el número; la salida es lo contrario de lo que harías |
+| Cuatro vehículos, cada uno más rápido, huyen de lo mismo | 33 s | 5,5 M | **unas 30 palabras en todo el vídeo**; la misma prueba repetida, cada vez con uno mejor; los metros que le quedan; cámara lenta en el choque; y al último lo coge otra cosa |
+| Algo absurdo le pasa a un tanque | 22 s | 5,3 M | primero **lo que todo el mundo cree** (y se ve pasar), luego «en realidad»; un solo plano que sigue el corte por dentro |
+| Un piloto que salta de su avión | 78 s | 1,6 M | la altura siempre en pantalla; cada solución trae otro problema |
+
+Lo nuestro, para comparar: el quiz «¿qué tanque es?» retuvo al 52,5 % (la pregunta era de examen y el tanque no se veía); los
+«cómo funciona» van del 60 al 75 %.
+
+## 2. Las tres formas
+
+Se elige una en la puerta 1 y se apunta en `investigacion.md` (`forma: apuro | escalera | apuesta`). Si el encargo la dice, esa.
+
+1. **`apuro`** — *tú* estás dentro. «Your tank just sank.» El número baja, lo que harías por instinto lo empeora y la salida es
+   lo contrario. Segunda persona («you»), primera persona en la cámara (`manos_yo`).
+2. **`escalera`** — la misma prueba, tres o cuatro concursantes, cada uno mejor que el anterior. Mismo encuadre, mismo recorrido,
+   mismo contador: lo único que cambia es quién. El último falla (o gana) por una razón que nadie esperaba.
+3. **`apuesta`** — la escalera con un juego: **A, B y C**, y quien mira se la juega. Es el quiz de la casa. Reglas en el § 5.
+
+## 3. El guion
+
+### 3.1 El tema que vale
+
+1. **Una pregunta que cualquiera se ha hecho o se haría**, sin saber nada de tanques: ¿saldría vivo?, ¿aguantaría?, ¿quién llega?
+   Si hay que explicar qué es la máquina para entender el apuro, no vale.
+2. **Un número que cambia solo** durante todo el vídeo y que se entiende sin explicación: aire, agua que sube, distancia, altura,
+   grosor del hielo, lo que se hunde. Sin número no hay vídeo.
+3. **El instinto falla.** Lo que haría cualquiera (empujar la escotilla, correr, elegir el más ligero) es justo lo que no funciona,
+   y se puede enseñar fallando.
+4. **La respuesta es física de verdad**, con sus cuentas y dos fuentes. Aquí la situación se inventa («what if»); **la física, las
+   medidas y las máquinas, no**. Lo que se calcula se deja escrito con la cuenta en `investigacion.md`.
+
+No valen: apuros de la vida diaria que alguien podría probar en casa, nada que enseñe a hacer daño, ni guerras de hoy.
+
+### 3.2 La primera frase
+
+De 4 a 9 palabras y **a la vez** que se ve el peligro ya empezado. Moldes (elige por la prueba del dedo, no por gusto):
+
+- *Ya te está pasando*: «Your tank just sank.» / «You have ninety seconds of air.»
+- *La pregunta con riesgo*: «Can you outrun an avalanche in a tank?» Aquí **sí** vale preguntar: se pregunta por lo que va a pasar en
+  pantalla, no por lo que sabe quien mira («Can you guess which tank…» fue el 52,5 %).
+- *La apuesta*: «Only one of these gets across.»
+
+### 3.3 La estructura (30 a 36 s; tope 40)
+
+| Tramo | Segundos | `apuro` | `escalera` y `apuesta` |
+|---|---|---|---|
+| El lío | 0 a 3 | Ya ha pasado y el número ya baja | Los concursantes delante de la prueba; el primero ya va |
+| El instinto | 3 a 10 | Haces lo que haría cualquiera y el número empeora, o no se mueve nada | El primero falla, a cámara lenta |
+| Por qué no | 10 a 17 | El corte: qué te lo impide, con su cifra | El segundo, que parecía mejor, falla de otra manera |
+| La salida | 17 a 28 | Lo contrario de lo que pide el cuerpo, en dos o tres gestos que se ven | El tercero: tensión, casi falla… |
+| El golpe | 28 a 34 | Sales por los pelos, y una última cosa que nadie esperaba | …y la razón, en una frase que da la vuelta a lo que creías |
+
+- **El final encaja con el principio** (último fotograma ≈ primero): se vuelve a ver sin darse cuenta.
+- Nada de «sígueme» ni resúmenes. En la `apuesta` cabe una pregunta corta al final, solo si va con el rótulo y no alarga.
+
+### 3.4 Cómo se escribe: pocas palabras
+
+- **De 45 a 75 palabras** (contadas con `wc -w`, sin las marcas de pausa). Frases de 2 a 8. La imagen cuenta; la voz remata.
+- **Silencios a propósito**: de 3 a 6 marcas `[pausa 0.8]` a `[pausa 2]` en `guion.txt`, en su sitio: después de un golpe, mientras
+  el número baja, antes del resultado. En una pausa **siempre pasa algo grande en pantalla**: si no, sobra.
+- La voz no lee el número que se ve: dice lo que significa.
+- Segunda persona y presente en el `apuro`: «You push. Nothing.» Las cifras del guion, en letra.
+- Se locuta con `python herramientas/voz.py V --idioma en --pps 2.9 --pausa-max 0.3`. Vale un ritmo medio bajo (1,4 a 2,4 palabras
+  por segundo contando las pausas): lo que no vale es un hueco sin acción.
+
+## 4. La imagen
+
+1. **El número vivo**: `hud` `vivo` en **todos** los planos, con el mismo `titulo` (así no parpadea en los cortes), desde el
+   fotograma 0. `valores` atados a palabras, y **cambia con lo que pasa**: el pánico lo acelera, un golpe lo salta. `alerta` cuando
+   aprieta; `pie` si el tiempo no es el real («TIME-LAPSE 15×», «10× SLOWER»: obligatorio, para no mentir); `final` al acabar.
+   Es la excepción a los dos primeros segundos limpios; el jurado del dedo dirá si en ese vídeo suma (prueba un arranque sin él).
+2. **Dos miradas que se alternan** en el `apuro`: el **corte lateral** (la máquina abierta y todo a la vez: el agua fuera, él dentro)
+   y **tus ojos** (`manos_yo`: tus manos empujan, golpean, se agarran). De 3 a 6 planos en primera persona, de 1 a 2 s.
+3. **Mismo encuadre para comparar** en la `escalera` y la `apuesta`: la cámara de cada prueba es la misma, y también dónde empieza y
+   dónde está la meta. Lo que cambia se ve porque lo demás no.
+4. **Cámara lenta en el momento del fallo**: el tiempo del plano se estira (una sola curva de tiempo en `alFotograma`) y el
+   `pie` lo dice. Una o dos por vídeo.
+5. **La gente actúa**: `soldado` corre, cae, despega, trepa, nada, bucea, golpea, aguanta, se_cubre, agita, tira y piensa (y las de
+   siempre). La cara cambia con cada golpe (`susto`, `sin_aire`, `sorpresa`, `feliz`). Es **el mismo soldadito** en todo el vídeo.
+6. **Nadie muere ni sufre en pantalla.** Si a uno le va mal, se corta en el golpe, o sale cómico y entero (hundido hasta el cuello,
+   tiznado, sentado de culo). Al ahogado no se le ve ahogarse: el plano se va al número y vuelve al que sale.
+7. De 12 a 18 planos; el del instinto y el de la salida son los que más se trabajan. Rótulos aparte del número: de 2 a 4.
+
+## 5. La apuesta: el quiz que no suspende
+
+Lo que falló en diciembre: se preguntaba **lo que sabes**, no se veía nada mientras y la respuesta llegaba en seco. Así que:
+
+1. **Los tres se ven desde el primer segundo** y son tan distintos que cualquiera se moja sin saber nada (un hombre, un camión, un
+   tanque). Nada de tres tanques parecidos.
+2. **La respuesta no se dice: pasa.** Cada opción se prueba, del que más gente elegiría al que menos, y el ganador va el último.
+3. **No se para el vídeo a esperar.** La cuenta para elegir es de 1,5 s como mucho, y en ella el primero ya está arrancando.
+4. `hud` `opciones` arriba en todos los planos (`t` = cuándo se resuelve cada una; `ahora` = la que se prueba). Con `opciones` no
+   va el `vivo` grande arriba: el número va pegado al concursante (`contador` con `en`).
+5. **La mayoría tiene que fallar.** Si el ganador es el evidente, no hay vídeo: se busca otra terna.
+
+## 6. El sonido
+
+Como en `DETALLE.md` § 8, y además: **un pulso** (tictac, gota, latido o sónar) que va con el número y se acelera con él; en primera
+persona, tu respiración y todo lo de fuera sordo (`filtro`); **silencio de verdad** 0,4 s antes del resultado.
+
+## 7. Antes de darlo por bueno
+
+- [ ] Alguien que no sabe nada de tanques entiende el apuro en el primer segundo, con el sonido quitado.
+- [ ] El número está en todos los planos, cambia por algo que se ve y no miente con el tiempo (`pie`).
+- [ ] El instinto falla en pantalla y se entiende por qué, con una cifra.
+- [ ] De 45 a 75 palabras, de 3 a 6 pausas y en ninguna se queda la imagen quieta.
+- [ ] `apuro`: de 3 a 6 planos en primera persona. `escalera` y `apuesta`: el mismo encuadre en cada prueba.
+- [ ] La física tiene su cuenta y dos fuentes; en la descripción se dice qué se inventa (la situación) y qué se simplifica.
+- [ ] Nadie muere en pantalla; nada que se pueda imitar en casa ni que enseñe a hacer daño.
+- [ ] El último fotograma encaja con el primero. Dura de 28 a 40 s.
+- [ ] La descripción acaba en «3D animated simulation made with AI. Not real footage. Synthetic narration.»
+
+**Metas a las 48 horas**: 70 % o más en «Se quedaron viendo» y 80 % o más de «Porcentaje medio visto» (el final que encaja ayuda).
+Lo que mida cada uno se apunta en este § para corregir la receta.

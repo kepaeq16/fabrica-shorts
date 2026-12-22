@@ -11,7 +11,7 @@ Te dicen: el vídeo (`videos/<nombre>/`, `V`), el nombre de tu acto y sus planos
 
 ## Antes de escribir
 
-0. **Si `formato` en `V/encargo.json` es `como-funciona`**, lee además el § 15 de `motor/API.md` (modo realista): tus planos
+0. **Si `formato` en `V/encargo.json` es `como-funciona` o `que-pasaria`**, lee además el § 15 de `motor/API.md` (modo realista): tus planos
    llevan `rayosX`, `corte`, `resalta`, `particulas` y la infografía `hud` que diga el plan, con sus tiempos en palabras
    (`'p12'`). La infografía, en inglés, como mucho dos elementos a la vez y fuera de la franja de los subtítulos.
    **Ningún plano quieto**: cada clave de cámara lleva `orbita` (8-15 °/s, alternando el sentido) o `empuje`, y en cada
@@ -22,6 +22,9 @@ Te dicen: el vídeo (`videos/<nombre>/`, `V`), el nombre de tu acto y sus planos
 2. De `V/planos.md`, **las filas de tus planos** y la del anterior y la siguiente (de dónde vienes y adónde entregas).
 3. `V/escena/reparto.js` (los personajes y sus nombres: no los cambias) y los platós que usas (`V/escena/platos/*.js`: sus
    `marcas`, los `id` de sus piezas y sus `partes`). Y `V/escena/palabras.json` para saber qué dice cada índice.
+
+   Con `que-pasaria`, además, el § 4 y el § 5 de `formato/QUE-PASARIA.md` y el § 18 de `motor/API.md`: el número `vivo` (o las
+   `opciones`) en **todos** tus planos con el mismo `titulo`, y `manos_yo` en los de primera persona.
 
 0 bis. **Si el encargo trae `"detalle": true`**: `formato/DETALLE.md` §§ 3, 7 y 9, y `motor/API.md` §§ 16 y 17. Los movimientos, con `acciones` y
    `anima` (nunca una curva `suave` para algo que pesa), cada uno con su `suena`; y mira cada acción en ráfaga (`--fps 12`).

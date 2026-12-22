@@ -10,8 +10,8 @@ import { DETALLE } from './detalle.js';
 export const LETRA_HUD = "'Barlow Condensed', 'Arial Narrow', sans-serif";
 const COLORES = { blanco: '#ffffff', amarillo: '#ffd23f', rojo: '#ff3b30', cian: '#3fd8ff', verde: '#5cf28a', naranja: '#ff8a1f' };
 /** Los instrumentos: se colocan antes que las etiquetas, que se apartan de ellos. */
-const FIJOS = ['pasos', 'termometro', 'medidor', 'barra', 'contador'];
-export const TIPOS_HUD = ['etiqueta', 'cota', 'anillo', 'arco', 'cono', 'linea', 'flecha', 'ficha', 'aviso', 'dato', 'mira', 'grafica', 'pregunta', 'termometro', 'medidor', 'contador', 'pasos', 'barra'];
+const FIJOS = ['vivo', 'opciones', 'pasos', 'termometro', 'medidor', 'barra', 'contador'];
+export const TIPOS_HUD = ['etiqueta', 'cota', 'anillo', 'arco', 'cono', 'linea', 'flecha', 'ficha', 'aviso', 'dato', 'mira', 'grafica', 'pregunta', 'termometro', 'medidor', 'contador', 'pasos', 'barra', 'vivo', 'opciones'];
 const colorDe = (c, porDefecto) => COLORES[c] || c || porDefecto;
 
 export class Hud {
@@ -300,7 +300,7 @@ export class Hud {
   _valor(e, t) {
     const L = e._valores; if (!L || !L.length) return +e.valor || 0;
     if (t <= L[0].t) return L[0].v;
-    for (let i = 1; i < L.length; i++) if (t < L[i].t) return L[i - 1].v + (L[i].v - L[i - 1].v) * escalon(L[i - 1].t, L[i].t, t);
+    for (let i = 1; i < L.length; i++) if (t < L[i].t) return L[i - 1].v + (L[i].v - L[i - 1].v) * (e.tipo === 'vivo' ? limita((t - L[i - 1].t) / Math.max(1e-3, L[i].t - L[i - 1].t)) : escalon(L[i - 1].t, L[i].t, t));   // el número vivo corre parejo
     return L[L.length - 1].v;
   }
   /** Dónde va un instrumento: pegado a un punto del mundo (`en`, con `dx`/`dy` en fracción del cuadro) o fijo (`x`, `y`). Nunca se sale. */
@@ -378,6 +378,50 @@ export class Hud {
     });
   }
 
+  /**
+   * El número vivo (formato «que-pasaria»): una sola cifra grande arriba que cambia todo el vídeo, sin panel. `titulo` («AIR
+   * LEFT»), `valores`, `unidad`, `reloj: true` (los segundos, como 2:12), `alerta: 20` (desde ahí hacia el fin late en rojo;
+   * `alertaSube: true` si lo peligroso es subir), `pie` («TIME-LAPSE 15×», «10× SLOWER»), `final: { t, texto, color }`.
+   */
+  vivo(e, { s, k, a }) {
+    const g = this.g, u = this.u, t = e.t0 + s, v = this._valor(e, t), al = e.alerta !== undefined && (e.alertaSube ? v >= e.alerta : v <= e.alerta);
+    const fin = e._final && t >= e._final.t ? e._final : null, x = this.w / 2, y = (e.y ?? 0.125) * this.h, tam = e.tam ?? 150;
+    const n = Math.max(0, Math.round(v)), txt = fin ? String(fin.texto) : e.reloj ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : (e.decimales ? this._cifra(v, e) : Math.round(v).toLocaleString('en-US')) + (e.unidad ? ' ' + e.unidad : '');
+    const c = fin ? colorDe(fin.color, COLORES.rojo) : al ? COLORES.rojo : colorDe(e.color, '#ffffff');
+    const late = fin ? 1 + 0.3 * Math.exp(-(t - fin.t) * 9) : al ? 1 + 0.07 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 4)), 3) : 1;
+    // el ancho se mide con la cifra más larga, para que no baile al cambiar
+    let T = tam; g.font = `800 ${T * u}px ${LETRA_HUD}`; const an = g.measureText(txt.toUpperCase()).width; if (an > this.w * 0.88) T *= (this.w * 0.88) / an;
+    this._ocupado.push([x - Math.max(an / 2, 230 * u), y - 130 * u, x + Math.max(an / 2, 230 * u), y + (e.pie ? 150 : 90) * u]);
+    g.save(); g.translate(x, y); g.scale((0.8 + 0.2 * k) * late, (0.8 + 0.2 * k) * late); g.globalAlpha = a * k;
+    const pinta = (q, yy, tt, col) => { g.font = `800 ${tt * u}px ${LETRA_HUD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = tt * 0.17 * u; g.strokeStyle = '#0a0d12'; g.strokeText(q, 0, yy); g.fillStyle = col; g.fillText(q, 0, yy); };
+    if (e.titulo) pinta(String(e.titulo).toUpperCase(), -tam * 0.66 * u, 50, '#ffffff');
+    pinta(txt.toUpperCase(), 0, T, c);
+    g.restore();
+    if (e.pie) { g.globalAlpha = a * k; this._texto(String(e.pie).toUpperCase(), x, y + tam * 0.7 * u, { tam: 40, color: '#101316', alinea: 'center', base: 'middle', peso: 800, fondo: COLORES.amarillo }); }
+  }
+
+  /**
+   * La apuesta: tarjetas A, B y C en fila. `opciones: [{ texto, t, bien }]`: hasta `t` se ve la letra; desde ahí, ✗ roja o ✓ verde
+   * (`bien: true`). `ahora: [{ i, t }]`: la que se está probando, en amarillo. `y` (0..1).
+   */
+  opciones(e, { s, k, a }) {
+    const g = this.g, u = this.u, t = e.t0 + s, L = e._opciones || [], n = L.length || 1, m = 0.04 * this.w, h = 20 * u, an = (this.w - 2 * m - h * (n - 1)) / n, al = 168 * u, y = (e.y ?? 0.125) * this.h;
+    let act = -1; for (const q of e._ahora || []) if (t >= q.t) act = q.i;
+    this._ocupado.push([m, y - al / 2, this.w - m, y + al / 2]);
+    L.forEach((o, i) => {
+      const kk = 1 - Math.pow(1 - limita((e.viene ? 1 : s / 0.3 - i * 0.35)), 3); if (kk <= 0) return;
+      const hecho = o.t !== undefined && t >= o.t, ya = !hecho && i === act, salto = hecho ? 1 + 0.22 * Math.exp(-(t - o.t) * 8) : ya ? 1 + 0.03 * Math.sin(t * 9) : 1;
+      const c = hecho ? (o.bien ? '#22a55b' : '#d8342b') : ya ? COLORES.amarillo : '#0b0f12', x = m + an / 2 + i * (an + h);
+      g.save(); g.translate(x, y); g.scale(kk * salto, kk * salto); g.globalAlpha = a * (hecho || ya ? 0.97 : 0.82);
+      g.fillStyle = c; g.beginPath(); g.roundRect ? g.roundRect(-an / 2, -al / 2, an, al, 26 * u) : g.rect(-an / 2, -al / 2, an, al); g.fill(); g.lineWidth = 5 * u; g.strokeStyle = ya ? '#101316' : '#ffffff'; g.stroke();
+      g.globalAlpha = a; g.fillStyle = ya ? '#101316' : '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (hecho) { g.strokeStyle = '#ffffff'; g.lineWidth = 15 * u; g.lineCap = g.lineJoin = 'round'; const r = 27 * u, q = -24 * u, z = limita((t - o.t) / 0.18); g.beginPath(); if (o.bien) { g.moveTo(-r, q); g.lineTo(-r * 0.25, q + r * 0.75); g.lineTo(-r * 0.25 + r * 1.35 * z, q + r * 0.75 - r * 1.6 * z); } else { g.moveTo(-r, q - r); g.lineTo(-r + 2 * r * z, q - r + 2 * r * z); if (z > 0.5) { g.moveTo(r, q - r); g.lineTo(-r, q + r); } } g.stroke(); }
+      else { g.font = `800 ${86 * u}px ${LETRA_HUD}`; g.fillText('ABCDE'[i], 0, -24 * u); }
+      const txt = String(o.texto).toUpperCase(); let T = 48; g.font = `700 ${T * u}px ${LETRA_HUD}`; const w = g.measureText(txt).width; if (w > an - 24 * u) T *= (an - 24 * u) / w; g.font = `700 ${T * u}px ${LETRA_HUD}`; g.fillText(txt, 0, 50 * u);
+      g.restore();
+    });
+  }
+
   /** De un extremo a otro: `titulo`, `izq` y `der` (qué es cada extremo: «TAR» → «OIL»), `valores` de 0 a 1. */
   barra(e, { s, k, a, cam, punto }) {
     const g = this.g, u = this.u, v = limita(this._valor(e, e.t0 + s)), an = 480 * u, al = 170 * u, { x, y, ancla } = this._sitio(e, cam, punto, an, al, 0.5, 0.15), c0 = rgbDe(e.colorIzq || '#3fa9ff'), c1 = rgbDe(e.colorDer || '#ff7a1f'), c = mezclaRGB(c0, c1, v);
@@ -401,6 +445,8 @@ export function prepararHud(lista, T, pl) {
     if (!TIPOS_HUD.includes(e.tipo)) throw new Error(`plano ${pl.i}: infografía desconocida «${e.tipo}». Las que hay: ${TIPOS_HUD.join(', ')}`);
     if (Array.isArray(e.valores)) e = { ...e, _valores: e.valores.map((q) => ({ t: T(q.t), v: +q.v })) };
     if (Array.isArray(e.pasos)) e = { ...e, _pasos: e.pasos.map((q) => ({ texto: q.texto, t: T(q.t) })) };
+    if (e.final) e = { ...e, _final: { ...e.final, t: T(e.final.t) } };
+    if (Array.isArray(e.opciones)) e = { ...e, _opciones: e.opciones.map((q) => ({ ...q, t: q.t === undefined ? undefined : T(q.t) })), _ahora: (e.ahora || []).map((q) => ({ i: q.i, t: T(q.t) })) };
     return { ...e, t0: T(e.desde ?? e.t ?? pl.de), t1: e.hasta !== undefined ? T(e.hasta) : pl.a };
   });
 }

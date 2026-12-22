@@ -42,6 +42,7 @@ import temas as explorador
 
 BIBLIA = RAIZ / "formato" / "BIBLIA.md"
 COMO_FUNCIONA = RAIZ / "formato" / "COMO-FUNCIONA.md"
+QUE_PASARIA = RAIZ / "formato" / "QUE-PASARIA.md"
 REGISTRO = DATOS / "ideas.jsonl"
 BARAJAS = DATOS / "ideas-barajas.json"
 SEGUNDOS = 180                    # lo que se espera a una respuesta (lo normal son de 30 a 60 s; alguna se va a más de 2 min)
@@ -181,9 +182,23 @@ NICHOS = {
                  "las máquinas de descifrar y los códigos (Enigma, Bombe)", "los paracaídas, los planeadores y el material lanzado desde el aire",
                  "los jeeps, los camiones y la logística sobre ruedas", "los inventos de la Primera Guerra Mundial (el primer tanque, las máscaras de gas)",
                  "los hidroaviones y los dirigibles", "los cañones antiaéreos y los radares de la época"]),
+    # El tercer formato (el dueño, 22-12-2026), con la receta de formato/QUE-PASARIA.md
+    "simulacion": ("Militar · ¿qué pasaría si…?", "⏱️", "apuros y pruebas simulados en 3D con máquinas militares históricas: ¿saldrías "
+                   "vivo?, ¿aguantaría?, ¿cuál llega?",
+                   "por qué lo que harías por instinto es justo lo que no funciona, y la física que decide",
+                   ["quedarse atrapado dentro de una máquina (tanque, submarino, avión, búnker)", "el agua: hundirse, flotar, salir",
+                    "el hielo y el frío extremo", "el barro, la nieve y la arena: quién se hunde y quién no",
+                    "caer desde muy alto y frenar", "la velocidad: quién escapa de algo que le persigue (una avalancha, una ola, una presa rota)",
+                    "el peso: puentes, techos y suelos que aguantan o no", "el calor, el fuego y el humo, vistos desde fuera",
+                    "la falta de aire y la altura", "el ruido, la vibración y las fuerzas G", "chocar: contra un árbol, un muro, otro vehículo",
+                    "empujar, arrastrar y remolcar: quién puede con qué", "ver y esconderse: a qué distancia te encuentran",
+                    "frenar a tiempo: distancias y pendientes", "quedarse sin motor, sin luz o sin radio en el peor sitio",
+                    "subir y bajar: rampas, escalones, zanjas y taludes", "lo muy pequeño contra lo muy grande",
+                    "el equilibrio: volcar, cabecear y quedarse colgando", "las tormentas, las olas y el viento",
+                    "los paracaídas, los planeadores y saltar de un avión", "llegar antes de que se acabe algo (combustible, luz, marea)"]),
 }
 # El formato de cada nicho: si no está aquí, «historia» (formato/BIBLIA.md). El panel lo pasa al encargo (--formato).
-FORMATO_NICHO = {"militar": "como-funciona"}
+FORMATO_NICHO = {"militar": "como-funciona", "simulacion": "que-pasaria"}
 # El nicho «sorpresa» solo sale de los del formato de siempre: uno de otro formato se elige a propósito
 SORPRESA = [k for k in NICHOS if k not in FORMATO_NICHO]
 # Un empujón para que dos ideas seguidas no salgan del mismo sitio ni con la misma clase de protagonista. Todos caben en
@@ -205,6 +220,10 @@ ANGULOS_MAQUINA = ["alemana", "soviética", "estadounidense", "británica", "fra
                    "de antes de 1914", "de la posguerra (1945-1960)", "un prototipo o una rareza que se fabricó poco",
                    "del mar", "del aire", "de tierra"]
 
+# y los de «que-pasaria»: la forma (§ 2 de su biblia)
+ANGULOS_SIMULA = ["un apuro en segunda persona (tú estás dentro)", "una escalera: la misma prueba con tres o cuatro cada vez mejores",
+                  "una apuesta: tres opciones, A, B y C, y gana la que casi nadie elegiría"]
+
 _cerrojo = threading.Semaphore(4)          # cuatro a la vez; las demás esperan su turno (cada una es un CLI de Claude)
 _cerrojo_barajas = threading.Lock()
 _cerrojo_registro = threading.Lock()
@@ -225,7 +244,7 @@ def formato_por_nombre(nombre: str) -> str:
 
 def _receta(nicho: str = "") -> str:
     """§ 3.1 y § 3.2 de la biblia del formato del nicho, sin lo que apunta al material de estudio privado."""
-    biblia = COMO_FUNCIONA if FORMATO_NICHO.get(nicho) == "como-funciona" else BIBLIA
+    biblia = {"como-funciona": COMO_FUNCIONA, "que-pasaria": QUE_PASARIA}.get(FORMATO_NICHO.get(nicho), BIBLIA)
     texto = biblia.read_text(encoding="utf-8") if biblia.is_file() else ""
     m = re.search(r"### 3\.1.*?(?=### 3\.3)", texto, re.S)
     trozo = m.group(0) if m else ""
@@ -261,6 +280,8 @@ def _saca(baraja: str, cartas: list[str]) -> str:
 def _angulos(nicho: str) -> list[str]:
     if FORMATO_NICHO.get(nicho) == "como-funciona":
         return ANGULOS_MAQUINA
+    if FORMATO_NICHO.get(nicho) == "que-pasaria":
+        return ANGULOS_SIMULA
     return ANGULOS + (ANGULOS_ANTIGUOS if nicho in CON_PASADO else [])
 
 
@@ -466,8 +487,62 @@ mecanismo: (la pieza o el principio que lo resuelve, en menos de 7 palabras)
 primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 palabras)"""
 
 
+def _prompt_simula(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, numero: int,
+                   repetida: dict | None = None, pista: dict | None = None) -> str:
+    """El encargo del formato «que-pasaria» (formato/QUE-PASARIA.md): un apuro o una prueba, su número y lo que da la vuelta."""
+    nombre, _, deque, se_lleva, _temas = NICHOS[nicho]
+    lengua = IDIOMAS.get(idioma, {}).get("guion") or "inglés americano"
+    otra_vez = ""
+    if repetida:
+        otra_vez = (f"\nLa que acabas de proponer ({repetida.get('protagonista') or 'esa'}: {repetida.get('suceso') or ''}) "
+                    "ya está hecha: tiene que ser otro apuro u otra prueba.\n")
+    return f"""Propón UNA idea para un short de unos 33 segundos que es una simulación en 3D, para un canal de «{nombre}» ({deque}).
+
+La situación se inventa («what if»); la física, las medidas y las máquinas son de verdad. Quien lo vea tiene que llevarse {se_lleva}.
+
+Hoy toca «{tema}», y la forma: {angulo}. Si el tema no da para esa forma, cambia el tema antes que la forma.
+{_pista_texto(pista)}
+Tiene que poder calcularse con datos públicos (dos fuentes) y entenderlo alguien que no sabe nada de tanques. Límites, sin
+excepción: nadie muere ni sufre en pantalla; nada que se pueda imitar en casa; nada de munición, espoletas, minas ni explosivos por
+dentro ni de cómo hacer más daño; nada de guerras de hoy; sin glorificar a un bando.
+
+La receta del formato:
+
+<receta>
+{_receta(nicho)}
+</receta>
+
+Estas ya están hechas. No repitas ninguna:
+{_hechas(hist, nicho)}
+{otra_vez}
+{PRIMER_PLANO}
+
+Cómo se elige, para que no salga siempre la primera que viene a la cabeza:
+1. Apunta {CANDIDATAS} candidatas distintas entre sí, una por línea y en menos de 15 palabras: el apuro o la prueba, y el número que
+   se mueve. Las {CANDIDATAS} tienen que cumplir las cuatro cosas de la receta.
+2. Desarrolla la número {numero}. Si al escribirla ves que le falta alguna, que pisa los límites o que no estás seguro de la física,
+   pasa a la siguiente de la lista.
+
+Escribe en {lengua}. Devuelve exactamente estos tres bloques, con sus tres etiquetas tal cual, sin markdown y sin explicar
+lo que haces:
+
+CANDIDATAS
+(las {CANDIDATAS}, numeradas)
+IDEA
+(sin título y sin comillas: primero la primera frase del vídeo, de 4 a 9 palabras; luego, en un solo párrafo de 3 a 5 frases: la
+forma, el número que está siempre en pantalla y de cuánto a cuánto va, lo que haría cualquiera y por qué falla, la salida o el orden
+de las pruebas y quién gana, y lo que nadie espera al final. Como mucho 110 palabras)
+FICHA
+protagonista: (la máquina o el sitio, con su modelo)
+suceso: (el apuro o la prueba, en menos de 14 palabras)
+mecanismo: (la física que decide, en menos de 7 palabras)
+primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 palabras)"""
+
+
 def _prompt(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, numero: int, repetida: dict | None = None,
             pista: dict | None = None) -> str:
+    if FORMATO_NICHO.get(nicho) == "que-pasaria":
+        return _prompt_simula(nicho, idioma, hist, tema, angulo, numero, repetida, pista)
     if FORMATO_NICHO.get(nicho) == "como-funciona":
         return _prompt_maquina(nicho, idioma, hist, tema, angulo, numero, repetida, pista)
     nombre, _, deque, se_lleva, _temas = NICHOS[nicho]
@@ -637,7 +712,7 @@ def genera(cuenta: Path | None, claude: str | None, entorno: dict, nicho: str, i
         while True:
             intentos += 1
             limite = SEGUNDOS if intentos == 1 else max(60.0, TOPE_TOTAL - (time.time() - t0))
-            sistema = {"sistema": SISTEMA_MAQUINA} if FORMATO_NICHO.get(nicho) == "como-funciona" else {}
+            sistema = {"sistema": SISTEMA_MAQUINA} if nicho in FORMATO_NICHO else {}
             texto, d = _llama(claude, modelo, entorno, _prompt(nicho, idioma, _historia(evitar), tema, angulo, numero, repetida, pista),
                               limite, **sistema)
             coste += float(d.get("total_cost_usd") or 0)

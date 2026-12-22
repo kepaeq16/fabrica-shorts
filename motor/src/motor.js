@@ -226,7 +226,7 @@ class Corto {
       };
     });
     // un instrumento que mide lo mismo en dos planos seguidos se queda puesto: ni se va ni vuelve a entrar en el corte
-    const idHud = (e) => (['termometro', 'medidor', 'barra', 'contador', 'pasos'].includes(e.tipo) ? e.tipo + '|' + (e.titulo || e.antes || '') : null);
+    const idHud = (e) => (['termometro', 'medidor', 'barra', 'contador', 'pasos', 'vivo', 'opciones'].includes(e.tipo) ? e.tipo + '|' + (e.titulo || e.antes || '') : null);
     for (let i = 1; i < this.planos.length; i++) for (const e of this.planos[i].hud) {
       const id = idHud(e), v = id && this.planos[i - 1].hud.find((x) => idHud(x) === id && x.t1 >= this.planos[i].de - 0.06);
       if (v && e.t0 <= this.planos[i].de + 0.06) { v.sigue = true; e.viene = true; }

@@ -13,7 +13,7 @@ es `V/escena/`.
 
 ## Antes de escribir
 
-0. **Si `formato` en `V/encargo.json` es `como-funciona`**, el vídeo va en el **modo realista** (`motor/API.md` § 15): luces
+0. **Si `formato` en `V/encargo.json` es `como-funciona` o `que-pasaria`**, el vídeo va en el **modo realista** (`motor/API.md` § 15): luces
    `campo` (la de por defecto), `mar`, `dorado`, `ruinas`, `diorama`, `nublado` y, solo para cortes y fichas, `estudio`
    (fondo de color, `suelo: '#2a3340'`); la máquina es la pieza `modelo` con el `.glb` que ya está en
    `V/escena/modelos/` (no la construyas con cajas ni bajes otra); la gente, `maniqui`; los alrededores, el kit «guerra»

@@ -135,6 +135,9 @@ comprueba("«sorpresa» pasa por todos los nichos del formato de siempre", visto
 comprueba("y nunca por uno de otro formato (el militar se elige a propósito)", not vistos & set(ideas.FORMATO_NICHO), vistos)
 comprueba("el nicho militar va con el formato «como-funciona»",
           ideas.formato_por_nombre(ideas.NICHOS["militar"][0]) == "como-funciona" and ideas.formato_por_nombre("Animales") == "historia")
+comprueba("y el de las simulaciones, con «que-pasaria», su receta y su forma",
+          ideas.formato_por_nombre(ideas.NICHOS["simulacion"][0]) == "que-pasaria" and "El instinto falla" in ideas._receta("simulacion")
+          and "IDEA" in ideas._prompt("simulacion", "en", [], "el agua", ideas.ANGULOS_SIMULA[0], 2))
 
 print("\n" + ("TODO BIEN" if not fallos else f"{len(fallos)} FALLOS: " + "; ".join(fallos)))
 sys.exit(1 if fallos else 0)

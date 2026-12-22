@@ -399,7 +399,7 @@ Se regeneran con `node herramientas/catalogo.mjs` (en la carpeta del motor).
 - **Texturas** `tex.*` (23): sillares, ladrillo, tablones, madera, tejas, paja, enlucido, hierba, tierra, adoquin, baldosa, chapa, hormigon, papel, marmol, agua, roca, tela, alfombra, pantalla, cartel, estandarte, cuadro
 - **Fondos** (7): montanas, colinas, bosque, ciudad, muralla, pueblo, dunas
 
-### Catálogo del kit (179 piezas)
+### Catálogo del kit (180 piezas)
 
 Cada línea: **nombre** — qué es y cómo va colocada · `opciones con su valor por defecto`. Además, todas aceptan `en`, `gira`, `escala`, `id` y las repeticiones.
 
@@ -582,7 +582,7 @@ Cada línea: **nombre** — qué es y cómo va colocada · `opciones con su valo
 - **muro_ruina** — Muro de ladrillo roto (6 × 4 m, 0,4 de grueso) con el borde de arriba mellado y huecos de ventana. A lo largo de X. `ventanas`: cuántas; `roto`: 0..1 (cuánto le falta arriba); `color` del ladrillo. · `ancho: 6, alto: 4, grosor: 0.4, ventanas: 2, roto: 0.5, color: "#9a5a44", semilla: 1`
 - **sacos** — Parapeto de sacos terreros a lo largo de X (3 m de largo, 3 filas al tresbolillo, 0,75 m de alto). `largo`, `filas`, `curva` (grados de curvatura). · `largo: 3, filas: 3, color: "#a3916b", curva: 0, semilla: 4`
 
-#### Detalle (para `detalle: true`) (16)
+#### Detalle (para `detalle: true`) (17)
 
 - **abeto** — Abeto frondoso (7 m): siete faldas de ramas dentadas que caen, tronco y ramas secas abajo. Con `manto: "nieve"` se nieva solo. `semilla` lo cambia; `calvo` 0..1 le quita ramas de abajo. · `alto: 7, color: "#2f6b45", semilla: 1, calvo: 0.2`
 - **arbol_frondoso** — Árbol de hoja (6 m): tronco que se abre en ramas y copa de muchas bolas de hojas facetadas, claras arriba y oscuras abajo. `color`, `semilla`; `pelado: true` lo deja sin hojas (invierno o guerra). · `alto: 6, color: "#5b9a35", tronco: "#6b4f3a", semilla: 1, pelado: false`
@@ -593,11 +593,12 @@ Cada línea: **nombre** — qué es y cómo va colocada · `opciones con su valo
 - **fogata** — Hoguera (0,9 m) en un corro de piedras: troncos cruzados, brasas, llamas que se mueven y luz que parpadea. `olla: true` le cuelga una olla. · `olla: false, luz: true`
 - **helecho** — Arbusto bajo de ramas arqueadas (0,8 m) para el pie de los árboles; se mueve con el viento. `seco: true` lo pone marrón. · `alto: 0.8, seco: false, semilla: 1`
 - **manguera** — Manguera corrugada por `puntos` ([[x, y, z], …], de donde sale a donde llega) en la que SE VE circular lo que lleva: bandas que corren hacia el final (`corre`, m/s; 0 las quita) y, desde `alFotograma`, `piezas.roja.userData.fluye({ pulsos: [0.3], frente: 0.6, color2: "#ff6a2a" })`: cada pulso (0..1, dónde va) es un bulto que brilla y viaja como un trago; hasta `frente` la manguera toma `color2` (se calienta, se llena). `color`, `radio` (0,07), `brillo` (color del pulso), `bulto` (0,55), `anillos` por metro (22), `bocas` (acoples en las puntas). · `puntos: [[-1.5,0.1,0],[0,0.6,0.3],[1.5,0.1,0]], radio: 0.07, color: "#e8542a", brillo: null, bulto: 0.55, anillos: 22, corre: 0.7, bocas: true`
+- **manos_yo** — Tus manos en primera persona: dos antebrazos que entran por abajo, pegados a la cámara. En `alFotograma(s, { t, camara, piezas })`: `piezas.yo.userData.pon(camara, t, "empuja")`. Gestos: reposo, empuja (las palmas contra lo de delante), golpea (puñetazos, uno y otro), agarra (dos puños cerrados: un asa, un volante), tiembla, nada (aparta el agua) y arriba (alcanza lo de encima). Opciones: `{ fuerza: 0..1, i: [x, y, z], d: [x, y, z] }` lleva cada mano a un punto del plató, y `puno: 0..1` cierra los dedos. La cámara del plano, a la altura de los ojos y con `fov` 60 a 75. Fuera de ese plano no se ve (se esconde sola si no la llamas). · `manga: "#6d7150", guante: "#8f6d47", piel: "#e8b48f", guantes: true`
 - **mata** — Mata de hierba que mueve el viento (0,45 m; con `dispersa` se siembran cientos y se pintan de una vez). `tipo`: "verde", "seca" (paja, para nieve, arena u otoño), "alta" (0,9 m) o "flores". · `tipo: "verde", alto: null, ancho: 0.5, n: 26, semilla: 1`
 - **oceano** — Mar con olas de verdad (400 m a la redonda, y = 0 el nivel medio): crestas de espuma, brillo del sol y reflejo del cielo. Ponlo con `suelo: false`. `oleaje`: altura de las olas en metros de valle a cresta (0,2 un lago, 0,9 mar abierto, 2 temporal), `rumbo` (grados: hacia dónde van), `color` y `claro` (el fondo y la luz que atraviesa la cresta), `espuma` 0..1. **Lo que flota**: en `alFotograma`, `const a = piezas.mar.userData.agua(x, z, t)` da `{ y, gira: [rx, 0, rz] }`. **Lo que cae**: `piezas.mar.userData.ondas([{ en: [x, z], t: 2.1, fuerza: 1 }], t)` abre anillos desde ese instante (y encima, la partícula `salpicadura`, en el mismo sitio y momento). `estela: { en: [x, z], rumbo, largo, ancho }` en esa misma llamada pinta la espuma que deja un barco. · `oleaje: 0.8, rumbo: 0, color: "#075a8c", claro: "#37c6c2", espuma: 0.6, velocidad: 1, zona: 26`
 - **piedras** — Grupo de piedras medio enterradas (`ancho` 1,6 m; de 5 a 9, una grande): facetadas y con canto. Con `dispersa` llenan un suelo. · `ancho: 1.6, color: "#8d8a86", semilla: 1, n: 7`
 - **postes** — Línea de telégrafo: `n` postes de 6 m cada `cada` m a lo largo de X, con crucetas, aisladores y cables que cuelgan. Da profundidad a un fondo. · `n: 4, cada: 14, alto: 6`
-- **soldado** — Soldadito (1,75 m, cabezón, redondeado) que se mueve solo; aguanta un primer plano: parpadea, mira y pone caras. `cara`: neutra, feliz, sorpresa, esfuerzo, frio, triste, enfado o dormido (sin ella, la de su acción); para cambiarla en una palabra, en `alFotograma`: `piezas.ana.userData.cara("sorpresa")` y `piezas.ana.userData.mira(x, y)` (−1..1: hacia dónde miran los ojos). Mira a +Z. `accion`: quieto, vigila, camina, martillea, carga (una caja), frota (se calienta las manos), senala, agachado, celebra (salta con los brazos en alto), empuja (algo muy pesado, los pies patinan), tirita o saluda. **Manos que llegan**: en `alFotograma`, `piezas.ana.userData.agarra({ i: [x, y, z], d: [x, y, z] })` lleva cada mano a ese punto del plató (inclina el cuerpo si no alcanza; `k` 0..1 para ir llegando; `inclina: false`); `userData.accion("celebra")` cambia lo que hace en una palabra. `recorre: [dx, dz]` (con camina o carga) va y vuelve hasta ese punto a `velocidad` m/s. `gorro`: "casco", "gorra", "lana"; `color` del uniforme, `abrigo: true`, `vaho: true` (aliento de frío), `fase` para que no vayan todos a una. · `accion: "quieto", cara: null, recorre: null, velocidad: 1.1, gorro: "casco", color: "#6d7150", piel: "#e8b48f", abrigo: false, bufanda: null, vaho: false, fase: 0`
+- **soldado** — Soldadito (1,75 m, cabezón, redondeado) que se mueve solo; aguanta un primer plano: parpadea, mira y pone caras. `cara`: neutra, feliz, sorpresa, esfuerzo, frio, triste, enfado, susto, sin_aire (mofletes llenos) o dormido (sin ella, la de su acción); para cambiarla en una palabra, en `alFotograma`: `piezas.ana.userData.cara("sorpresa")` y `piezas.ana.userData.mira(x, y)` (−1..1: hacia dónde miran los ojos). Mira a +Z. `accion`: quieto, vigila, camina, martillea, carga (una caja), frota (se calienta las manos), senala, agachado, celebra (salta con los brazos en alto), empuja (algo muy pesado, los pies patinan), tirita, saluda, corre, trepa (una escala), nada (a crol, tumbado), bucea (de pie en el agua, sin aire), golpea (aporrea lo de encima), aguanta (un peso en las manos), se_cubre, agita (pánico), tira (de una palanca), piensa, y dos de una vez: cae (de espaldas) y despega (lo lanza una onda; `userData.accion("despega", t0)` con el segundo en que empieza, y tú mueves la pieza). **Manos que llegan**: en `alFotograma`, `piezas.ana.userData.agarra({ i: [x, y, z], d: [x, y, z] })` lleva cada mano a ese punto del plató (inclina el cuerpo si no alcanza; `k` 0..1 para ir llegando; `inclina: false`); `userData.accion("celebra")` cambia lo que hace en una palabra. `recorre: [dx, dz]` (con camina o carga) va y vuelve hasta ese punto a `velocidad` m/s. `gorro`: "casco", "gorra", "lana"; `color` del uniforme, `abrigo: true`, `vaho: true` (aliento de frío), `fase` para que no vayan todos a una. · `accion: "quieto", cara: null, recorre: null, velocidad: 1.1, gorro: "casco", color: "#6d7150", piel: "#e8b48f", abrigo: false, bufanda: null, vaho: false, fase: 0`
 - **tienda_campana** — Tienda de campaña de lona a dos aguas (3 × 3,6 m, 2 de alto) con faldón, vientos, estacas y la entrada abierta hacia +Z. `color` de la lona. · `color: "#8b8557", ancho: 3, fondo: 3.6, alto: 2`
 - **valla_rota** — Valla de campo vieja (`largo` 8 m a lo largo de X): postes torcidos, travesaños con alguno caído y alambre. · `largo: 8, color: "#7d6248", semilla: 1`
 
@@ -813,3 +814,26 @@ la mitad para abajo: ponlos arriba.
 | `contador` | cifra que cuenta y salta: «LAP 3» | `antes: 'Lap'`, `unidad`, `titulo`, `decimales` |
 | `barra` | de un extremo a otro, sin cifra: «TAR» → «OIL» | `titulo`, `izq`, `der`, `valores` de 0 a 1 |
 | `pasos` | por dónde vamos: 1, 2, 3, arriba | `pasos: [{ texto: 'Connect', t: 'p26' }, …]` |
+
+## 18. Lo del formato «que-pasaria»
+
+| `hud` | Qué es | Lo suyo |
+|---|---|---|
+| `vivo` | el número vivo: una cifra enorme arriba, sin panel, que corre pareja entre `valores` | `titulo: 'Air left'`, `valores`, `unidad: 'FT'` o `reloj: true` (segundos → 2:12), `alerta: 20` (late en rojo de ahí para abajo; `alertaSube: true`, para arriba), `pie: 'Time-lapse 15×'` (franja amarilla), `final: { t: 'p60', texto: 'Out!', color: 'verde' }`, `y`, `tam` |
+| `opciones` | la apuesta A, B, C en tarjetas; se resuelven con ✗ o ✓ | `opciones: [{ texto: 'Truck', t: 'p20' }, { texto: 'Tank', t: 'p31', bien: true }]`, `ahora: [{ i: 0, t: 'p8' }]` (la que se prueba, en amarillo), `y` |
+
+Con el mismo `titulo` en planos seguidos, `vivo` no parpadea en el corte; y si `valores` se escribe **una vez** (una constante con todo el
+recorrido del vídeo) y se pone igual en todos los planos, el número nunca salta. `opciones`, igual: la misma constante en todos.
+
+**Tus manos** (`manos_yo`, una por plató): en el plano de primera persona, con la cámara a la altura de los ojos y `fov` de 60 a 75,
+
+```js
+alFotograma: (s, { t, camara, piezas }) => piezas.yo.userData.pon(camara, t, s < 1.2 ? 'empuja' : 'golpea', { fuerza: 1, d: [0.2, 1.9, 0] }),
+```
+
+Gestos: reposo, empuja, golpea, agarra, tiembla, nada, arriba. `i` y `d` llevan una mano a un punto del plató (una manivela, un asa).
+
+**La gente en apuros** (`soldado`): corre, trepa, nada, bucea, golpea, aguanta, se_cubre, agita, tira, piensa; y de una vez, desde su segundo:
+`piezas.ana.userData.accion('cae', t0)` y `accion('despega', t0)`: el viaje (la parábola) se lo das tú moviendo la pieza. Las caras nuevas:
+`susto` y `sin_aire`. Para la cámara lenta, una curva de tiempo propia: `const tt = t < a ? t : a + (t - a) * 0.15` y todo el plano, con `tt`.
+

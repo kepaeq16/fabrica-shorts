@@ -62,6 +62,8 @@ SEMILLAS = {
                 "weird ww2 inventions", "world war 1 weapons", "ww2 aircraft documentary", "battleship documentary"],
     "naturaleza": ["amazing animal facts", "weirdest animals on earth", "animal documentary", "strange creatures",
                    "animals with superpowers", "deep sea creatures documentary", "insect documentary", "how animals survive"],
+    "simulacion": ["what if simulation 3d military", "could you survive tank submarine", "escape sinking tank submarine ww2", "tank vs mud ice water test",
+                   "how deep can a tank go", "strongest tank test animation"],
     "guerra": ["ww2 deception tactics", "greatest military blunders", "spies of world war 2", "military history documentary"],
     "ciencia": ["science experiment that changed everything", "strange science history", "physics explained documentary"],
     "historia": ["history mysteries documentary", "weird history facts", "strangest events in history"],

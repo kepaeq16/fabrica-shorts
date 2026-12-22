@@ -43,7 +43,7 @@ for (const x of sale) console.log(`${x.t.toFixed(2).padStart(6)} s  plano ${Stri
 let hueco = 0, desde = 0, prev = 0; for (const x of sale) { if (x.t - prev > hueco) { hueco = x.t - prev; desde = prev; } prev = x.t; }
 console.log(`${sale.length} cosas; el rato más largo sin que pase nada: ${hueco.toFixed(2)} s (desde ${desde.toFixed(2)})`);
 // Lo que la casa pide de los rótulos y de los planos (formato/DETALLE.md §§ 9 y 10), medido: sale con ⚠ y se arregla antes del render
-const fin = W.length ? W[W.length - 1].fin + 0.4 : 0, INSTR = ['termometro', 'medidor', 'barra', 'contador', 'pasos'], TEXTO = ['etiqueta', 'dato', 'aviso', 'ficha', 'cota'];
+const fin = W.length ? W[W.length - 1].fin + 0.4 : 0, INSTR = ['termometro', 'medidor', 'barra', 'contador', 'pasos', 'vivo', 'opciones'], TEXTO = ['etiqueta', 'dato', 'aviso', 'ficha', 'cota'];
 const limpia = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((x) => x.length > 2);
 const vistos = new Map(), avisos = [];
 planos.forEach(({ p, de }, i) => {
@@ -59,7 +59,7 @@ const rot = [...vistos.values()].filter((v) => TEXTO.includes(v.tipo) && v.tx);
 for (const v of vistos.values()) {
   const d = v.t1 - v.t0, que = `«${v.tx || v.tipo}» (plano ${v.plano}, ${v.t0.toFixed(1)} s)`;
   if (d < 1.2) avisos.push(`${que} está ${d.toFixed(1)} s en pantalla: no se lee. Desde antes, más rato, o fuera`);
-  if (v.t0 < 1.9) avisos.push(`${que} sale en los dos primeros segundos: van limpios`);
+  if (v.t0 < 1.9 && v.tipo !== 'vivo') avisos.push(`${que} sale en los dos primeros segundos: van limpios`);
   const pal = limpia(v.tx), dice = new Set(W.filter((w) => w.ini > v.t0 - 1.2 && w.ini < v.t1 + 0.3).flatMap((w) => limpia(w.texto)));
   if (TEXTO.includes(v.tipo) && pal.length && !/\d/.test(v.tx) && pal.every((x) => dice.has(x))) avisos.push(`${que} repite lo que dice la voz: no enseña nada`);
 }

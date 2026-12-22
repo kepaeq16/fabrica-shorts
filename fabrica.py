@@ -2,7 +2,7 @@
 
     python fabrica.py nuevo <nombre> --idioma es-ES|es-MX|en --nicho "<de qué>" [--idea "<la idea>"] [--fuente <url o fichero>]
                                      [--duracion 58] [--voz <nombre>] [--modelo claude-fable-5-2|claude-opus-5-6|claude-opus-5-5]
-                                     [--formato historia|como-funciona]
+                                     [--formato historia|como-funciona|que-pasaria]
         crea videos/<nombre>/ con su encargo y su escena (una copia del motor y la plantilla). El modelo queda en el encargo:
         el vídeo entero (subagentes incluidos) se hace con él, y quien lo retome sigue con el mismo
     python fabrica.py producir <nombre> [--modelo <el del encargo>] [--esfuerzo high] [--cuenta <carpeta>] [--max-min 300]
@@ -73,6 +73,8 @@ MODELOS = {"claude-fable-5-2": "Fable 5.2", "claude-opus-5-6": "Opus 5.6", "clau
 FORMATOS = {
     "historia": {"nombre": "Historia con un giro", "biblia": "formato/BIBLIA.md", "duracion": 58, "tope": 59.5},
     "como-funciona": {"nombre": "Cómo funciona", "biblia": "formato/COMO-FUNCIONA.md", "duracion": 33, "tope": 40.0},
+    # el tercero (el dueño, 22-12-2026: «different formats… a type of quiz»): un apuro o una prueba simulados, con un número vivo
+    "que-pasaria": {"nombre": "¿Qué pasaría si…?", "biblia": "formato/QUE-PASARIA.md", "duracion": 33, "tope": 40.0},
 }
 FORMATO = "historia"
 
