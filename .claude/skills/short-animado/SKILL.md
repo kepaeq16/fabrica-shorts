@@ -165,6 +165,9 @@ eso se prueba **antes** de gastar en el resto. Con el guion ya verificado:
    reconoce de un vistazo (una persona, un animal, una máquina entera o un objeto corriente) **haciendo** lo imposible, ya
    empezado en el fotograma 0. Una pieza suelta que nadie sabe qué es no vale por muy cerca que esté (la arandela del
    Spitfire: 59,8 %), ni la cosa quieta o lejos (el cohete: 56 %), ni gente de espaldas (el Tiger: 46 %).
+   **Lo raro, grande desde el fotograma 0**: la pieza que hace lo imposible (el tambor de cadenas, el barril que bota) ocupa un tercio
+   del cuadro o más, y su acción cae por encima de la franja del subtítulo. A los dos primeros vídeos con este paso (la Crab, la bomba
+   que bota) los tres críticos les mandaron rehacer justo esto cuando ya estaba todo montado: mídelo en la foto antes de puntuar.
    **Al menos uno va sin rótulo ni infografía** en esos dos segundos: el jurado dice una y otra vez que las etiquetas «suenan
    a lección», aunque la biblia de `como-funciona` las pida en el primer fotograma. Aquí manda la prueba.
 2. **Monta cada uno como una miniescena** en `V/arranques/a1/`, `a2/`…: una copia de `V/escena/` con un solo plató (lo justo
