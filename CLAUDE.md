@@ -10,6 +10,7 @@ enlace o solo un nicho. El cerebro corre aquí (y cabrá en una VPS sin tarjeta)
 | Lo que hace que el formato funcione: guion, imagen, sonido, y la lista de comprobación | `formato/BIBLIA.md` (la historia con un giro, el de siempre) |
 | El segundo formato: cómo funciona una máquina (el nicho militar, en inglés); el `formato` del encargo dice cuál vale | `formato/COMO-FUNCIONA.md` |
 | El tercer formato: ¿qué pasaría si…? (un apuro, una escalera de pruebas o una apuesta A/B/C, con un número vivo) | `formato/QUE-PASARIA.md` |
+| El vídeo largo en horizontal, en pruebas (`python fabrica.py remasteriza <vídeo> <nuevo> --horizontal`, una muestra de 60 a 90 s) | `formato/LARGO.md` |
 | Los planos de la máquina en Blender (bosque, oruga, rayos X), el soldadito y cómo se renderizan en una máquina alquilada | `formato/BLENDER.md`, `blender/` (`python blender/lanzar.py`) |
 | El detalle alto: escenas llenas, materiales con desgaste y más movimiento, sin salir del dibujo (`detalle` en el encargo); y rehacer un vídeo con él (`python fabrica.py remasteriza <vídeo> <nuevo>`) | `formato/DETALLE.md` |
 | Si tienes material de estudio propio (ganchos, transcripciones, fotogramas; no viene en el repositorio): se estudia, no se copia | `formato/referencias/` |
@@ -36,7 +37,7 @@ enlace o solo un nicho. El cerebro corre aquí (y cabrá en una VPS sin tarjeta)
   repaso` cada 5 minutos, que destruye lo que se ha quedado sin dueño).
 - **Aquí el intérprete es `python`** (en Windows `python3` no ejecuta nada), y las órdenes se lanzan desde la raíz de la fábrica.
 - La música y los efectos piden atribución: va en la descripción (`renders/descripcion.txt`), nunca en el vídeo.
-- **Ningún vídeo llega a 60 s** (tope de 59,5 s en su `encargo.json`; 40 s en «como-funciona» y 46 en «que-pasaria»), para poder publicarse en todas las plataformas. Lo
+- **Ningún vídeo llega a 60 s** (tope de 59,5 s en su `encargo.json`; 40 s en «como-funciona» y 46 en «que-pasaria»; los horizontales de `formato/LARGO.md`, aparte), para poder publicarse en todas las plataformas. Lo
   hacen cumplir la voz (`voz.py`), la mezcla y el control de calidad.
 - **Los modelos, a elegir por vídeo** en el panel: Opus 5.6 (por defecto: rinde más con el mismo plan; Opus 5.5 sigue para comparar) y Fable 5.2 (la
   mejor calidad medida). El modelo va en el `encargo.json` (`fabrica.py nuevo --modelo`) y el vídeo entero se

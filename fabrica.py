@@ -19,6 +19,7 @@
     python fabrica.py remasteriza <vídeo> <nuevo> [--modelo …] [--vida]
         rehace la imagen de un vídeo terminado con el detalle alto (formato/DETALLE.md): mismo guion y misma voz, en otra carpeta. Con --vida, la
         segunda pasada: el movimiento, el sonido y la información, sobre la imagen ya hecha
+        Con --horizontal, una muestra en apaisado (1920x1080) y más larga, de 60 a 90 s (formato/LARGO.md): la voz se vuelve a hacer
     python fabrica.py estado
         los vídeos y en qué punto está cada uno
     python fabrica.py seguir <nombre>
@@ -145,6 +146,7 @@ def nuevo() -> int:
                "arranques": int(_arg("--arranques", "0") or 0),
                # el detalle alto (formato/DETALLE.md): escenas llenas, materiales con desgaste, más movimiento
                "detalle": "--detalle" in sys.argv,
+               "orientacion": "horizontal" if "--horizontal" in sys.argv else "vertical",
                "creado": datetime.now().strftime("%Y-%m-%d %H:%M")}
     if encargo["modelo"] not in MODELOS:
         sys.exit(f"--modelo: {', '.join(MODELOS)}")
@@ -178,15 +180,29 @@ def remasteriza() -> int:
         if f.is_file():
             shutil.copy2(f, video / "antes" / f.name)
     e.update({"nombre": nombre, "modelo": _arg("--modelo", MODELO) or MODELO, "detalle": True, "remaster": origen.name, "arranques": 0,
-              "pase": "vida" if "--vida" in sys.argv else "imagen",      # vida: movimiento, sonido e información (DETALLE.md § 11)
+              "pase": "horizontal" if "--horizontal" in sys.argv else "vida" if "--vida" in sys.argv else "imagen",      # vida: movimiento, sonido e información (DETALLE.md § 11)
               "creado": datetime.now().strftime("%Y-%m-%d %H:%M")})
     if e["modelo"] not in MODELOS:
         sys.exit(f"--modelo: {', '.join(MODELOS)}")
+    if e["pase"] == "horizontal":
+        e.update({"orientacion": "horizontal", "duracion_objetivo": 75, "duracion_max": 92.0})
+        _apaisa(video)
+        for x in ("guion.txt", "guion.md", "voz", "sonido.json"):          # se amplían: los de antes, a la vista pero fuera de su sitio
+            if (video / x).exists():
+                (video / x).rename(video / "antes" / x)
     (video / "encargo.json").write_text(json.dumps(e, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for c in ("src", "kit", "vendor", "fuentes"):
         shutil.copytree(MOTOR / c, video / "escena" / "motor" / c, dirs_exist_ok=True)
     print(f"{video}\n  lo siguiente: python fabrica.py producir {nombre}")
     return 0
+
+
+def _apaisa(video: Path) -> None:
+    """La escena, en 1920x1080: el motor lee el tamaño del index.html y se adapta solo (formato/LARGO.md)."""
+    p = video / "escena" / "index.html"
+    s = p.read_text(encoding="utf-8")
+    s = s.replace('data-width="1080" data-height="1920"', 'data-width="1920" data-height="1080"').replace("width=1080, height=1920", "width=1920, height=1080")
+    p.write_text(s, encoding="utf-8")
 
 
 def _monta_escena(video: Path) -> bool:
@@ -205,6 +221,8 @@ def _monta_escena(video: Path) -> bool:
             shutil.copytree(MOTOR / c, escena / "motor" / c, dirs_exist_ok=True)
     if (video / "voz" / "palabras.json").is_file():
         shutil.copyfile(video / "voz" / "palabras.json", escena / "palabras.json")
+    if json.loads((video / "encargo.json").read_text(encoding="utf-8")).get("orientacion") == "horizontal":
+        _apaisa(video)
     return True
 
 
@@ -320,6 +338,16 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
                        "`sonidista` (cuando los actos estén: rehace `sonido.json` de cero), la previa, los tres críticos (diles que miren y "
                        "midan justo esto), la vuelta de pulido y el render final. En `antes/` tienes su plan, sus críticas y sus hojas (y si hay un `NOTAS-DEL-DUENO.md`, manda sobre todo lo demás). Puedes "
                        "gastar más tiempo y más máquina que en un vídeo normal."]
+    elif e.get("remaster") and e.get("pase") == "horizontal":
+        lineas += ["", f"**Es una muestra en horizontal (1920x1080) y más larga, a partir de `videos/{e['remaster']}/`** (no lo toques; al dueño le "
+                       "encanta). Quiere ver cómo serían los vídeos largos del canal. Manda `formato/LARGO.md`, entero, y debajo la biblia del "
+                       "formato. **De 60 a 90 s, un solo apuro**, completo: el guion se amplía (no se rellena) con lo que en el short no cabía: "
+                       "qué te vas a llevar, por qué el instinto falla con su prueba, un problema más por el camino, la conclusión larga. De "
+                       "170 a 215 palabras; aquí **no valen los topes de palabras ni de duración de la skill ni de la biblia**. La "
+                       "investigación ya está: lo que añadas, comprobado y apuntado (y el `verificador`). La voz se hace de nuevo, con la "
+                       "misma voz. La escena es la del original: aprovecha sus platós, piezas y personajes, **ensánchalos y vuelve a "
+                       "componer cada plano para lo ancho**; su guion, su voz y su `sonido.json` están en `antes/`: el sonido parte de ahí. Previa, críticos (diles que es un vídeo "
+                       "horizontal y largo, y que lean `formato/LARGO.md`) y render final. El primer plano no pasa por los arranques."]
     elif e.get("remaster"):
         lineas += ["", f"**Es una nueva versión de `videos/{e['remaster']}/`** (no lo toques): el dueño quiere ver cuánto se puede mejorar "
                        "la imagen con el mismo guion. **El guion, la voz (`voz/`) y sus tiempos ya están y no se cambian**: las puertas 1, "

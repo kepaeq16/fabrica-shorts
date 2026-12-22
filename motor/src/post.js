@@ -9,6 +9,7 @@
 //   - contacto: dos piezas con id distinto que se tocan;
 //   - nunca entre dos superficies de clase «suelo» (pared con suelo), ni entre «suelo» y «edificio», ni del suelo contra
 //     el cielo (horizonte). Las tarjetas no están en ese pase: no reciben tinta y tapan la que queda detrás.
+import { unidadPx } from './util.js';
 import * as THREE from './tres.js';
 import { CAPA, matTinta } from './materiales.js';
 
@@ -273,7 +274,7 @@ const F_DEVUELVE = /* glsl */ `uniform sampler2D tColor; varying vec2 vUv; void 
 export class Tuberia {
   constructor(renderer, ancho, alto, { calidad = 'alta' } = {}) {
     this.r = renderer; this.w = ancho; this.h = alto; this.calidad = calidad;
-    this.px = alto / 1920;
+    this.px = unidadPx(ancho, alto);
     const baja = calidad === 'baja';
     const HF = THREE.HalfFloatType;
     const rt = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, { type: HF, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false, ...o });

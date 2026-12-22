@@ -466,7 +466,7 @@ def fotos(proyecto: Path, destino: Path, instantes: list[float], nombre: str, en
         hechas = []
         for cruda, t in zip(crudas, instantes):       # snapshot nombra por orden: se emparejan con los instantes pedidos
             f = carpeta / f"t{t:06.2f}.jpg"
-            escala = [] if entero else ["-vf", "scale=540:960"]
+            escala = [] if entero else ["-vf", "scale=iw/2:ih/2"]
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(cruda), *escala, "-q:v", "3", str(f)], check=False)
             if f.is_file():
                 hechas.append(f)

@@ -837,3 +837,8 @@ Gestos: reposo, empuja, golpea, agarra, tiembla, nada, arriba. `i` y `d` llevan 
 `piezas.ana.userData.accion('cae', t0)` y `accion('despega', t0)`: el viaje (la parábola) se lo das tú moviendo la pieza. Las caras nuevas:
 `susto` y `sin_aire`. Para la cámara lenta, una curva de tiempo propia: `const tt = t < a ? t : a + (t - a) * 0.15` y todo el plano, con `tt`.
 
+## 19. En horizontal
+
+El motor lee el tamaño de `index.html` (`data-width="1920" data-height="1080"`) y se adapta: el `vivo`, arriba a la izquierda; subtítulos abajo, en
+trozos de frase (`subtitulos: { apaisado: { y, tam, maxPalabras } }` los cambia). `apaisado: { zoom: 0.75, sube: 0.05 }`, en `crearCorto` o en
+un plano, acerca la cámara y sube el sujeto sin tocar sus claves. Cómo se compone: `formato/LARGO.md`.

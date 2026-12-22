@@ -4,7 +4,7 @@
 // Los puntos son del mundo 3D y se proyectan con la cámara del fotograma: la infografía va pegada a la máquina.
 // Todo es función del tiempo: cada elemento entra (se dibuja) y sale solo, entre `desde` y `hasta`.
 import * as THREE from './tres.js';
-import { limita, escalon, rad } from './util.js';
+import { limita, escalon, rad, unidadPx } from './util.js';
 import { DETALLE } from './detalle.js';
 
 export const LETRA_HUD = "'Barlow Condensed', 'Arial Narrow', sans-serif";
@@ -17,7 +17,8 @@ const colorDe = (c, porDefecto) => COLORES[c] || c || porDefecto;
 export class Hud {
   constructor(lienzo, ancho, alto) {
     this.c = lienzo; this.g = lienzo.getContext('2d'); this.w = ancho; this.h = alto;
-    this.u = alto / 1920;   // unidad: px a 1920 de alto
+    this.u = unidadPx(ancho, alto);   // unidad: px a 1920 de alto
+    this.apaisado = ancho > alto; this.m = this.apaisado ? alto * 0.95 : ancho;   // `m`: el ancho que manda en lo que va de lado a lado
     this._v = new THREE.Vector3();
     this.vacio = true;
   }
@@ -82,7 +83,7 @@ export class Hud {
     const [x, y, ok] = this._p(punto(e.en), cam); if (!ok) return;
     const c = colorDe(e.color, '#ffffff'), u = this.u;
     const lado = e.lado || (x < this.w / 2 ? 'der' : 'izq');
-    let dx = (lado === 'izq' ? -1 : 1) * (e.largo ?? 0.16) * this.w;
+    let dx = (lado === 'izq' ? -1 : 1) * (e.largo ?? 0.16) * this.m;
     let dy = (e.alto ?? -0.06) * this.h;
     // que no se pise con otra: si su texto cae encima de una etiqueta ya puesta, sube o baja hasta un hueco
     const tam = (e.tam ?? 46) * u, anT = String(e.texto).length * tam * 0.52 + 24 * u, alT = tam * (e.sub ? 2.1 : 1.35);
@@ -189,7 +190,7 @@ export class Hud {
   /** Ficha técnica con corchetes: `titulo` y `lineas`, arriba (por defecto) o abajo. */
   ficha(e, { k, a }) {
     const g = this.g, u = this.u, c = colorDe(e.color, '#ffffff');
-    const y0 = (e.y ?? (e.donde === 'abajo' ? 0.8 : 0.1)) * this.h, x0 = this.w * 0.08, an = this.w * 0.84;
+    const an = this.m * 0.84, y0 = (e.y ?? (e.donde === 'abajo' ? 0.8 : 0.1)) * this.h, x0 = this.apaisado ? this.w * 0.05 : this.w * 0.08;
     const lineas = e.lineas || [], alto = (70 + lineas.length * 46) * u;
     g.globalAlpha = a * 0.55 * k; g.fillStyle = '#000000'; g.fillRect(x0, y0, an, alto);
     this._trazo(c, 3, a); const L = 34 * u * k;
@@ -215,7 +216,7 @@ export class Hud {
 
   /** La vista por la mira: todo negro salvo un círculo, retícula con marcas de distancia. */
   mira(e, { a }) {
-    const g = this.g, u = this.u, cx = this.w / 2, cy = (e.y ?? 0.42) * this.h, r = (e.radio ?? 0.44) * this.w;
+    const g = this.g, u = this.u, cx = this.w / 2, cy = (e.y ?? 0.42) * this.h, r = (e.radio ?? 0.44) * this.m;
     g.globalAlpha = a;
     g.save(); g.beginPath(); g.rect(0, 0, this.w, this.h); g.arc(cx, cy, r, 0, Math.PI * 2, true); g.fillStyle = '#000000'; g.fill('evenodd'); g.restore();
     const gr = g.createRadialGradient(cx, cy, r * 0.75, cx, cy, r); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.85)');
@@ -234,7 +235,7 @@ export class Hud {
    */
   grafica(e, { s, k, a, cam, punto }) {
     const g = this.g, u = this.u, barras = e.barras || [], n = Math.max(1, barras.length);
-    const an = (e.ancho ?? 0.8) * this.w, fila = 92 * u, alto = (112 + n * 92 + (e.nota ? 56 : 0) + 24) * u;
+    const an = (e.ancho ?? 0.8) * this.m, fila = 92 * u, alto = (112 + n * 92 + (e.nota ? 56 : 0) + 24) * u;
     const max = Math.max(...barras.map((b) => +b.valor || 0), 1);
     let x0 = (e.x ?? 0.1) * this.w, y0 = (e.y ?? 0.08) * this.h, hilo = null;
     if (e.junto) {
@@ -308,7 +309,7 @@ export class Hud {
     let x = (e.x ?? dx0) * this.w, y = (e.y ?? dy0) * this.h, ancla = null;
     if (e.en) { const [px, py, ok] = this._p(punto(e.en), cam); if (ok) { ancla = [px, py]; x = px + (e.dx ?? 0.2) * this.w; y = py + (e.dy ?? -0.12) * this.h; } }
     const m = 0.04 * this.w;
-    return { x: limita(x, m + an / 2, this.w - m - an / 2), y: limita(y, 0.055 * this.h + al / 2, 0.61 * this.h - al / 2), ancla };
+    return { x: limita(x, m + an / 2, this.w - m - an / 2), y: limita(y, 0.055 * this.h + al / 2, (this.apaisado ? 0.78 : 0.61) * this.h - al / 2), ancla };
   }
   _panel(x, y, an, al, a, c, ancla) {
     this._ocupado.push([x - an / 2, y - al / 2, x + an / 2, y + al / 2]);       // las etiquetas se apartan de los instrumentos
@@ -367,7 +368,7 @@ export class Hud {
 
   /** Por dónde vamos: `pasos: [{ texto, t }]` en una fila arriba; el de ahora se enciende y los hechos llevan su marca. */
   pasos(e, { s, k, a }) {
-    const g = this.g, u = this.u, t = e.t0 + s, L = e._pasos || [], n = L.length, y = (e.y ?? 0.085) * this.h, W = this.w * 0.92, an = W / n, x0 = this.w * 0.04;
+    const g = this.g, u = this.u, t = e.t0 + s, L = e._pasos || [], n = L.length, y = (e.y ?? 0.085) * this.h, W = this.m * 0.92, an = W / n, x0 = (this.w - W) / 2;
     this._ocupado.push([x0, y - 40 * u, x0 + W, y + 40 * u]);
     let act = -1; L.forEach((p, i) => { if (t >= p.t) act = i; });
     L.forEach((p, i) => {
@@ -385,12 +386,12 @@ export class Hud {
    */
   vivo(e, { s, k, a }) {
     const g = this.g, u = this.u, t = e.t0 + s, v = this._valor(e, t), al = e.alerta !== undefined && (e.alertaSube ? v >= e.alerta : v <= e.alerta);
-    const fin = e._final && t >= e._final.t ? e._final : null, x = this.w / 2, y = (e.y ?? 0.125) * this.h, tam = e.tam ?? 150;
+    const fin = e._final && t >= e._final.t ? e._final : null, x = (e.x ?? (this.apaisado ? 0.13 : 0.5)) * this.w, y = (e.y ?? (this.apaisado ? 0.17 : 0.125)) * this.h, tam = e.tam ?? 150;
     const n = Math.max(0, Math.round(v)), txt = fin ? String(fin.texto) : e.reloj ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : (e.decimales ? this._cifra(v, e) : Math.round(v).toLocaleString('en-US')) + (e.unidad ? ' ' + e.unidad : '');
     const c = fin ? colorDe(fin.color, COLORES.rojo) : al ? COLORES.rojo : colorDe(e.color, '#ffffff');
     const late = fin ? 1 + 0.3 * Math.exp(-(t - fin.t) * 9) : al ? 1 + 0.07 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 4)), 3) : 1;
     // el ancho se mide con la cifra más larga, para que no baile al cambiar
-    let T = tam; g.font = `800 ${T * u}px ${LETRA_HUD}`; const an = g.measureText(txt.toUpperCase()).width; if (an > this.w * 0.88) T *= (this.w * 0.88) / an;
+    let T = tam; g.font = `800 ${T * u}px ${LETRA_HUD}`; const an = g.measureText(txt.toUpperCase()).width; const cabe = 2 * Math.min(x, this.w - x) * 0.92; if (an > cabe) T *= cabe / an;
     this._ocupado.push([x - Math.max(an / 2, 230 * u), y - 130 * u, x + Math.max(an / 2, 230 * u), y + (e.pie ? 150 : 90) * u]);
     g.save(); g.translate(x, y); g.scale((0.8 + 0.2 * k) * late, (0.8 + 0.2 * k) * late); g.globalAlpha = a * k;
     const pinta = (q, yy, tt, col) => { g.font = `800 ${tt * u}px ${LETRA_HUD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = tt * 0.17 * u; g.strokeStyle = '#0a0d12'; g.strokeText(q, 0, yy); g.fillStyle = col; g.fillText(q, 0, yy); };
@@ -405,7 +406,7 @@ export class Hud {
    * (`bien: true`). `ahora: [{ i, t }]`: la que se está probando, en amarillo. `y` (0..1).
    */
   opciones(e, { s, k, a }) {
-    const g = this.g, u = this.u, t = e.t0 + s, L = e._opciones || [], n = L.length || 1, m = 0.04 * this.w, h = 20 * u, an = (this.w - 2 * m - h * (n - 1)) / n, al = 168 * u, y = (e.y ?? 0.125) * this.h;
+    const g = this.g, u = this.u, t = e.t0 + s, L = e._opciones || [], n = L.length || 1, m = (this.w - this.m * 0.92) / 2, h = 20 * u, an = (this.w - 2 * m - h * (n - 1)) / n, al = 168 * u, y = (e.y ?? 0.125) * this.h;
     let act = -1; for (const q of e._ahora || []) if (t >= q.t) act = q.i;
     this._ocupado.push([m, y - al / 2, this.w - m, y + al / 2]);
     L.forEach((o, i) => {

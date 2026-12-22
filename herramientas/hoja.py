@@ -126,17 +126,18 @@ def qa(mp4: Path) -> int:
     s = _sonda(mp4)
     fallos, avisos = [], []
     print(f"{mp4.name}: {s['ancho']}x{s['alto']} · {s['fps']} fps · {s['duracion']:.2f} s · {s['mb']} MB · audio {'sí' if s['audio'] else 'NO'}")
-    if (s["ancho"], s["alto"]) != (1080, 1920):
-        fallos.append(f"no es 1080x1920 ({s['ancho']}x{s['alto']})")
     if abs(s["fps"] - 30) > 0.01:
         fallos.append(f"no va a 30 fps ({s['fps']})")
     # el tope del vídeo (encargo.json, dos carpetas más arriba de renders/<máster>.mp4): pasarlo es un fallo, no un aviso
     encargo = mp4.resolve().parent.parent / "encargo.json"
     e = json.loads(encargo.read_text(encoding="utf-8")) if encargo.is_file() else {}
     tope = e.get("duracion_max")
+    pide = (1920, 1080) if e.get("orientacion") == "horizontal" else (1080, 1920)
+    if (s["ancho"], s["alto"]) != pide:
+        fallos.append(f"no es {pide[0]}x{pide[1]} ({s['ancho']}x{s['alto']})")
     # el formato «como-funciona» (formato/COMO-FUNCIONA.md) va de 28 a 40 s; el de siempre, de 55 a 59,5
     corto = e.get("formato") in ("como-funciona", "que-pasaria")
-    minimo, maximo = (25, 48) if corto else (45, 75)
+    minimo, maximo = (55, 420) if e.get("orientacion") == "horizontal" else (25, 48) if corto else (45, 75)
     if tope and s["duracion"] > float(tope) + 0.1:
         fallos.append(f"dura {s['duracion']:.2f} s y su tope es {float(tope):g} s")
     elif not minimo <= s["duracion"] <= maximo:

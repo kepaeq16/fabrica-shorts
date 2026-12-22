@@ -33,6 +33,8 @@ export function semillaDe(texto) {
   return (h >>> 0) % 1000003;
 }
 
+/** Cuánto mide un «px a 1920 de alto» en esta salida. En apaisado (1920x1080) la letra se lee más de lejos: va a un 70 % del lado corto. */
+export const unidadPx = (ancho, alto) => (ancho > alto ? (alto / 1080) * 0.7 : alto / 1920);
 export const limita = (x, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
 export const mezcla = (a, b, k) => a + (b - a) * k;
 export const mezcla3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];

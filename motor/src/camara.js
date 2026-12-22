@@ -116,6 +116,13 @@ export function evaluarCamara(claves, t, sujeto, aspecto) {
 }
 
 /** Aplica una pose a una PerspectiveCamera, con las sacudidas activas: [{ t, fuerza }]. */
+/** La misma historia en apaisado: `{ zoom: 0.8, sube: 0.06 }` acerca (menos de 1) y sube el sujeto en el cuadro (fracción del alto). */
+export function apaisar(p, o) {
+  if (!o || (!o.sube && (o.zoom ?? 1) === 1)) return p;
+  const f = (2 * Math.atan(Math.tan(rad(p.fov) / 2) * (o.zoom ?? 1)) * 180) / Math.PI, d = Math.hypot(p.pos[0] - p.mira[0], p.pos[1] - p.mira[1], p.pos[2] - p.mira[2]), dy = -(o.sube || 0) * 2 * d * Math.tan(rad(f) / 2);
+  return { ...p, fov: f, pos: [p.pos[0], p.pos[1] + dy, p.pos[2]], mira: [p.mira[0], p.mira[1] + dy, p.mira[2]] };
+}
+
 export function aplicarCamara(camara, p, t, sacudidas, fps, mano = 0, tSac = t) {
   let sx = 0, sy = 0, sr = 0;
   if (mano) {   // cámara en mano: un vaivén lento que no se nota, pero quita lo de «cámara de ordenador»

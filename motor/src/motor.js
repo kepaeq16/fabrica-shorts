@@ -4,7 +4,7 @@ import * as THREE from './tres.js';
 import '../kit/index.js';
 import { Plato } from './plato.js';
 import { Actor, prepararFicha, evaluarActor } from './reparto.js';
-import { prepararCamara, evaluarCamara, aplicarCamara, PLANOS } from './camara.js';
+import { prepararCamara, evaluarCamara, aplicarCamara, apaisar, PLANOS } from './camara.js';
 import { Tuberia } from './post.js';
 import { Subtitulos } from './subtitulos.js';
 import { Efectos } from './efectos.js';
@@ -307,7 +307,7 @@ class Corto {
     const o = this.obturador && pl.obturador !== undefined ? (pl.obturador ? { ...this.obturador, ...pl.obturador } : null) : this.obturador; if (!o || o.n < 2) return this._pintaInstante(pl, t, destino);
     const abre = (o.angulo ?? 180) / 360 / this.fps, cam = this.camara, plato = this.platos[pl.plato];
     // cuántos instantes: los justos para que en un barrido de cámara no se vean copias (uno por cada 5 px de recorrido)
-    const pose = (tt) => evaluarCamara(pl.camara, Math.max(0, tt), (n, x) => this._sujeto(pl, plato, n, x), this.ancho / this.alto);
+    const pose = (tt) => apaisar(evaluarCamara(pl.camara, Math.max(0, tt), (n, x) => this._sujeto(pl, plato, n, x), this.ancho / this.alto), this.ancho > this.alto && { ...(this.def.apaisado || {}), ...(pl.apaisado || {}) });
     plato.restaurar();
     const A = pose(t - abre / 2), B = pose(t + abre / 2), pA = new THREE.Vector3(...A.pos), pB = new THREE.Vector3(...B.pos), dA = new THREE.Vector3(...A.mira).sub(pA), dB = new THREE.Vector3(...B.mira).sub(pB);
     const px = ((dA.angleTo(dB) + pA.distanceTo(pB) / Math.max(1, Math.min(dA.length(), dB.length()) * 0.7)) / ((A.fov * Math.PI) / 180)) * this.alto;
@@ -332,7 +332,7 @@ class Corto {
     plato.aplicarLuz(luz);
     // cámara
     const sujeto = (n, tt) => this._sujeto(pl, plato, n, tt);
-    const pose = evaluarCamara(pl.camara, t, sujeto, aspecto);
+    const pose = apaisar(evaluarCamara(pl.camara, t, sujeto, aspecto), aspecto > 1 && { ...(this.def.apaisado || {}), ...(pl.apaisado || {}) });
     aplicarCamara(cam, pose, t, pl.sacudidas, this.fps, pl.mano ?? this.def.mano ?? 0, this._tSac ?? t);
     // actores
     for (const a of Object.values(this.reparto)) a.grupo.visible = false;

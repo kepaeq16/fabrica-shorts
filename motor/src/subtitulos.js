@@ -6,14 +6,14 @@ import { FUENTE } from './pintura.js';
 const FIN_FRASE = /[.!?…:;,)»"]$/;
 
 /** Agrupa las palabras en lo que se enseña cada vez: [{ texto, ini, fin }]. */
-export function agruparPalabras(palabras, { maxLetras = 9, maxPalabras = 3, hueco = 0.16, silencio = 0.32 } = {}) {
+export function agruparPalabras(palabras, { maxLetras = 9, maxPalabras = 3, hueco = 0.16, silencio = 0.32, frase = false } = {}) {
   const grupos = [];
   let i = 0;
   while (i < palabras.length) {
     const g = [palabras[i]]; let letras = palabras[i].texto.length;
     while (g.length < maxPalabras && i + g.length < palabras.length) {
       const ant = g[g.length - 1], sig = palabras[i + g.length];
-      const corta = sig.texto.length <= 3 || ant.texto.length <= 3;
+      const corta = frase || sig.texto.length <= 3 || ant.texto.length <= 3;
       if (!corta || letras + sig.texto.length > maxLetras || sig.ini - ant.fin > hueco || FIN_FRASE.test(ant.texto)) break;
       g.push(sig); letras += sig.texto.length;
     }
@@ -34,6 +34,8 @@ export class Subtitulos {
   constructor(lienzo, ancho, alto, palabras, o = {}) {
     this.c = lienzo; this.g = lienzo.getContext('2d'); this.w = ancho; this.h = alto;
     this.o = { activo: true, y: 0.7, tam: 0.0375, color: '#ffffff', borde: '#0b0b0d', mayusculas: false, ...o };
+    // apaisado: trozos de frase (hasta 5 palabras) abajo, como en un vídeo largo
+    if (ancho > alto) this.o = { ...this.o, y: 0.89, tam: 0.058, frase: true, maxPalabras: 5, maxLetras: 26, hueco: 0.3, ...(o.apaisado || {}) };
     this.grupos = this.o.activo ? agruparPalabras(palabras, this.o) : [];
     this.actual = -2;
   }
