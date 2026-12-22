@@ -13,6 +13,19 @@ el vídeo (todo es opcional; sin él, sale la voz sola):
      "efectos": [{"archivo": "audio/whoosh.mp3", "t": 3.21, "db": -4},
                  {"archivo": "audio/golpe.mp3", "palabra": 37, "antes": 0.05, "db": 0, "recorta": 1.2}]}
 
+Para que suene lleno (todo opcional; `formato/DETALLE.md` § 8 dice cuándo):
+
+     "variar": true,                         // un efecto repetido no suena igual dos veces (cambia un poco de tono)
+     "musica": {…, "momentos": [{"palabra": 0, "db": -2}, {"palabra": 92, "db": 3}]},      // sube y baja con la historia
+     "ambientes": [{"archivo": "audio/viento.mp3", "palabra": 0, "hasta_palabra": 38, "db": 0, "filtro": "lejos"}],
+     "silencios": [{"palabra": 95, "antes": 0.45, "dur": 0.42, "db": -22}],                // música y ambientes se callan
+     "efectos": [{…, "pan": -0.6, "tono": -3, "filtro": "dentro", "capas": [{"archivo": "audio/cola.mp3", "retraso": 0.04, "db": -5}]}]
+
+`ambientes`: el fondo de un sitio (viento, taller, un motor al ralentí), en bucle, con sus fundidos, unos 17 dB por debajo de
+la voz, y se agacha con ella. `pan`: de -1 (izquierda) a 1 (derecha), o `[de, a]` si cruza el cuadro. `tono`: en semitonos.
+`filtro`: `lejos` (sin agudos), `dentro` (dentro de una máquina: sordo y con eco corto) o `sala` (eco de nave). `capas`: el
+mismo golpe hecho de varios sonidos (el toque, el cuerpo, la cola). Los tiempos, por `palabra` o en segundos (`t`, y `hasta`).
+
 `db` es un retoque sobre el nivel de la casa (la música va unos 11 dB por debajo de la voz y se agacha un poco más cuando la
 voz habla). **Los efectos se igualan por lo fuerte que suenan**, no por su pico: su momento más fuerte (la sonoridad en
 ventanas de 400 ms) queda a -23 LUFS con `db: 0`, unos 9 dB por debajo de la voz. Igualados por el pico, los cortos y secos
@@ -41,6 +54,10 @@ import sys
 from pathlib import Path
 
 VOZ_LUFS, MUSICA_LUFS, EFECTO_M, FINAL_LUFS = -16.0, -27.0, -23.0, -14.0
+AMBIENTE_LUFS = -33.0
+FILTROS = {"lejos": "lowpass=f=1500,highpass=f=90,", "dentro": "lowpass=f=1100,aecho=0.8:0.55:23|41:0.35|0.22,",
+           "sala": "aecho=0.85:0.6:60|110|170:0.28|0.18|0.1,"}
+VARIA = [0, -1.3, 0.9, -2.2, 1.7, -0.6]                 # semitonos: la 1.ª vez que suena un efecto, la 2.ª, la 3.ª…
 COLA = 0.35
 # la voz se nivela a -26 LUFS (donde se midió la curva), sube por abajo y luego va a su nivel. Sube unos 0,9 dB en total.
 NIVELA = "compand=attacks=0.003:decays=0.06:points=-90/-90|-60/-60|-46/-32|-34/-25|-22/-20|0/-6:soft-knee=4:gain=0"
@@ -73,6 +90,55 @@ def _dur(ruta: Path) -> float:
     return float(r.stdout.strip() or 0)
 
 
+def _cuando(e: dict, palabras: list, clave: str = "") -> float | None:
+    """El segundo de algo del plan: `palabra` (con su `antes`) o `t`; con clave «hasta», `hasta_palabra` (su final) o `hasta`."""
+    if clave == "hasta":
+        if e.get("hasta_palabra") is not None:
+            return float(palabras[int(e["hasta_palabra"])]["fin"])
+        return float(e["hasta"]) if e.get("hasta") is not None else None
+    if e.get("palabra") is not None:
+        return max(0.0, palabras[int(e["palabra"])]["ini"] - float(e.get("antes") or 0))
+    return max(0.0, float(e.get("t") or 0))
+
+
+def _silencios(plan: dict, palabras: list) -> str:
+    """La orden de volumen que calla la música y los ambientes en los `silencios` (con su filo: 60 ms al irse, 30 al volver)."""
+    fs = []
+    for s in plan.get("silencios") or []:
+        a = _cuando(s, palabras) or 0.0
+        b, g = a + float(s.get("dur") or 0.4), 10 ** (float(s.get("db", -22)) / 20)
+        fs.append(f"(1-{1 - g:.4f}*clip((t-{a:.3f})/0.06,0,1)*clip(({b:.3f}-t)/0.03,0,1))")
+    return f"volume='{'*'.join(fs)}':eval=frame," if fs else ""
+
+
+def _momentos(mus: dict, palabras: list) -> str:
+    """La música que sube y baja: entre dos `momentos` va de un nivel al otro en 0,6 s, terminando en el suyo."""
+    ms = sorted((_cuando(m, palabras) or 0.0, float(m.get("db") or 0)) for m in mus.get("momentos") or [])
+    if not ms:
+        return ""
+    ex = f"{ms[0][1]:.2f}"
+    for (_, antes), (t, db) in zip(ms, ms[1:]):
+        ex += f"+({db - antes:.2f})*clip((t-{t - 0.6:.3f})/0.6,0,1)"
+    return f"volume='pow(10,({ex})/20)':eval=frame,"
+
+
+def _color(e: dict, tono: float, dur: float) -> str:
+    """Tono, filtro y sitio de un sonido."""
+    s = f"rubberband=pitch={2 ** (tono / 12):.5f}," if abs(tono) > 0.05 else ""
+    if e.get("filtro"):
+        if e["filtro"] not in FILTROS:
+            sys.exit(f"sonido.json: filtro «{e['filtro']}» (los que hay: {', '.join(FILTROS)})")
+        s += FILTROS[e["filtro"]]
+    p = e.get("pan")
+    if p:
+        a, b = (float(p[0]), float(p[1])) if isinstance(p, list) else (float(p), float(p))
+        x = f"({a:.3f}+{b - a:.3f}*clip(t/{max(dur, 0.1):.3f},0,1))"
+        # como un mando de balance: baja el lado contrario (hasta 12 dB), nunca lo apaga (en un móvil se oye en mono)
+        s += (f"channelsplit=channel_layout=stereo[@L][@R];[@L]volume='1-0.75*max({x},0)':eval=frame[@l];"
+              f"[@R]volume='1-0.75*max(-{x},0)':eval=frame[@r];[@l][@r]join=inputs=2:channel_layout=stereo,")
+    return s
+
+
 def mezcla(video: Path) -> dict:
     voz = video / "voz" / "voz.wav"
     if not voz.is_file():
@@ -89,7 +155,8 @@ def mezcla(video: Path) -> dict:
     cadena = (f"volume={NIVELA_LUFS - l_voz:.2f}dB,{NIVELA},volume={VOZ_LUFS - NIVELA_LUFS - NIVELA_SUBE:.2f}dB" if nivelar
               else f"volume={g_voz:.2f}dB")
     filtros.append(f"[0:a]aresample=48000,{cadena},acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2dB,"
-                   f"apad=whole_dur={dur:.3f},asplit=2[voz][llave]")
+                   f"apad=whole_dur={dur:.3f},asplit={2 + bool(plan.get('ambientes'))}[voz][llave]{'[llave2]' if plan.get('ambientes') else ''}")
+    calla = _silencios(plan, palabras)
     pistas.append("[voz]")
     n = 1
     mus = plan.get("musica") or {}
@@ -113,13 +180,49 @@ def mezcla(video: Path) -> dict:
         filtros.append(f"[{n}:a]aresample=48000,atrim=0:{dur:.3f},volume={g:.2f}dB,afade=t=in:d={fi},"
                        f"afade=t=out:st={max(0, dur - fo):.3f}:d={fo}[musc]")
         # la música se agacha cuando la voz habla (poco: va ya baja)
-        filtros.append("[musc][llave]sidechaincompress=threshold=0.03:ratio=3:attack=15:release=350[mus]")
+        filtros.append("[musc][llave]sidechaincompress=threshold=0.03:ratio=3:attack=15:release=350[musa]")
+        filtros.append(f"[musa]{_momentos(mus, palabras)}{calla}anull[mus]")
         pistas.append("[mus]")
         informe["musica"] = {"archivo": mus["archivo"], "db": round(g, 2)}
         n += 1
     else:
         filtros.append("[llave]anullsink")
+    # los ambientes: en bucle, cada uno en su tramo, juntos por un compresor que los agacha con la voz
+    lechos = []
+    for e in plan.get("ambientes") or []:
+        ruta = video / e["archivo"]
+        if not ruta.is_file():
+            sys.exit(f"sonido.json nombra {e['archivo']} y no está")
+        a, b = _cuando(e, palabras) or 0.0, min(_cuando(e, palabras, "hasta") or dur, dur)
+        if b - a < 0.2:
+            informe["avisos"].append(f"el ambiente {e['archivo']} no dura nada ({a:.2f} a {b:.2f} s)")
+            continue
+        largo, fi, fo = b - a, min(float(e.get("entrada") or 0.35), (b - a) / 2), min(float(e.get("salida") or 0.35), (b - a) / 2)
+        g = AMBIENTE_LUFS - _lufs(ruta) + float(e.get("db") or 0)
+        entradas += ["-stream_loop", "-1", "-i", str(ruta)]
+        filtros.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{largo:.3f},"
+                       f"{_color(e, float(e.get('tono') or 0), largo).replace('@', f'a{n}')}volume={g:.2f}dB,afade=t=in:d={fi:.3f},"
+                       f"afade=t=out:st={largo - fo:.3f}:d={fo:.3f},adelay={int(a * 1000)}:all=1[amb{n}]")
+        lechos.append(f"[amb{n}]")
+        n += 1
+    if lechos:
+        filtros.append(f"{''.join(lechos)}amix=inputs={len(lechos)}:normalize=0:dropout_transition=0,apad=whole_dur={dur:.3f}[lecho]")
+        filtros.append(f"[lecho][llave2]sidechaincompress=threshold=0.04:ratio=2:attack=20:release=300,{calla}anull[lechos]")
+        pistas.append("[lechos]")
+    elif plan.get("ambientes"):
+        filtros.append("[llave2]anullsink")
+    informe["ambientes"] = len(lechos)
+    # los golpes de varias capas, desplegados; y cuántas veces ha sonado ya cada fichero (para que no suene igual dos veces)
+    todos = []
     for e in plan.get("efectos") or []:
+        todos.append(e)
+        for c in e.get("capas") or []:
+            t0 = _cuando(e, palabras) or 0.0
+            todos.append({**{k: v for k, v in e.items() if k in ("pan", "filtro")}, **c, "palabra": None, "t": t0 + float(c.get("retraso") or 0),
+                          "db": float(e.get("db") or 0) + float(c.get("db") or 0)})
+    veces: dict = {}
+    llenos = bool(plan.get("variar"))
+    for e in todos:
         ruta = video / e["archivo"]
         if not ruta.is_file():
             sys.exit(f"sonido.json nombra {e['archivo']} y no está")
@@ -143,11 +246,25 @@ def mezcla(video: Path) -> dict:
             g = -1.0 - pico
         entradas += ["-i", str(ruta)]
         recorta = f"atrim=0:{float(e['recorta']):.3f},afade=t=out:st={max(0, float(e['recorta']) - 0.08):.3f}:d=0.08," if e.get("recorta") else ""
-        filtros.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,{recorta}volume={g:.2f}dB,"
+        vez = veces.get(ruta, 0)
+        veces[ruta] = vez + 1
+        tono = float(e["tono"]) if e.get("tono") is not None else VARIA[vez % len(VARIA)] if llenos else 0.0
+        color = _color(e, tono, float(e.get("recorta") or 0) or _dur(ruta)).replace("@", f"e{n}")
+        filtros.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,{recorta}{color}volume={g:.2f}dB,"
                        f"adelay={int(t * 1000)}:all=1[e{n}]")
         pistas.append(f"[e{n}]")
         informe["efectos"] += 1
         n += 1
+    if llenos:                                              # lo que haría que se note hecho a máquina
+        ts = sorted([0.0, *[min(_cuando(e, palabras) or 0.0, dur) for e in todos], dur])
+        a, b = max(zip(ts, ts[1:]), key=lambda x: x[1] - x[0])
+        if b - a > 1.8:
+            informe["avisos"].append(f"{b - a:.1f} s seguidos sin ningún efecto (de {a:.2f} a {b:.2f} s): ahí también se mueve algo")
+        for r, v in veces.items():
+            if v > 4:
+                informe["avisos"].append(f"{r.name} suena {v} veces: usa otro parecido en alguna")
+        if not lechos:
+            informe["avisos"].append("no hay ningún ambiente: debajo de la voz solo está la música")
     filtros.append(f"{''.join(pistas)}amix=inputs={len(pistas)}:normalize=0:dropout_transition=0,atrim=0:{dur:.3f},"
                    f"aformat=channel_layouts=stereo[out]")
     salida = video / "audio" / "mezcla.wav"

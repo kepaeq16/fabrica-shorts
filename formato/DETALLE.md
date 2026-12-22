@@ -28,7 +28,7 @@ Se enciende con `crearCorto({ estilo: 'realista', detalle: true, … })`; lo que
 - El interior (cortes, rayos X, mecanismos) es lo que más se mira: cada pieza con su grosor, su brillo y su color propio;
   detrás, no un fondo azul vacío sino el resto de la máquina en penumbra o el taller.
 
-## 3. El movimiento
+## 3. El movimiento (cuánto; el cómo, en el § 7)
 
 En cada plano se mueven **por lo menos tres cosas**, en tres profundidades distintas:
 - **lo que se explica** (la pieza, el líquido, la máquina), con peso: arranca, se pasa un poco y se asienta; tiembla si hay un
@@ -62,3 +62,64 @@ derrite, lo que golpea suelta chispas.
 3. **Rehaz los cinco de peor media** (no un retoque: otra composición, otra distancia, más capas, la pieza construida de
    nuevo si hace falta), y vuelve a puntuar. Si alguno sigue por debajo de 7, otra vez, y ya.
 4. En el `INFORME.md`: la nota de antes y de después de cada uno, y **qué le faltó al motor** para quedar mejor.
+
+## 7. La animación: que las cosas pesen
+
+Lo pidió el dueño el 22-12-2026, y es lo que más se notaba: todo se deslizaba de A a B con la misma curva suave. Con `anima`
+y `acciones` (`motor/API.md` § 17):
+
+1. **Todo golpe cae en su palabra** (el momento del choque, no el del arranque) y lleva las cuatro partes: coge impulso
+   (hacia atrás), va cada vez más deprisa, **choca**, rebota y se asienta. `con: 'golpe'` lo trae hecho.
+2. **Cada cosa se mueve según lo que pesa**: lo ligero, rápido y con muelle (`muelle`); lo pesado tarda en arrancar y se pasa un
+   poco (`pesado`); lo que cae, cae con gravedad y bota (`cae`). Nada con `suave` si pesa más de un kilo.
+3. **Lo que va detrás, llega tarde**: la manguera ondea cuando la sueltan, la lona sigue al camión, las antenas oscilan, el
+   macuto bota (`arrastra`, `retrasa`). Una fila de piezas se mueve en ola (0,04-0,06 s entre una y otra), no a la vez.
+4. **El choque se nota en lo demás**: la chapa tiembla, salta nieve o polvo, la cámara da su sacudida, el de al lado parpadea.
+5. **Una máquina en marcha nunca está quieta**: vibra (`con: 'tiembla'`), y su motor va por `motorEn`: tose, prende, se sube de
+   vueltas y cae al ralentí. Helado (`duro: true`), se le ve sufrir en cada vuelta.
+6. **La gente actúa, no posa**: antes de tirar de algo se agarra y se inclina; al soltarlo, da un paso; mira a lo que va a
+   tocar antes de tocarlo. Una acción por plano, entera: empieza, llega y reacciona.
+7. **Un plano que respira**: `mano: 0.6` en `crearCorto` (cámara en mano, casi no se nota) y, en los golpes grandes, la cámara
+   llega un pelo tarde.
+8. Se mira en ráfaga, no en fotos sueltas: `fotos.py V --de 4.2 --a 5.4 --fps 12` de **cada** acción importante. Si entre dos
+   fotos seguidas siempre hay la misma distancia, se desliza: está mal.
+
+## 8. El sonido: un sitio, no una lista de efectos
+
+La primera versión: 22 efectos de una docena de ficheros (la misma agua, tres veces), nada debajo, y el «clac» con la música encima.
+
+1. **La lista sale de la escena**: `node motor/herramientas/acciones.mjs V/escena` da, con su segundo exacto, todo lo que se
+   mueve. El `sonidista` trabaja sobre ella cuando los actos ya están montados (se hace otra pasada si cambian). **Lo que se ve
+   chocar, suena; lo que suena, se ve.** El tiempo, el de la acción (`t`), no el de la palabra más cercana.
+2. **Siempre hay un sitio debajo**: `ambientes`, uno por plató, y cambia al cambiar de plató (viento y árboles; dentro del motor,
+   sordo y con eco). Un motor en marcha es un ambiente que dura lo que se ve, no un efecto de un segundo.
+3. **Los golpes que importan, en tres capas**: el toque (metal seco), el cuerpo (grave, corto) y la cola (la chapa que vibra, el
+   eco). Los otros, uno solo y más flojos: si todo suena fuerte, nada suena fuerte.
+4. **El silencio es el mejor efecto**: 0,4 s de `silencios` justo antes del clac (y, si lo pide, antes de lo peor). Uno o dos por vídeo.
+5. **La música cuenta la historia** (`momentos`): baja mientras se explica, sube cuando va a pasar y suelta en el remate. Termina,
+   no se corta.
+6. **Cada cosa en su lado** (`pan`, de −0,7 a 0,7, y `[de, a]` si cruza el cuadro) y a su distancia (`filtro: 'lejos'`).
+7. `"variar": true`, y ningún fichero más de cuatro veces. De 28 a 45 sonidos en 35 s, contando las capas.
+8. La gente también suena: un gruñido de esfuerzo, unas botas en la nieve, un «brr». Sin palabras.
+
+## 9. La información: que se aprenda algo que la voz no dice
+
+Un rótulo que repite la voz («STUCK», «HOT IN») no informa. Lo que sí:
+
+1. **Cada paso del mecanismo lleva su medida**, y se ve cambiar: temperatura (`termometro`), vueltas o presión (`medidor`), espeso
+   o fluido (`barra`), veces (`contador`). Es lo que convierte «se calienta» en «de −25 a 60 °C». Las cifras salen de
+   `investigacion.md`; si una es una estimación, se dice en la descripción, y si no hay fuente, se usa `barra` (sin número).
+2. **Por dónde vamos**: `pasos` arriba con los tres o cuatro del mecanismo, desde que empieza (nunca antes del segundo 2,5).
+3. **Lo que se compara, junto**: el que funciona y el que no, a la vez en el cuadro o con el mismo encuadre.
+4. **Un dato que sorprenda** que no está en el guion, donde la voz deja un hueco: lo que pesa, lo que tardaba, cuántos había.
+5. **Cuánto**: un instrumento y una etiqueta a la vez, como mucho (los `pasos` no cuentan); cada cosa en pantalla 1,5 s o más; en
+   todo el vídeo, de 4 a 7 datos. Más texto no es más información: el KV-2 (52 s, el más cargado) fue el que menos se vio.
+6. Un instrumento **se queda en su sitio** de un plano a otro mientras mida lo mismo: el ojo lo busca allí. Y se mueve con lo que pasa:
+   si el motor tose, la aguja salta.
+7. Los dos primeros segundos, limpios.
+
+## 10. La segunda pasada (`"pase": "vida"` en el encargo)
+
+La imagen ya está hecha: se rehacen el movimiento (§ 7), el sonido (§ 8) y la información (§ 9), y se deja todo lo demás. Antes de
+tocar, `V/vida.md`: plano por plano, qué se mueve ahora y cómo se va a mover, qué se oye y qué se aprende. Al acabar, en el
+`INFORME.md`, lo mismo con lo que ha quedado, y qué le faltó al motor.

@@ -116,8 +116,11 @@ export function evaluarCamara(claves, t, sujeto, aspecto) {
 }
 
 /** Aplica una pose a una PerspectiveCamera, con las sacudidas activas: [{ t, fuerza }]. */
-export function aplicarCamara(camara, p, t, sacudidas, fps) {
+export function aplicarCamara(camara, p, t, sacudidas, fps, mano = 0) {
   let sx = 0, sy = 0, sr = 0;
+  if (mano) {   // cámara en mano: un vaivén lento que no se nota, pero quita lo de «cámara de ordenador»
+    sx += mano * 0.018 * (Math.sin(t * 1.9) + 0.6 * Math.sin(t * 3.1 + 1.3)); sy += mano * 0.014 * (Math.sin(t * 2.3 + 0.7) + 0.5 * Math.sin(t * 4.3)); sr += mano * 0.28 * Math.sin(t * 1.3 + 2);
+  }
   for (const s of sacudidas || []) {
     const f = Math.floor((t - s.t) * fps + 1e-6);
     if (f < 0 || f >= 8) continue;

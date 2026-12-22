@@ -8,7 +8,7 @@ import { limita, escalon, rad } from './util.js';
 
 export const LETRA_HUD = "'Barlow Condensed', 'Arial Narrow', sans-serif";
 const COLORES = { blanco: '#ffffff', amarillo: '#ffd23f', rojo: '#ff3b30', cian: '#3fd8ff', verde: '#5cf28a', naranja: '#ff8a1f' };
-export const TIPOS_HUD = ['etiqueta', 'cota', 'anillo', 'arco', 'cono', 'linea', 'flecha', 'ficha', 'aviso', 'dato', 'mira', 'grafica', 'pregunta'];
+export const TIPOS_HUD = ['etiqueta', 'cota', 'anillo', 'arco', 'cono', 'linea', 'flecha', 'ficha', 'aviso', 'dato', 'mira', 'grafica', 'pregunta', 'termometro', 'medidor', 'contador', 'pasos', 'barra'];
 const colorDe = (c, porDefecto) => COLORES[c] || c || porDefecto;
 
 export class Hud {
@@ -289,15 +289,110 @@ export class Hud {
     g.fillStyle = COLORES.amarillo; g.fillText('?', 0, R * 0.06);
     g.restore();
   }
+
+  // ---- lo que se mide: valores que cambian con el tiempo ----
+  /** El valor en t: `valores: [{ t, v }]` (cada tramo se recorre suave) o un número fijo en `valor`. */
+  _valor(e, t) {
+    const L = e._valores; if (!L || !L.length) return +e.valor || 0;
+    if (t <= L[0].t) return L[0].v;
+    for (let i = 1; i < L.length; i++) if (t < L[i].t) return L[i - 1].v + (L[i].v - L[i - 1].v) * escalon(L[i - 1].t, L[i].t, t);
+    return L[L.length - 1].v;
+  }
+  /** Dónde va un instrumento: pegado a un punto del mundo (`en`, con `dx`/`dy` en fracción del cuadro) o fijo (`x`, `y`). Nunca se sale. */
+  _sitio(e, cam, punto, an, al, dx0, dy0) {
+    let x = (e.x ?? dx0) * this.w, y = (e.y ?? dy0) * this.h, ancla = null;
+    if (e.en) { const [px, py, ok] = this._p(punto(e.en), cam); if (ok) { ancla = [px, py]; x = px + (e.dx ?? 0.2) * this.w; y = py + (e.dy ?? -0.12) * this.h; } }
+    const m = 0.04 * this.w;
+    return { x: limita(x, m + an / 2, this.w - m - an / 2), y: limita(y, 0.055 * this.h + al / 2, 0.61 * this.h - al / 2), ancla };
+  }
+  _panel(x, y, an, al, a, c, ancla) {
+    const g = this.g, u = this.u;
+    if (ancla) { this._trazo(c, 3.5, a); this._linea(ancla, [limita(ancla[0], x - an / 2 + 20 * u, x + an / 2 - 20 * u), ancla[1] > y ? y + al / 2 : y - al / 2], 1); g_punto(g, ancla[0], ancla[1], 9 * u); this._fin(); }
+    g.globalAlpha = a * 0.74; g.fillStyle = '#0b0f12'; g.beginPath(); g.roundRect ? g.roundRect(x - an / 2, y - al / 2, an, al, 26 * u) : g.rect(x - an / 2, y - al / 2, an, al); g.fill();
+    g.globalAlpha = a; g.lineWidth = 4 * u; g.strokeStyle = c; g.stroke();
+  }
+  _cifra(v, e) { const d = e.decimales ?? 0; return String(v < 0 && Math.abs(v) >= 0.5 * 10 ** -d ? '−' + Math.abs(v).toFixed(d) : Math.abs(v).toFixed(d)); }
+
+  /** Termómetro: `valores`, `min`, `max`, `unidad` ('°C'), `marca: { v, texto }` (el punto que importa), `titulo`. */
+  termometro(e, { s, k, a, cam, punto }) {
+    const g = this.g, u = this.u, t = e.t0 + s, v = this._valor(e, t), min = e.min ?? -30, max = e.max ?? 100, f = limita((v - min) / (max - min));
+    const an = 330 * u, al = 430 * u, { x, y, ancla } = this._sitio(e, cam, punto, an, al, 0.8, 0.22);
+    const c = f < 0.5 ? mezclaRGB([70, 170, 255], [255, 210, 63], f * 2) : mezclaRGB([255, 210, 63], [255, 70, 40], f * 2 - 1);
+    g.save(); g.translate(x, y); g.scale(0.7 + 0.3 * k, 0.7 + 0.3 * k); g.translate(-x, -y);
+    this._panel(x, y, an, al, a, c, ancla);
+    const tx = x - an * 0.27, y0 = y + al * 0.5 - 88 * u, y1 = y - al * 0.5 + 92 * u, r = 17 * u;
+    if (e.titulo) this._texto(String(e.titulo).toUpperCase(), x, y - al / 2 + 48 * u, { tam: 40, color: '#ffffff', alinea: 'center' });
+    g.globalAlpha = a; g.fillStyle = 'rgba(255,255,255,0.22)'; g.beginPath(); g.roundRect ? g.roundRect(tx - r, y1, 2 * r, y0 - y1, r) : g.rect(tx - r, y1, 2 * r, y0 - y1); g.fill();
+    g.fillStyle = c; g.beginPath(); g.arc(tx, y0 + 14 * u, 34 * u, 0, 7); g.fill(); const h = (y0 - y1) * f * k; g.beginPath(); g.roundRect ? g.roundRect(tx - r * 0.72, y0 - h, 1.44 * r, h + 10 * u, r * 0.7) : g.rect(tx - r * 0.72, y0 - h, 1.44 * r, h + 10 * u); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 3 * u; for (let i = 0; i <= 8; i++) { const yy = y0 - ((y0 - y1) * i) / 8; g.beginPath(); g.moveTo(tx + r + 6 * u, yy); g.lineTo(tx + r + (i % 2 ? 14 : 24) * u, yy); g.stroke(); }
+    if (e.marca) { const ym = y0 - (y0 - y1) * limita((e.marca.v - min) / (max - min)), ya = v >= e.marca.v; this._trazo(ya ? COLORES.verde : COLORES.amarillo, 4, a); this._linea([tx - r - 12 * u, ym], [tx + r + 34 * u, ym], 1); this._texto(String(e.marca.texto || '').toUpperCase(), tx + r + 40 * u, ym, { tam: 34, color: ya ? COLORES.verde : COLORES.amarillo, base: 'middle' }); }
+    this._texto(this._cifra(v, e) + (e.unidad ?? '°C'), x + an * 0.14, y0 + 16 * u, { tam: 74, color: c, alinea: 'center', base: 'middle', peso: 800 });
+    g.restore();
+  }
+
+  /** Reloj de aguja: `valores`, `min`, `max`, `unidad`, `titulo`, `zonas: [[de, a, color]]`. La aguja tiembla un poco, como las de verdad. */
+  medidor(e, { s, k, a, cam, punto }) {
+    const g = this.g, u = this.u, t = e.t0 + s, min = e.min ?? 0, max = e.max ?? 100, v = this._valor(e, t), R = 120 * u, an = 320 * u, al = 330 * u;
+    const { x, y, ancla } = this._sitio(e, cam, punto, an, al, 0.8, 0.2), c = colorDe(e.color, COLORES.cian), A0 = Math.PI * 0.8, A1 = Math.PI * 2.2, ang = (q) => A0 + (A1 - A0) * limita((q - min) / (max - min));
+    g.save(); g.translate(x, y); g.scale(0.7 + 0.3 * k, 0.7 + 0.3 * k); g.translate(-x, -y);
+    this._panel(x, y, an, al, a, c, ancla); const cy = y + 4 * u;
+    g.lineWidth = 18 * u; g.strokeStyle = 'rgba(255,255,255,0.2)'; g.beginPath(); g.arc(x, cy, R, A0, A1); g.stroke();
+    for (const [z0, z1, col] of e.zonas || []) { g.strokeStyle = colorDe(col, COLORES.verde); g.beginPath(); g.arc(x, cy, R, ang(z0), ang(z1)); g.stroke(); }
+    g.lineWidth = 3 * u; g.strokeStyle = '#ffffff'; for (let i = 0; i <= 10; i++) { const q = A0 + ((A1 - A0) * i) / 10, r1 = R - (i % 5 ? 20 : 30) * u; g.beginPath(); g.moveTo(x + Math.cos(q) * r1, cy + Math.sin(q) * r1); g.lineTo(x + Math.cos(q) * (R - 10 * u), cy + Math.sin(q) * (R - 10 * u)); g.stroke(); }
+    const q = ang(v) + 0.02 * Math.sin(t * 37) * (v > min ? 1 : 0) + 0.012 * Math.sin(t * 61);
+    g.strokeStyle = COLORES.rojo; g.lineWidth = 8 * u; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - Math.cos(q) * 20 * u, cy - Math.sin(q) * 20 * u); g.lineTo(x + Math.cos(q) * (R - 26 * u) * k, cy + Math.sin(q) * (R - 26 * u) * k); g.stroke(); g.fillStyle = '#ffffff'; g_punto(g, x, cy, 11 * u);
+    this._texto(this._cifra(v, e) + (e.unidad ? ' ' + e.unidad : ''), x, y + al / 2 - 40 * u, { tam: 58, color: '#ffffff', alinea: 'center', base: 'middle', peso: 800 });
+    if (e.titulo) this._texto(String(e.titulo).toUpperCase(), x, y - al / 2 + 36 * u, { tam: 34, color: c, alinea: 'center', base: 'middle' });
+    g.restore();
+  }
+
+  /** Cifra que cuenta: `valores`, `antes`, `unidad`, `titulo`. Da un salto cada vez que cambia el entero («LAP 3», «1,200 KG»). */
+  contador(e, { s, k, a, cam, punto }) {
+    const u = this.u, t = e.t0 + s, v = this._valor(e, t), n = Math.floor(v + 1e-6), txt = (e.antes ? e.antes + ' ' : '') + (e.decimales ? this._cifra(v, e) : n.toLocaleString('en-US')) + (e.unidad ? ' ' + e.unidad : '');
+    const tam = e.tam ?? 96, an = (txt.length * tam * 0.5 + 70) * u, al = (tam * 1.25 + (e.titulo ? 52 : 0)) * u, { x, y, ancla } = this._sitio(e, cam, punto, an, al, 0.5, 0.14), c = colorDe(e.color, COLORES.amarillo);
+    // el salto: cuánto hace que cambió
+    let hace = 9; for (let d = 0; d < 0.24; d += 0.02) if (Math.floor(this._valor(e, t - d) + 1e-6) !== n) { hace = d; break; }
+    const z = (0.6 + 0.4 * k) * (1 + (e.decimales || n > 30 ? 0 : 0.22) * Math.max(0, 1 - hace / 0.22));
+    const g = this.g; g.save(); g.translate(x, y); g.scale(z, z); g.translate(-x, -y); this._panel(x, y, an, al, a, c, ancla); g.globalAlpha = a;
+    this._texto(txt.toUpperCase(), x, y + (e.titulo ? 22 : 4) * u, { tam, color: c, alinea: 'center', base: 'middle', peso: 800 }); if (e.titulo) this._texto(String(e.titulo).toUpperCase(), x, y - al / 2 + 38 * u, { tam: 36, color: '#ffffff', alinea: 'center', base: 'middle' });
+    g.restore();
+  }
+
+  /** Por dónde vamos: `pasos: [{ texto, t }]` en una fila arriba; el de ahora se enciende y los hechos llevan su marca. */
+  pasos(e, { s, k, a }) {
+    const g = this.g, u = this.u, t = e.t0 + s, L = e._pasos || [], n = L.length, y = (e.y ?? 0.085) * this.h, W = this.w * 0.92, an = W / n, x0 = this.w * 0.04;
+    let act = -1; L.forEach((p, i) => { if (t >= p.t) act = i; });
+    L.forEach((p, i) => {
+      const x = x0 + an * (i + 0.5), hecho = i < act, ya = i === act, z = ya ? 1 + 0.12 * Math.exp(-(t - p.t) * 7) : 1, al = 74 * u * z, w = (an - 14 * u) * Math.min(1.03, z);
+      g.globalAlpha = a * k * (ya ? 0.95 : 0.62); g.fillStyle = ya ? COLORES.amarillo : hecho ? '#1f7a45' : '#0b0f12'; g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, y - al / 2, w, al, al / 2) : g.rect(x - w / 2, y - al / 2, w, al); g.fill();
+      const txt = (hecho ? '✓ ' : i + 1 + ' ') + String(p.texto).toUpperCase(); let tam = 40; g.font = `700 ${tam * u}px ${LETRA_HUD}`; const m = g.measureText(txt).width; if (m > w - 26 * u) tam *= (w - 26 * u) / m;
+      g.globalAlpha = a * k; g.font = `700 ${tam * u}px ${LETRA_HUD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ya ? '#101316' : '#ffffff'; g.fillText(txt, x, y + 2 * u);
+    });
+  }
+
+  /** De un extremo a otro: `titulo`, `izq` y `der` (qué es cada extremo: «TAR» → «OIL»), `valores` de 0 a 1. */
+  barra(e, { s, k, a, cam, punto }) {
+    const g = this.g, u = this.u, v = limita(this._valor(e, e.t0 + s)), an = 480 * u, al = 170 * u, { x, y, ancla } = this._sitio(e, cam, punto, an, al, 0.5, 0.15), c0 = rgbDe(e.colorIzq || '#3fa9ff'), c1 = rgbDe(e.colorDer || '#ff7a1f'), c = mezclaRGB(c0, c1, v);
+    g.save(); g.translate(x, y); g.scale(0.7 + 0.3 * k, 0.7 + 0.3 * k); g.translate(-x, -y); this._panel(x, y, an, al, a, c, ancla);
+    if (e.titulo) this._texto(String(e.titulo).toUpperCase(), x, y - al / 2 + 36 * u, { tam: 38, color: '#ffffff', alinea: 'center', base: 'middle' });
+    const bx = x - an / 2 + 30 * u, bw = an - 60 * u, by = y + 2 * u, bh = 30 * u; g.globalAlpha = a; g.fillStyle = 'rgba(255,255,255,0.2)'; g.beginPath(); g.roundRect ? g.roundRect(bx, by - bh / 2, bw, bh, bh / 2) : g.rect(bx, by - bh / 2, bw, bh); g.fill();
+    g.fillStyle = c; g.beginPath(); g.roundRect ? g.roundRect(bx, by - bh / 2, Math.max(bh, bw * v * k), bh, bh / 2) : g.rect(bx, by - bh / 2, bw * v * k, bh); g.fill(); g.fillStyle = '#ffffff'; g_punto(g, bx + Math.max(bh / 2, bw * v * k), by, 20 * u);
+    this._texto(String(e.izq || '').toUpperCase(), bx, y + al / 2 - 32 * u, { tam: 34, color: v < 0.5 ? '#ffffff' : 'rgba(255,255,255,0.55)', base: 'middle' }); this._texto(String(e.der || '').toUpperCase(), bx + bw, y + al / 2 - 32 * u, { tam: 34, color: v >= 0.5 ? '#ffffff' : 'rgba(255,255,255,0.55)', alinea: 'right', base: 'middle' });
+    g.restore();
+  }
 }
 
 
+function rgbDe(h) { const n = parseInt(String(h).replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function mezclaRGB(p, q, k) { return `rgb(${p.map((x, i) => Math.round(x + (q[i] - x) * limita(k))).join(',')})`; }
 function g_punto(g, x, y, r) { g.beginPath(); g.arc(x, y, Math.max(0, r), 0, 7); g.fill(); }
 
 /** Prepara la infografía de un plano: tiempos resueltos. */
 export function prepararHud(lista, T, pl) {
   return (lista || []).map((e) => {
     if (!TIPOS_HUD.includes(e.tipo)) throw new Error(`plano ${pl.i}: infografía desconocida «${e.tipo}». Las que hay: ${TIPOS_HUD.join(', ')}`);
+    if (Array.isArray(e.valores)) e = { ...e, _valores: e.valores.map((q) => ({ t: T(q.t), v: +q.v })) };
+    if (Array.isArray(e.pasos)) e = { ...e, _pasos: e.pasos.map((q) => ({ texto: q.texto, t: T(q.t) })) };
     return { ...e, t0: T(e.desde ?? e.t ?? pl.de), t1: e.hasta !== undefined ? T(e.hasta) : pl.a };
   });
 }

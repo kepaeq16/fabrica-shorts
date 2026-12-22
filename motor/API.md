@@ -760,3 +760,46 @@ nieve: {
   ],
 }
 ```
+
+## 17. Animación con peso (`acciones` y `anima`)
+
+**`acciones`**, en un plano: un movimiento, lo que deja y cómo suena, atados al mismo instante. `t` es **el momento del golpe**.
+
+```js
+acciones: [
+  { pieza: 'motor.tapa', con: 'golpe', de: { gira: [-85, 0, 0] }, t: 'p29', deja: { chispas: true, nieve: true, sacude: 0.4 }, suena: 'metal lid slam' },
+  { pieza: 'caja', con: 'cae', alto: 1.6, de: { gira: [0, 60, 25] }, t: 'p12', deja: { polvo: { escala: 0.35 } }, suena: 'wood crate drop' },
+  { pieza: 'tanque', con: 'tiembla', amp: 0.004, hz: 14, t: 'p92', hasta: 'p105f' },
+]
+```
+
+- `con`: `golpe` (impulso, choque, rebote; `dur`, `coge`, `rebota`), `muelle` (sale en `t` y se pasa; `frec`, `amort`), `pesado`
+  (`dur`, `pasa`), `suave`, `cae` (`alto`, `bote`; se aplasta un poco al tocar, `aplasta: false` lo quita) y `tiembla` (`amp` en m, `hz`, `hasta`).
+- `de` y `a`: cuánto se aparta de su reposo al empezar y al acabar (`mueve: [x, y, z]`, `gira: [x, y, z]` en grados, `escala`). Sin
+  `a`, acaba en su reposo; sin `de`, sale de él. `vuelve: 'p33'` la devuelve.
+- `deja`: `polvo`, `nieve`, `chispas`, `humo`, `fogonazo` (`true` u opciones), `sacude` (0 a 1), `en` (dónde; por defecto, la pieza).
+- `suena`: qué se oye, en inglés (lo lee el sonidista). Lo que muevas a mano en `alFotograma`, apúntalo en
+  `sonidos: [{ t: 'p40', que: 'el líquido entra', suena: 'liquid pipe flow' }]` del plano.
+- `node motor/herramientas/acciones.mjs V/escena` lista todo lo que pasa con su segundo y deja `acciones.json`.
+- Se aplican sobre el reposo y antes de `alFotograma`.
+
+**`anima`** (`import { anima } from './motor/src/motor.js'`), para `alFotograma`: `golpe(t, t0, o)`, `muelle`, `pesado` (de 0 a 1);
+`cae(t, t0, { alto, bote })` (altura); `tiembla(t, { amp, hz, semilla })`; `arrastra(fn, t, { retraso, k })` (lo que cuelga);
+`retrasa(fn, s)` (la ola); `aplasta(pieza, k)`; y `motorEn(t, { gira, tose: [], coge, para, ralenti, pico, duro })` → `{ rpm,
+angulo, tiembla, prende }`: gira el cigüeñal con `angulo`, sacude la chapa con `tiembla`, mueve la aguja con `rpm`.
+
+**`mano: 0.6`** en `crearCorto` (o en un plano): cámara en mano, muy suave.
+
+### Instrumentos (`hud`)
+
+Miden algo que cambia: `valores: [{ t: 'p71', v: -25 }, { t: 'p85', v: 60 }]` (o `valor` fijo). Van fijos (`x`, `y`, de 0 a 1) o pegados
+a un punto (`en`, con `dx`, `dy`). Nunca se salen ni bajan a los subtítulos. Los botones de la aplicación tapan el lado derecho de
+la mitad para abajo: ponlos arriba.
+
+| `tipo` | Qué es | Lo suyo |
+|---|---|---|
+| `termometro` | tubo que sube y cambia de azul a rojo | `min`, `max`, `unidad`, `titulo`, `marca: { v: 60, texto: '60°' }` (se pone verde al llegar) |
+| `medidor` | reloj de aguja, que tiembla | `min`, `max`, `unidad: 'RPM'`, `titulo`, `zonas: [[600, 900, 'verde']]` |
+| `contador` | cifra que cuenta y salta: «LAP 3» | `antes: 'Lap'`, `unidad`, `titulo`, `decimales` |
+| `barra` | de un extremo a otro, sin cifra: «TAR» → «OIL» | `titulo`, `izq`, `der`, `valores` de 0 a 1 |
+| `pasos` | por dónde vamos: 1, 2, 3, arriba | `pasos: [{ texto: 'Connect', t: 'p26' }, …]` |

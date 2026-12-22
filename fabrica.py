@@ -16,8 +16,9 @@
                                                              empieza una sesión por encima, y la corta si llega (se mira cada 5 min)
         lanza al agente (el CLI de Claude, con todos los permisos: subagentes, web, consola) y espera a que acabe; si ya había
         trabajo hecho, sigue por donde iba (ESTADO.md). Al acabar destruye las máquinas alquiladas que quedaran
-    python fabrica.py remasteriza <vídeo> <nuevo> [--modelo …]
-        rehace la imagen de un vídeo terminado con el detalle alto (formato/DETALLE.md): mismo guion y misma voz, en otra carpeta
+    python fabrica.py remasteriza <vídeo> <nuevo> [--modelo …] [--vida]
+        rehace la imagen de un vídeo terminado con el detalle alto (formato/DETALLE.md): mismo guion y misma voz, en otra carpeta. Con --vida, la
+        segunda pasada: el movimiento, el sonido y la información, sobre la imagen ya hecha
     python fabrica.py estado
         los vídeos y en qué punto está cada uno
     python fabrica.py seguir <nombre>
@@ -175,6 +176,7 @@ def remasteriza() -> int:
         if f.is_file():
             shutil.copy2(f, video / "antes" / f.name)
     e.update({"nombre": nombre, "modelo": _arg("--modelo", MODELO) or MODELO, "detalle": True, "remaster": origen.name, "arranques": 0,
+              "pase": "vida" if "--vida" in sys.argv else "imagen",      # vida: movimiento, sonido e información (DETALLE.md § 10)
               "creado": datetime.now().strftime("%Y-%m-%d %H:%M")})
     if e["modelo"] not in MODELOS:
         sys.exit(f"--modelo: {', '.join(MODELOS)}")
@@ -308,7 +310,15 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
                        "§ 16. La escena se crea con `detalle: true`; en `planos.md`, la hoja de detalle; tras las críticas, la vuelta "
                        "de pulido. A cada subagente (constructores de platós y montadores) dile que lea los dos. Aquí se puede gastar "
                        "más tiempo y más máquina que en un vídeo normal: lo que se busca es la mejor imagen que sepas hacer."]
-    if e.get("remaster"):
+    if e.get("remaster") and e.get("pase") == "vida":
+        lineas += ["", f"**Es la segunda pasada de `videos/{e['remaster']}/`** (no lo toques): su imagen ya gusta. Ahora el dueño quiere que "
+                       "mejoren **la animación, los efectos de sonido y la información que se enseña**: `formato/DETALLE.md` §§ 7 a 10 y "
+                       "`motor/API.md` § 17, enteros. **El guion, la voz y sus tiempos no se cambian** (puertas 1 a 3 hechas), y los platós y "
+                       "los encuadres se quedan salvo que un movimiento pida otro. Empieza por `vida.md` (§ 10); luego los actos, el "
+                       "`sonidista` (cuando los actos estén: rehace `sonido.json` de cero), la previa, los tres críticos (diles que miren y "
+                       "midan justo esto), la vuelta de pulido y el render final. En `antes/` tienes su plan, sus críticas y sus hojas. Puedes "
+                       "gastar más tiempo y más máquina que en un vídeo normal."]
+    elif e.get("remaster"):
         lineas += ["", f"**Es una nueva versión de `videos/{e['remaster']}/`** (no lo toques): el dueño quiere ver cuánto se puede mejorar "
                        "la imagen con el mismo guion. **El guion, la voz (`voz/`) y sus tiempos ya están y no se cambian**: las puertas 1, "
                        "2 y 3 están hechas; empieza en la 4. `escena/` es la del original, tu punto de partida: aprovecha sus modelos y "

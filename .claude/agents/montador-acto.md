@@ -23,6 +23,9 @@ Te dicen: el vídeo (`videos/<nombre>/`, `V`), el nombre de tu acto y sus planos
 3. `V/escena/reparto.js` (los personajes y sus nombres: no los cambias) y los platós que usas (`V/escena/platos/*.js`: sus
    `marcas`, los `id` de sus piezas y sus `partes`). Y `V/escena/palabras.json` para saber qué dice cada índice.
 
+0 bis. **Si el encargo trae `"detalle": true`**: `formato/DETALLE.md` §§ 3, 7 y 9, y `motor/API.md` §§ 16 y 17. Los movimientos, con `acciones` y
+   `anima` (nunca una curva `suave` para algo que pesa), cada uno con su `suena`; y mira cada acción en ráfaga (`--fps 12`).
+
 ## Lo que dejas
 
 **`V/escena/actos/<acto>.js`**: `export default [ {plano}, {plano}, … ];`, los planos de tu acto por orden.

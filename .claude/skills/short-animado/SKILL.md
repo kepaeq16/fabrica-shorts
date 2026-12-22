@@ -243,7 +243,8 @@ de luz en todo el vídeo.
 
 **Con `"detalle": true` en el encargo**: `formato/DETALLE.md` manda sobre lo de arriba en lo que se ve (sus cinco capas, los
 materiales, el movimiento), la hoja de detalle va en `planos.md`, los platós se hacen con `motor/API.md` § 16, y entre las
-críticas y el render final va su vuelta de pulido (`V/pulido.json`).
+críticas y el render final va su vuelta de pulido (`V/pulido.json`). La animación, el sonido y la información, §§ 7, 8 y 9 de
+`DETALLE.md`; el `sonidista` entra **después** de los actos (5.3), no a la vez que los platós: necesita saber qué se mueve y cuándo.
 
 ## Puerta 5 · La escena (deja `V/escena/` montada, con sus fotos)
 

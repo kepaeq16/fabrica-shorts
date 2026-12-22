@@ -10,6 +10,11 @@ fábrica y solo escribes `V/sonido.json`, `V/audio/` y `V/creditos.json` (este �
 Lee el § 6 de la biblia del formato del vídeo (`formato` en `V/encargo.json`: `formato/BIBLIA.md`, o `formato/COMO-FUNCIONA.md` si es `como-funciona`), `V/planos.md` (su columna de sonido: qué pasa y en qué palabra `i`), `V/guion.txt` y
 `V/voz/palabras.json`. La ayuda de las herramientas está arriba de `herramientas/sonido.py` y `herramientas/mezcla.py`.
 
+**Con `"detalle": true` en el encargo**, manda `formato/DETALLE.md` § 8 (léelo): los actos ya están montados cuando te llaman; empieza por
+`node motor/herramientas/acciones.mjs V/escena` (lo que pasa, con su segundo exacto: pon ahí los efectos, con `t`), y usa `ambientes`,
+`silencios`, `momentos`, `capas`, `pan`, `filtro` y `"variar": true` (la ayuda de `mezcla.py`). Los números de abajo (18 a 25 efectos, un
+fichero por tipo) no valen: de 28 a 45, y variados. La mezcla tiene que acabar sin avisos.
+
 Todo sale de **la biblioteca de sonido de la fábrica** (`sonidos/`: unos mil temas instrumentales y unos ocho mil efectos, ya
 en el disco). Lee antes `sonidos/INDICE.md`: qué familias de efectos y qué etiquetas de música hay, y cuánto de cada una.
 Eliges tú entre lo que sale: `sonido.py musica` y `efectos` dan candidatos, `--familia` acota los efectos, y

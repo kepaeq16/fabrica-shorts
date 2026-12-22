@@ -15,6 +15,7 @@ import { ESTILO } from './materiales.js';
 import { crearEntornos, modelosDe, cargarModelos, EfectosReales, Particulas, prepararParticulas } from './realista.js';
 import { Hud, prepararHud } from './hud.js';
 import { DETALLE, sombrasSuaves } from './detalle.js';
+import { prepararAcciones, aplicarAcciones } from './anima.js';
 
 export { Pieza, pieza, medidas } from './ayudas.js';
 export { tex, texturaPropia, TEXTURAS } from './pintura.js';
@@ -27,6 +28,7 @@ export { EXPRESIONES, POSES, SOMBREROS, PELOS, PATRONES, OBJETOS } from './perso
 export { EFECTOS } from './efectos.js';
 export { FONDOS } from './cielo.js';
 export * as util from './util.js';
+export * as anima from './anima.js';
 export { THREE };
 
 const TRANSICIONES = { corte: 0, destello: 4, fundido: 7, barrido: 9 };   // duración en fotogramas
@@ -201,18 +203,21 @@ class Corto {
       else if (p.luz) luz = { fija: resolverLuz(p.luz) };
       const multitudes = (p.multitudes || Object.keys(plato.def.multitudes || {})).slice();
       const fin = a, base = { i, de: p.de, a: fin };
+      const acc = prepararAcciones(p, T, i);
+      if (acc.particulas.length && !this.realista) throw new Error(`el plano ${i}: lo que «deja» una acción (polvo, humo, chispas) es del modo realista`);
       const deTiempo = (lista) => (lista || []).map((e) => ({ ...e, desde: T(e.desde ?? e.t ?? p.de), hasta: e.hasta !== undefined ? T(e.hasta) : fin }));
       if ((p.rayosX || p.corte || p.resalta || p.particulas) && !this.realista) throw new Error(`el plano ${i} usa rayosX, corte, resalta o particulas: son del modo realista (crearCorto({ estilo: 'realista', ... }))`);
       const extra = {
         hud: prepararHud(p.hud, T, base),
         rayosX: deTiempo(p.rayosX), corte: deTiempo(p.corte), resalta: deTiempo(p.resalta),
-        particulas: this.realista ? prepararParticulas(p.particulas, T, (x) => this._punto3(plato, x, null, p.de), base) : [],
+        particulas: this.realista ? prepararParticulas([...(p.particulas || []), ...acc.particulas], T, (x) => this._punto3(plato, x, null, p.de), base) : [],
       };
       return {
         ...extra,
         ...p, ...extra, i, de: p.de, a, plato: p.plato, actores, camara, luz, multitudes,
         transicion: { tipo: tr.tipo, dur: (tr.fotogramas ?? TRANSICIONES[tr.tipo]) / this.fps, sentido: tr.sentido === 'izq' ? -1 : 1 },
-        sacudidas: (p.sacudidas || []).map((s) => (typeof s === 'object' ? { t: T(s.t), fuerza: s.fuerza ?? 1 } : { t: T(s), fuerza: 1 })),
+        acciones: acc.lista,
+        sacudidas: [...(p.sacudidas || []), ...acc.sacudidas].map((s) => (typeof s === 'object' ? { t: T(s.t), fuerza: s.fuerza ?? 1 } : { t: T(s), fuerza: 1 })),
         efectos: (p.efectos || []).map((e) => ({ ...e, t: T(e.t ?? p.de), dur: e.hasta !== undefined ? T(e.hasta) - T(e.t ?? p.de) : e.dur, en: Array.isArray(e.en) || e.en === undefined ? e.en : (plato.marcas[e.en] ? plato.marcas[e.en] : e.en) })),
       };
     });
@@ -295,7 +300,7 @@ class Corto {
     // cámara
     const sujeto = (n, tt) => this._sujeto(pl, plato, n, tt);
     const pose = evaluarCamara(pl.camara, t, sujeto, aspecto);
-    aplicarCamara(cam, pose, t, pl.sacudidas, this.fps);
+    aplicarCamara(cam, pose, t, pl.sacudidas, this.fps, pl.mano ?? this.def.mano ?? 0);
     // actores
     for (const a of Object.values(this.reparto)) a.grupo.visible = false;
     const derecha = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
@@ -327,6 +332,7 @@ class Corto {
     // multitudes y efectos
     for (const [clave, m] of Object.entries(this.multitudes)) if (clave.startsWith(pl.plato + '/')) { m.grupo.visible = pl.multitudes.includes(clave.split('/')[1]); if (m.grupo.visible) m.actualizar(t, cam, plato); }
     this.efectos[pl.plato].actualizar(pl.efectos, t, cam, (nombre, ancla, v) => { const a = this.reparto[nombre]; return a && estados[nombre] ? a.ancla(ancla, v) : null; });
+    if (pl.acciones.length) aplicarAcciones(pl.acciones, t, (n) => this._objeto(plato, n));
     if (typeof pl.alFotograma === 'function') pl.alFotograma(t - pl.de, { t, plato, piezas: plato.piezas, camara: cam, actores: estados, THREE });
     if (this.realista) {
       plato.escena.updateMatrixWorld(true);
