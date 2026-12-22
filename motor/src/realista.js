@@ -13,6 +13,7 @@ import { registrar } from './registro.js';
 import { Pieza } from './ayudas.js';
 import { limita, escalon, ruido1, rad } from './util.js';
 import { DETALLE, conDetalle } from './detalle.js';
+import { Explosiones } from './explosion.js';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Luz de entorno
@@ -363,7 +364,7 @@ function texturaHumo() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-const TIPOS_PARTICULA = ['flujo', 'fogonazo', 'humo', 'polvo', 'chispas'];
+const TIPOS_PARTICULA = ['flujo', 'fogonazo', 'humo', 'polvo', 'chispas', 'explosion'];
 
 export class Particulas {
   constructor() {
@@ -389,13 +390,17 @@ export class Particulas {
     s.position.set(x, y, z); s.scale.set(tam, tam, 1);
     s.material.map = humo ? this.tex.humo : this.tex.suave; s.material.rotation = giro;
     s.material.color.set(color); if (aditivo) s.material.color.multiplyScalar(2.2);
-    s.material.opacity = limita(alfa);
+    s.material.opacity = limita(alfa); s.material.depthTest = true;
     return s;
   }
   /** `lista`: las partículas del plano ya resueltas ({ tipo, t0, t1, ... con puntos en el mundo }). */
   actualizar(lista, t) {
     this.usadas = 0;
+    const ex = lista.filter((e) => e.tipo === 'explosion' && t >= e.t0 && t <= e.t1);
+    if (ex.length && !this.expl) { this.expl = new Explosiones(); this.grupo.add(this.expl.malla); }
+    if (this.expl) { this.expl.empieza(); for (const e of ex) this.expl.pinta(e, t - e.t0, (x, y, z, tam, color, alfa) => { this._pon(x, y, z, tam, color, alfa, true).material.depthTest = false; }, (x, y, z, tam, color, alfa, giro) => this._pon(x, y, z, tam, color, alfa, false, true, giro)); this.expl.acaba(); }
     for (const e of lista) {
+      if (e.tipo === 'explosion') continue;
       if (t < e.t0 || t > e.t1 + (e.tipo === 'humo' ? 2.5 : 0.6)) continue;
       const s = t - e.t0, n = e.n;
       if (e.tipo === 'flujo') {
@@ -452,8 +457,9 @@ export class Particulas {
 export function prepararParticulas(lista, T, P, pl) {
   return (lista || []).map((e) => {
     if (!TIPOS_PARTICULA.includes(e.tipo)) throw new Error(`partícula desconocida: «${e.tipo}». Las que hay: ${TIPOS_PARTICULA.join(', ')}`);
-    const t0 = T(e.t ?? e.desde ?? pl.de), t1 = e.hasta !== undefined ? T(e.hasta) : t0 + (e.dur ?? { flujo: 0.9, fogonazo: 0.2, humo: 2.0, polvo: 1.6, chispas: 0.6 }[e.tipo]);
+    const t0 = T(e.t ?? e.desde ?? pl.de), t1 = e.hasta !== undefined ? T(e.hasta) : t0 + (e.dur ?? { flujo: 0.9, fogonazo: 0.2, humo: 2.0, polvo: 1.6, chispas: 0.6, explosion: 6 }[e.tipo]);
     const r = { tipo: e.tipo, t0, t1, n: e.n ?? { flujo: 90, humo: 14, polvo: 16, chispas: 24, fogonazo: 6 }[e.tipo], color: e.color || { flujo: '#ff7a1a', humo: '#55524d', polvo: '#a89a85' }[e.tipo] || '#ffffff', escala: e.escala ?? 1 };
+    if (e.tipo === 'explosion') Object.assign(r, { humo: e.color || '#5d574f', humo2: e.humo2 || '#7b736a', tierra: e.tierra || '#6e5236', tierra2: e.tierra2 || '#4d3a28', polvo: e.polvo || '#b9a98d', fuego: e.fuego ?? 1, semilla: e.semilla ?? 1 });
     r.dir = new THREE.Vector3(...(e.dir || [0, 1, 0])).normalize();
     if (e.tipo === 'flujo') {
       const pts = (e.camino || []).map((q) => P(q));

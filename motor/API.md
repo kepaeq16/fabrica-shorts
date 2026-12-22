@@ -678,7 +678,9 @@ de 26 m que se pierde en el cielo).
 - **`resalta`**: una pieza o una parte brilla en color (contorno y relleno suaves, con pulso). Para nombrar una pieza
   mientras la etiqueta la señala.
 - **`particulas`**: `flujo` (un chorro que recorre `camino`: gases, fuego, aceite; `ancho`, `color`, `cabeza` (el color de la punta y los destellos; crema por defecto: para agua o aire, uno claro de su color), `vel`), `fogonazo`
-  (`en`, `dir`), `humo` (`en`, `dir`, `escala`, `color`), `polvo` (`en`, `escala`) y `chispas` (`en`, `dir`). Con bloom.
+  (`en`, `dir`), `humo` (`en`, `dir`, `escala`, `color`), `polvo` (`en`, `escala`), `chispas` (`en`, `dir`) y **`explosion`** (`en`, `escala` ≈ metros de radio, `semilla`): bolas de fuego macizas que se vuelven humo,
+  columna de tierra, terrones que caen y se quedan, polvo a ras de suelo y destello; dura 2,5 s (deja los terrones 6). Colores: `color` y `humo2` (humo), `tierra`, `tierra2`, `polvo`; `fuego: 0`
+  para un golpe de tierra o de nieve sin fuego. Es un golpe: con ella, `sacudidas` y su sonido (o, en una acción, `deja: { explosion: { escala: 1.2 }, sacude: 0.8 }`). Con bloom.
 - Todo con `desde` / `hasta` (o `t` / `dur`), entra y sale suave, y es función del tiempo.
 
 **Puntos** (en `en`, `de`, `a`, `camino`...): `[x, y, z]`, una marca, un actor, `'pieza'` o `'pieza.parte'` (el centro de su
