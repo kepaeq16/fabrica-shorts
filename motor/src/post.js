@@ -165,7 +165,7 @@ void main() {
 
 const F_FINAL = /* glsl */ `
 uniform sampler2D tColor; uniform sampler2D tBrillo;
-uniform float uResplandor; uniform float uExposicion; uniform float uSat; uniform float uContraste; uniform float uVineta; uniform float uAspecto;
+uniform float uResplandor; uniform float uExposicion; uniform float uSat; uniform float uContraste; uniform float uVineta; uniform float uAspecto; uniform float uDosTonos;
 varying vec2 vUv;
 vec3 neutro( vec3 color ) {
   const float ini = 0.88; const float desat = 0.12;   // lo pintado por debajo de 0.88 sale tal cual; por encima, hombro suave
@@ -183,6 +183,10 @@ void main() {
   float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
   c = mix( vec3( l ), c, uSat );
   c = ( c - 0.5 ) * uContraste + 0.5;
+  if ( uDosTonos > 0.0 ) {   // sombras frías, luces cálidas: separa planos y da aire de película sin cambiar los colores de las cosas
+    float k = smoothstep( 0.12, 0.82, l );
+    c += uDosTonos * mix( vec3( -0.030, -0.004, 0.050 ), vec3( 0.040, 0.012, -0.034 ), k ) * ( 1.0 - abs( 2.0 * l - 1.0 ) * 0.55 );
+  }
   vec2 q = ( vUv - 0.5 ) * vec2( 1.0, uAspecto );
   c *= 1.0 - uVineta * smoothstep( 0.42, 1.05, length( q ) * 1.25 );
   gl_FragColor = vec4( clamp( c, 0.0, 1.0 ), 1.0 );
@@ -231,7 +235,7 @@ void main() {
 }`;
 
 const F_SALIDA = /* glsl */ `
-uniform sampler2D tA; uniform sampler2D tB; uniform float uMezcla; uniform int uTipo; uniform float uDestello; uniform float uSentido;
+uniform sampler2D tA; uniform sampler2D tB; uniform float uMezcla; uniform int uTipo; uniform float uDestello; uniform float uSentido; uniform float uNitidez; uniform vec2 texel;
 varying vec2 vUv;
 vec3 barre( sampler2D t, vec2 uv, float largo ) {
   vec3 c = vec3( 0.0 );
@@ -251,7 +255,14 @@ void main() {
     if ( uSentido < 0.0 ) sx = 1.0 - sx;
     c = enA ? barre( tA, vec2( sx, vUv.y ), largo ) : barre( tB, vec2( sx, vUv.y ), largo );
   }
-  else c = texture2D( tA, vUv ).rgb;
+  else {
+    c = texture2D( tA, vUv ).rgb;
+    if ( uNitidez > 0.0 ) {   // un punto de nitidez, sin halos: nunca pasa de lo que ya hay alrededor
+      vec3 a = texture2D( tA, vUv + vec2( texel.x, 0.0 ) ).rgb, b = texture2D( tA, vUv - vec2( texel.x, 0.0 ) ).rgb, e = texture2D( tA, vUv + vec2( 0.0, texel.y ) ).rgb, f = texture2D( tA, vUv - vec2( 0.0, texel.y ) ).rgb;
+      vec3 mi = min( c, min( min( a, b ), min( e, f ) ) ), ma = max( c, max( max( a, b ), max( e, f ) ) );
+      c = clamp( c + ( c - ( a + b + e + f ) * 0.25 ) * uNitidez, mi - 0.03, ma + 0.03 );
+    }
+  }
   gl_FragColor = vec4( mix( c, vec3( 1.0 ), uDestello ), 1.0 );
 }`;
 
@@ -292,11 +303,11 @@ export class Tuberia {
     this.mLente = mat(F_LENTE, { tColor: { value: null }, tProf: { value: this.rtColor.depthTexture }, tCerca: { value: this.rtCerca.texture }, texel: { value: texel }, cNear: { value: 0.1 }, cFar: { value: 1000 }, uFoco: { value: 5 }, uCinf: { value: 0 }, uMax: { value: 1 } }, { TOMAS: baja ? 40 : 72 });
     this.mBaja = mat(F_BAJA, { tColor: { value: null }, texel: { value: new THREE.Vector2() }, uUmbral: { value: 0 } });
     this.mSube = mat(F_SUBE, { tColor: { value: null }, tSuma: { value: null }, texel: { value: new THREE.Vector2() } });
-    this.mFinal = mat(F_FINAL, { tColor: { value: null }, tBrillo: { value: null }, uResplandor: { value: 0.5 }, uExposicion: { value: 1 }, uSat: { value: 1.1 }, uContraste: { value: 1.05 }, uVineta: { value: 0.2 }, uAspecto: { value: alto / ancho } });
+    this.mFinal = mat(F_FINAL, { tColor: { value: null }, tBrillo: { value: null }, uResplandor: { value: 0.5 }, uExposicion: { value: 1 }, uSat: { value: 1.1 }, uContraste: { value: 1.05 }, uVineta: { value: 0.2 }, uDosTonos: { value: 0 }, uAspecto: { value: alto / ancho } });
     this.rtAO = rt(Math.ceil(ancho / 2), Math.ceil(alto / 2), { type: THREE.UnsignedByteType });
     this.mAO = mat(F_AO, { tProf: { value: this.rtColor.depthTexture }, texel: { value: new THREE.Vector2(1 / ancho, 1 / alto) }, cNear: { value: 0.1 }, cFar: { value: 1000 }, p00: { value: 1 }, p11: { value: 1 }, uRadio: { value: 0.6 }, uFuerza: { value: 0.9 }, uCanto: { value: 0 } });
     this.mAplicaAO = mat(F_APLICA_AO, { tColor: { value: null }, tAO: { value: this.rtAO.texture }, texelAO: { value: new THREE.Vector2(1 / Math.ceil(ancho / 2), 1 / Math.ceil(alto / 2)) } });
-    this.mSalida = mat(F_SALIDA, { tA: { value: this.rtFinal[0].texture }, tB: { value: this.rtFinal[1].texture }, uMezcla: { value: 0 }, uTipo: { value: 0 }, uDestello: { value: 0 }, uSentido: { value: 1 } });
+    this.mSalida = mat(F_SALIDA, { tA: { value: this.rtFinal[0].texture }, tB: { value: this.rtFinal[1].texture }, uMezcla: { value: 0 }, uTipo: { value: 0 }, uDestello: { value: 0 }, uSentido: { value: 1 }, uNitidez: { value: 0 }, texel: { value: texel } });
 
     this.escenaP = new THREE.Scene(); this.camP = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.cuadro = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mFinal); this.cuadro.frustumCulled = false; this.escenaP.add(this.cuadro);
@@ -381,7 +392,7 @@ export class Tuberia {
     // 5) tonos y corrección
     const u = this.mFinal.uniforms;
     u.tColor.value = actual.texture; u.tBrillo.value = brillo;
-    u.uResplandor.value = (g.resplandor ?? 0.5) / this.brillos.length * 2.2; u.uExposicion.value = g.exposicion ?? 1; u.uSat.value = g.saturacion ?? 1.1; u.uContraste.value = g.contraste ?? 1.05; u.uVineta.value = g.vineta ?? 0.2;
+    u.uResplandor.value = (g.resplandor ?? 0.5) / this.brillos.length * 2.2; u.uExposicion.value = g.exposicion ?? 1; u.uSat.value = g.saturacion ?? 1.1; u.uContraste.value = g.contraste ?? 1.05; u.uVineta.value = g.vineta ?? 0.2; u.uDosTonos.value = g.dosTonos ?? this.dosTonos ?? 0;
     this._pase(this.mFinal, this.rtFinal[i]);
   }
 

@@ -48,7 +48,7 @@ export function crearCielo() {
           float da = mod( az - caz + 3.14159, 6.28318 ) - 3.14159;
           vec2 p = vec2( da * cos( el ), el - cel ) / tam;
           if ( abs( p.x ) > 1.5 || p.y < -0.45 || p.y > 1.15 ) continue;
-          vec2 q = p + ( vec2( fbm( p * 3.1 + fi ), fbm( p * 3.1 + fi + 40.0 ) ) - 0.48 ) * 0.34;
+          vec2 q = p + ( vec2( fbm( p * 3.1 + fi ), fbm( p * 3.1 + fi + 40.0 ) ) - 0.48 ) * 0.2;
           float zm = -1.0; vec3 nm = vec3( 0.0, 0.0, 1.0 );
           for ( int k = 0; k < 12; k++ ) {
             float fk = float( k ), u = ( fk + 0.5 ) / 12.0 * 2.0 - 1.0;

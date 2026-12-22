@@ -115,7 +115,7 @@ class Corto {
     if (this.realista) {
       r.shadowMap.type = this.detalle ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; r.localClippingEnabled = true;
       this.tuberia.tinta.activa = false;
-      if (this.detalle) Object.assign(this.tuberia.ao, { radio: 0.75, fuerza: 1.15, canto: 0.55 });
+      if (this.detalle) { Object.assign(this.tuberia.ao, { radio: 0.75, fuerza: 1.15, canto: 0.55 }); this.tuberia.dosTonos = 0.5; this.tuberia.mSalida.uniforms.uNitidez.value = def.nitidez ?? 0.55; }
       this.tuberia.ao.activa = def.ao !== false; if (def.ao && typeof def.ao === 'object') Object.assign(this.tuberia.ao, def.ao);
       this.entornos = crearEntornos(r);
       this.efReal = new EfectosReales();
