@@ -34,6 +34,10 @@ mismo golpe hecho de varios sonidos (el toque, el cuerpo, la cola). Los tiempos,
 - En un `silencio` **también se callan los efectos que venían sonando** (y no vuelven), salvo el que lleve `"sigue": true`.
 - La música se pone sola a unos 13 dB por debajo de la voz mientras habla (`db` la retoca desde ahí).
 - **La voz manda**: donde los efectos dejan una palabra a menos de 4 dB, se agachan justo en ella lo que haga falta.
+- **El golpe que importa manda**: con `"manda": true` en un efecto (la explosión, el clac), lo demás que suena (roces, cadenas,
+  motores, ambientes y música) se aparta 10 dB justo en su golpe y vuelve en medio segundo. Sin eso, un golpe sobre un ruido
+  continuo no se oye crecer. De tres a ocho por vídeo; sus capas van con él.
+- El final no se corta en seco: los efectos y los ambientes se van en los últimos 0,2 s.
 - `renders/mezcla.json` dice dónde pega cada efecto, el momento más fuerte, las palabras protegidas y los ratos casi mudos.
 
 `db` es un retoque sobre el nivel de la casa (la música va unos 11 dB por debajo de la voz y se agacha un poco más cuando la
@@ -131,7 +135,7 @@ def _media(db: list, a: float, b: float) -> float:
 
 def _escucha(pistas: dict, palabras: list, plan: dict, dur: float, todos: list) -> dict:
     """Lo que oiría alguien atento: la música contra la voz, las palabras que se tapan, los ratos mudos y lo más fuerte."""
-    habla = [p for p in palabras if p["fin"] - p["ini"] > 0.08]
+    habla = [p for p in palabras if p["fin"] - p["ini"] > 0.13 and len(re.sub(r"\W", "", str(p.get("texto") or p.get("palabra") or "----"))) > 3 or p["fin"] - p["ini"] > 0.25]
     nada = [-90.0] * int(dur * 100 + 2)
     voz, mus, efe, lecho = (pistas.get(k) or nada for k in ("voz", "mus", "efectos", "lechos"))
     s = {"musica_bajo_voz": None, "tapadas": [], "mudos": []}
@@ -177,6 +181,13 @@ def _silencios(plan: dict, palabras: list) -> str:
         a = _cuando(s, palabras) or 0.0
         b, g = a + float(s.get("dur") or 0.4), 10 ** (float(s.get("db", -22)) / 20)
         fs.append(f"(1-{1 - g:.4f}*clip((t-{a:.3f})/0.06,0,1)*clip(({b:.3f}-t)/0.03,0,1))")
+    return f"volume='{'*'.join(fs)}':eval=frame," if fs else ""
+
+
+def _aparta(golpes: list, db: float = 10.0) -> str:
+    """La orden de volumen que aparta lo demás en cada golpe que manda: baja en 30 ms, justo antes, y vuelve en medio segundo."""
+    g = 1 - 10 ** (-db / 20)
+    fs = [f"(1-{g:.4f}*clip((t-{a - 0.04:.3f})/0.03,0,1)*clip(({a + 0.62:.3f}-t)/0.42,0,1))" for a in sorted(set(round(x, 2) for x in golpes))]
     return f"volume='{'*'.join(fs)}':eval=frame," if fs else ""
 
 
@@ -230,6 +241,8 @@ def mezcla(video: Path, ajuste: dict | None = None) -> dict:
     filtros.append(f"[0:a]aresample=48000,{limpia}{cadena},acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2dB,"
                    f"apad=whole_dur={dur:.3f},asplit={2 + bool(plan.get('ambientes'))}[voz][llave]{'[llave2]' if plan.get('ambientes') else ''}")
     calla = _silencios(plan, palabras)
+    if afinar:                                              # la música y los ambientes también se apartan, menos
+        calla += _aparta([_cuando(e, palabras) or 0.0 for e in plan.get("efectos") or [] if e.get("manda")], 6.0)
     pistas.append("[voz]")
     n = 1
     mus = plan.get("musica") or {}
@@ -293,11 +306,13 @@ def mezcla(video: Path, ajuste: dict | None = None) -> dict:
         todos.append(e)
         for c in e.get("capas") or []:
             t0 = _cuando(e, palabras) or 0.0
-            todos.append({**{k: v for k, v in e.items() if k in ("pan", "filtro", "sigue")}, **c, "palabra": None, "t": t0 + float(c.get("retraso") or 0),
+            todos.append({**{k: v for k, v in e.items() if k in ("pan", "filtro", "sigue", "manda")}, **c, "palabra": None, "t": t0 + float(c.get("retraso") or 0),
                           "db": float(e.get("db") or 0) + float(c.get("db") or 0)})
     veces: dict = {}
     secos: list = []
     golpes: dict = {}
+    mandan: list = []                                       # los golpes que mandan, por su lado, y cuándo pegan
+    fuertes: list = []
     for e in todos:
         ruta = video / e["archivo"]
         if not ruta.is_file():
@@ -349,18 +364,26 @@ def mezcla(video: Path, ajuste: dict | None = None) -> dict:
         color = _color(e, tono, float(e.get("recorta") or 0) or _dur(ruta)).replace("@", f"e{n}")
         filtros.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,{recorta}{color}volume={g:.2f}dB,"
                        f"adelay={int(t * 1000)}:all=1[e{n}]")
-        (secos if llenos else pistas).append(f"[e{n}]")
+        ((mandan if e.get("manda") and afinar else secos) if llenos else pistas).append(f"[e{n}]")
+        if e.get("manda") and afinar:
+            fuertes.append(e["_t"])
         informe["efectos"] += 1
         n += 1
-    if secos:
+    if secos or mandan:
         # todos los efectos en la misma sala: un poco de eco común los pega entre sí y a la escena, y una compresión suave
+        aparta = _aparta(fuertes)
+        if mandan and secos:
+            filtros.append(f"{''.join(secos)}amix=inputs={len(secos)}:normalize=0:dropout_transition=0,{aparta}anull[fondo]")
+            secos = ["[fondo]", *mandan]
+        secos = secos or mandan
         filtros.append(f"{''.join(secos)}amix=inputs={len(secos)}:normalize=0:dropout_transition=0,highpass=f=35,"
                        "acompressor=threshold=-14dB:ratio=2:attack=12:release=120,asplit=2[seco][sala]")
         filtros.append("[sala]highpass=f=250,lowpass=f=5200,aecho=0.9:0.7:29|43|67|97:0.42|0.33|0.25|0.18,volume=-13dB[mojado]")
         # donde tapan una palabra se agachan justo en ella (`afinar`), con el filo suave
         baja = "*".join(f"(1-{1 - 10 ** (-x / 20):.3f}*clip((t-{a - 0.05:.3f})/0.05,0,1)*clip(({b + 0.07:.3f}-t)/0.07,0,1))" for a, b, x in ajuste.get("baja", []))
         baja = f",volume='{baja}':eval=frame" if baja else ""
-        filtros.append(f"[seco][mojado]amix=inputs=2:normalize=0:dropout_transition=0,apad=whole_dur={dur:.3f}{baja}[efectos]")
+        cierra = f",afade=t=out:st={dur - 0.2:.3f}:d=0.2" if afinar else ""
+        filtros.append(f"[seco][mojado]amix=inputs=2:normalize=0:dropout_transition=0,apad=whole_dur={dur:.3f}{baja}{cierra}[efectos]")
         pistas.append("[efectos]")
     if llenos:                                              # lo que haría que se note hecho a máquina
         ts = sorted([0.0, *[min(_cuando(e, palabras) or 0.0, dur) for e in todos], dur])
@@ -396,7 +419,7 @@ def mezcla(video: Path, ajuste: dict | None = None) -> dict:
         if not ajuste:                                      # la primera pasada solo escucha; la segunda corrige
             m = oido["musica_bajo_voz"]
             sube = 0.0 if m is None else max(-6.0, min(9.0, (m - 13.0) * 1.15))
-            otra = mezcla(video, {"musica": sube, "baja": [(x["ini"], x["fin"], min(8.0, 4.8 - x["margen"])) for x in oido["tapadas"]], "protegidas": oido["tapadas"]})
+            otra = mezcla(video, {"musica": sube, "baja": [(x["ini"], x["fin"], min(6.0, 4.8 - x["margen"])) for x in oido["tapadas"]], "protegidas": oido["tapadas"]})
             return otra
         informe["oido"] = {**oido, "protegidas": ajuste.get("protegidas", [])}
         for x in oido["tapadas"]:

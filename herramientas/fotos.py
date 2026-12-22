@@ -353,6 +353,16 @@ def _recuerdo(proyecto: Path) -> Path:
     return proyecto.parent / "tmp" / ".sintaxis.json"
 
 
+def _rotulos(proyecto: Path) -> None:
+    """Los avisos de rótulos y planos (motor/herramientas/acciones.mjs): no paran la puerta, pero se enseñan aquí para que se vean."""
+    guion = Path(__file__).resolve().parent.parent / "motor" / "herramientas" / "acciones.mjs"
+    try:
+        r = subprocess.run(["node", str(guion), str(proyecto)], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        print("\n".join(x for x in r.stdout.splitlines() if x[:1] in "⚠✓"))
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def comprobar(proyecto: Path) -> int:
     tmp = _copia(proyecto)
     try:
@@ -360,6 +370,7 @@ def comprobar(proyecto: Path) -> int:
         if malos:
             print("✗ estos ficheros no cargan (la pantalla saldría negra):\n  " + "\n  ".join(malos))
             return 1
+        _rotulos(proyecto)
         if sin_tarjeta():
             return _puerta_ligera(proyecto, tmp)
         r = _npx(tmp, _hf(proyecto), ["check", "."])

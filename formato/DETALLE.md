@@ -103,7 +103,8 @@ La primera versión: 22 efectos de una docena de ficheros (la misma agua, tres v
 6. **Cada cosa en su lado** (`pan`, de −0,7 a 0,7, y `[de, a]` si cruza el cuadro) y a su distancia (`filtro: 'lejos'`).
 7. `"variar": true` y `"afinar": true` (cada efecto cae por su golpe y no por el principio del fichero, el silencio calla también
    las colas, la música se pone a su nivel y ninguna palabra queda tapada: ayuda de `mezcla.py`), y ningún fichero más de cuatro veces. De 28 a 45 sonidos en 35 s, contando las capas.
-8. La gente también suena: un gruñido de esfuerzo, unas botas en la nieve, un «brr». Sin palabras.
+8. **El golpe que remata, con `"manda": true`** (la explosión, el clac): lo demás se aparta para que se oiga crecer.
+9. La gente también suena: un gruñido de esfuerzo, unas botas en la nieve, un «brr». Sin palabras.
 
 ## 9. La información: que se aprenda algo que la voz no dice
 
@@ -120,6 +121,8 @@ Un rótulo que repite la voz («STUCK», «HOT IN») no informa. Lo que sí:
 6. Un instrumento **se queda en su sitio** de un plano a otro mientras mida lo mismo: el ojo lo busca allí. Y se mueve con lo que pasa:
    si el motor tose, la aguja salta.
 7. Los dos primeros segundos, limpios.
+8. `node motor/herramientas/acciones.mjs V/escena` acaba diciendo qué rótulos no dan tiempo a leerse, cuáles repiten la voz y si hay demasiados
+   (también sale en `fotos.py V --comprobar`). Los ⚠ se arreglan antes del render, no después de la crítica.
 
 ## 10. Lo que falló en los primeros (y no se repite)
 

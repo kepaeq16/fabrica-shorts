@@ -14,7 +14,7 @@ Lee el § 6 de la biblia del formato del vídeo (`formato` en `V/encargo.json`: 
 `node motor/herramientas/acciones.mjs V/escena` (lo que pasa, con su segundo exacto: pon ahí los efectos, con `t`), y usa `ambientes`,
 `silencios`, `momentos`, `capas`, `pan`, `filtro`, `"variar": true` y `"afinar": true` (la ayuda de `mezcla.py`). Los números de abajo (18 a 25 efectos, un
 fichero por tipo) no valen: de 28 a 45, y variados. La mezcla tiene que acabar sin avisos.
-Después lee `renders/mezcla.json`: `golpes` (dónde pega cada uno: que sea donde se ve; si no, `clava`) y `oido.efecto_mas_fuerte` (tiene que
+Después lee `renders/mezcla.json`: `golpes` (si hay un ruido continuo, cadenas, un motor, los golpes que importan llevan `"manda": true`; dónde pega cada uno: que sea donde se ve; si no, `clava`) y `oido.efecto_mas_fuerte` (tiene que
 ser el golpe que remata el vídeo; si es otro, baja ese).
 
 Todo sale de **la biblioteca de sonido de la fábrica** (`sonidos/`: unos mil temas instrumentales y unos ocho mil efectos, ya
