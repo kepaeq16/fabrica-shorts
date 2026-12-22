@@ -2,7 +2,6 @@
 
     python deslizar.py puntua <vídeo o arranque> [...]     nota de 0 a 100 de cada arranque, y qué cree que ve
     python deslizar.py ordena <vídeo o arranque> [...]     los compara entre sí (acierta menos que la nota: ver abajo)
-    python deslizar.py preve <vídeo o arranque> [...]      qué % se quedaría de verdad, viendo antes los nuestros con su dato real
     python deslizar.py calibra <medidos.json>              ¿acierta? contra lo que midió YouTube («Se quedaron viendo»)
 
 Un vídeo es su carpeta o su .mp4; un arranque, la carpeta de su miniescena (con su index.html, su palabras.json y las fotos
@@ -14,10 +13,12 @@ español, los siete con un 76 % o más hicieron de 3.200 a 46.000; los cinco con
 mira a ciegas: corre en una carpeta vacía, sin la biblia ni el guion ni el nombre del vídeo, y solo ve una tira de cuatro
 fotogramas (0, 0,5, 1 y 1,8 s) y lo que dice la voz hasta ahí. Varios jurados por arranque; vale la media.
 
-**Cuánto acierta** (22-12-2026, con 23 vídeos ya medidos y dos pasadas): de cada diez parejas, la nota acierta cuál retuvo
-más en seis o siete, y en siete en el canal inglés; `ordena` acierta menos. Donde es de fiar es arriba: los cinco con 56 o
-más en las dos pasadas retuvieron a un 73 % o más. Abajo se equivoca (el espejo de los estorninos: un 30, y retuvo a un
-86,8 %). Así que un 55 o más es buena señal; un 35 no demuestra que sea malo. Son pocos vídeos: se repite al tener más.
+**Cuánto acierta: poco más que una moneda** (22-12-2026, con 25 vídeos ya medidos). De cada diez parejas, la nota acierta cuál
+retuvo más en seis (61 % en el canal español, 66 % en el inglés; `ordena`, 58-62 %). Tampoco arriba es de fiar: el tanque con alas sacó
+57-63 y retuvo al 60,3 %; el tanque helado, 37-43 y al 64,8 %. Para lo que sirve: (1) **`sees`: si el jurado no ve lo que querías
+enseñar, no se entiende**, y eso sí se arregla; (2) descartar el que queda muy por debajo. **Menos de 10 puntos es un empate.**
+Se probó enseñarle antes nuestros vídeos con su dato real para que aprendiera qué retiene (`preve`): acertó un 57 % y un 44 %, peor
+que sin ellos, y se quitó. No repetirlo hasta tener al menos 40 vídeos medidos.
 """
 from __future__ import annotations
 
@@ -166,76 +167,6 @@ def _puestos(v: list[float]) -> list[float]:
     return [sum(y < x for y in v) + (sum(y == x for y in v) - 1) / 2 for x in v]
 
 
-def _datos() -> Path:
-    raiz = Path(os.environ.get("FABRICA_VIDEOS") or Path(__file__).resolve().parents[1] / "videos").resolve()
-    return raiz.parent / "deslizar"
-
-
-def _ejemplos(grupo: str | None = None) -> dict[str, dict]:
-    """Los vídeos ya medidos en YouTube, con su tira (se hace una vez y se guarda junto a `medidos.json`)."""
-    d = _datos()
-    try:
-        medidos = json.loads((d / "medidos.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    sale = {}
-    (d / "tiras").mkdir(parents=True, exist_ok=True)
-    for g, lista in medidos.items():
-        if grupo and g != grupo:
-            continue
-        for n, real in lista.items():
-            j, t = d / "tiras" / f"{n}.jpg", d / "tiras" / f"{n}.txt"
-            if not t.is_file():
-                try:
-                    t.write_text(tira(d.parent / "videos" / n, j), encoding="utf-8")
-                except (OSError, subprocess.SubprocessError):
-                    continue
-            if j.is_file():
-                sale[n] = {"tira": j, "dice": t.read_text(encoding="utf-8"), "real": real}
-    return sale
-
-
-def preve(origenes: list[Path], votos: int = VOTOS, grupo: str | None = "ingles", cuantos: int = 9) -> list[dict]:
-    """La misma pregunta, pero enseñando antes nuestros vídeos con lo que midió YouTube: cada jurado ve otros ejemplos."""
-    ej = _ejemplos(grupo)
-    if len(ej) < 6:
-        return [{"video": o.name, "previsto": None, "votos": 0} for o in origenes]
-    with tempfile.TemporaryDirectory() as dd:
-        tmp = Path(dd)
-        voces = _prepara(origenes, tmp)
-
-        def uno(i: int):
-            c = tmp / f"v{i}-{random.random()}"
-            c.mkdir()
-            shutil.copyfile(tmp / f"{i:02d}.jpg", c / "new.jpg")
-            otros = [k for k in ej if k != origenes[i].name]
-            elige = random.sample(otros, min(cuantos, len(otros)))
-            lista = []
-            for j, k in enumerate(elige):
-                shutil.copyfile(ej[k]["tira"], c / f"ex{j + 1}.jpg")
-                lista.append(f'ex{j + 1}.jpg — narrator: "{ej[k]["dice"]}" — REAL: {ej[k]["real"]:g}% did not swipe away')
-            return _pregunta(c, f"""You predict how many people keep watching a YouTube Short instead of swiping it away in the first two seconds.
-Each picture is one Short: four frames, left to right, from its first two seconds.
-
-These are real Shorts of the same channel, with what YouTube measured:
-{chr(10).join(lista)}
-
-Look at every example picture, compare the high ones with the low ones, and work out what THIS audience stays for (it may not be
-what you would expect). Then look at new.jpg. Its narrator says: "{voces[i]}"
-
-What percentage will YouTube measure for new.jpg? Use the whole range the examples show. Answer only with JSON:
-{{"pattern": "what separates high from low here, in 20 words", "stay": 0-100, "why": "in 15 words"}}""")
-        trabajos = [i for i in range(len(origenes)) for _ in range(votos)]
-        with ThreadPoolExecutor(6) as ex:
-            dichos = list(ex.map(lambda i: _seguro(uno, i), trabajos))
-    sale = []
-    for i, o in enumerate(origenes):
-        v = [x for k, x in zip(trabajos, dichos) if k == i and isinstance(x, dict) and isinstance(x.get("stay"), (int, float))]
-        sale.append({"video": o.name, "previsto": round(statistics.mean(x["stay"] for x in v), 1) if v else None, "votos": len(v),
-                     "patron": [x.get("pattern") for x in v], "por": [x.get("why") for x in v]})
-    return sale
-
-
 def acierto(notas: list[float], reales: list[float]) -> dict:
     """La correlación de orden (1: el mismo orden; 0: al azar) y en qué parte de las parejas acierta cuál va mejor."""
     a, b = _puestos(notas), _puestos(reales)
@@ -251,21 +182,18 @@ def calibra(fichero: Path) -> None:
         rutas = [raiz / k for k in medidos]
         notas = {x["video"]: x for x in puntua(rutas)}
         orden = {x["video"]: x["nota"] for x in ordena(rutas)}
-        prev = {x["video"]: x for x in preve(rutas, grupo=grupo)}              # cada uno, sin verse a sí mismo
-        print(f"\n== {grupo}\n real  nota  orden  previsto  vídeo")
+        print(f"\n== {grupo}\n real  nota  orden  vídeo")
         for k, real in sorted(medidos.items(), key=lambda x: -x[1]):
-            print(f"{real:5}  {notas[k]['nota']!s:>5} {orden[k]!s:>5} {prev[k]['previsto']!s:>5}  {k[:26]} | {(notas[k]['ve'] or [''])[0]}")
-        print("lo que ven que separa a unos de otros:", *[f"  - {x}" for v in list(prev.values())[:6] for x in v["patron"][:1]], sep="\n")
-        for que, d in (("nota", {k: v["nota"] for k, v in notas.items()}), ("orden", orden),
-                       ("previsto", {k: v["previsto"] for k, v in prev.items()})):
+            print(f"{real:5}  {notas[k]['nota']!s:>5} {orden[k]!s:>5}  {k[:26]} | {(notas[k]['ve'] or [''])[0]}")
+        for que, d in (("nota", {k: v["nota"] for k, v in notas.items()}), ("orden", orden)):
             si = [k for k in medidos if d.get(k) is not None]
             print(que, acierto([d[k] for k in si], [medidos[k] for k in si]))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3 or sys.argv[1] not in ("puntua", "ordena", "preve", "calibra"):
+    if len(sys.argv) < 3 or sys.argv[1] not in ("puntua", "ordena", "calibra"):
         sys.exit(__doc__)
     if sys.argv[1] == "calibra":
         calibra(Path(sys.argv[2]))
     else:
-        print(json.dumps({"puntua": puntua, "ordena": ordena, "preve": preve}[sys.argv[1]]([Path(x) for x in sys.argv[2:]]), ensure_ascii=False, indent=1))
+        print(json.dumps({"puntua": puntua, "ordena": ordena}[sys.argv[1]]([Path(x) for x in sys.argv[2:]]), ensure_ascii=False, indent=1))

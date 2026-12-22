@@ -193,7 +193,9 @@ eso se prueba **antes** de gastar en el resto. Con el guion ya verificado:
    `python herramientas/fotos.py V/arranques/a1 --at 0,0.5,1,1.8 --nombre a1` (y míralas antes de puntuarlas).
 3. **La prueba del dedo**: `python herramientas/deslizar.py puntua V/arranques/a1 V/arranques/a2 …`. El jurado no sabe nada
    del vídeo: si lo que cree que ve no es lo que querías enseñar, el arranque no se entiende. No le expliques nada.
-4. **Gana el de más nota.** Si ninguno llega a 55, lee qué vio y por qué se iba, y haz otra ronda de tantos otros (contando
+4. **Gana el de más nota, si gana por 10 puntos o más.** Con menos es un empate (la prueba acierta seis de cada diez: lo medido, en la
+   ayuda de `deslizar.py`) y decides tú, por este orden: el que el jurado **describe bien** en `ve`, el que ya está pasando algo en el
+   fotograma 0 y el que tiene a alguien haciendo algo. Si ninguno llega a 55, lee qué vio y por qué se iba, y haz otra ronda de tantos otros (contando
    con lo que ha dicho). **Dos rondas como mucho**: después se sigue con el mejor que haya, y se dice en el informe.
 5. `V/arranques.json`: `[{ronda, arranque, frase, imagen, nota, ve, por, gana}]`, todos. Y el guion se queda con la frase que
    ganó: se cambia la primera línea de `guion.txt` (y la segunda, si ya no encaja) y se vuelve a comprobar lo que afirma.
