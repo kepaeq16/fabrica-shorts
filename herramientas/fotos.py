@@ -476,6 +476,10 @@ def fotos(proyecto: Path, destino: Path, instantes: list[float], nombre: str, en
         donde = ", con el procesador: la máquina de guardia no está lista (o se apagó) y así es mucho más lento; pide pocas"
     print(f"{len(hechas)} fotos en {carpeta} ({time.time() - t0:.0f} s{donde}): " + (", ".join(f.name for f in hechas) if len(hechas) <= 12
                                                                               else f"{hechas[0].name} … {hechas[-1].name}"))
+    rojas = [f.name for f in hechas if (c := _color(f)) and sum((a - b) ** 2 for a, b in zip(c, (122, 13, 26))) ** 0.5 < 45]
+    if rojas:                                               # el fondo de «ERROR AL MONTAR EL CORTO» (motor.js)
+        print(f"✗ {len(rojas)} de {len(hechas)} fotos son la pantalla roja de error del motor ({rojas[0]}): ábrela y lee qué falla")
+        return 1
     if hoja and len(hechas) > 1:
         col = 8 if len(hechas) > 8 else len(hechas)
         filas = math.ceil(len(hechas) / col)

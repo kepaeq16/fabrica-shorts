@@ -474,12 +474,21 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) < 2:
         sys.exit(__doc__)
+    raras = [x for x in sys.argv[2:] if x.startswith("--") and x not in ("--render", "--solo-audio")]
+    if raras:
+        sys.exit(f"{', '.join(raras)}: esa opción no existe (hay --render <mp4> y --solo-audio)")
     video = Path(sys.argv[1]).resolve()
     informe = mezcla(video)
     renders = video / "renders"
     renders.mkdir(exist_ok=True)
     creditos = descripcion(video)
-    (renders / "descripcion.txt").write_text(creditos + ("\n" if creditos else ""), encoding="utf-8")
+    # la descripción que ya esté escrita se queda; solo se renuevan sus créditos (de «Music:», «Sound:» o «3D model:»)
+    desc = renders / "descripcion.txt"
+    antes = desc.read_text(encoding="utf-8").splitlines() if desc.is_file() else []
+    corte = next((i for i, x in enumerate(antes) if re.match(r"(Music|Sound|3D model): \"", x)), len(antes))
+    cola = [x for x in antes[corte:] if not re.match(r"(Music|Sound|3D model): \"", x)]
+    texto = "\n".join([*antes[:corte], *([creditos] if creditos else []), *cola]).strip("\n")
+    desc.write_text(texto + ("\n" if texto else ""), encoding="utf-8")
     render = Path(sys.argv[sys.argv.index("--render") + 1]).resolve() if "--render" in sys.argv else renders / "render.mp4"
     if "--solo-audio" not in sys.argv and render.is_file():
         master = renders / f"{video.name}.mp4"

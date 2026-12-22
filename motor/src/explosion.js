@@ -4,7 +4,7 @@ import * as THREE from './tres.js';
 import { UNI, CAPA } from './materiales.js';
 import { ruido1, limita } from './util.js';
 
-const MAX = 260;
+const MAX = 420;
 const VERT = /* glsl */ `
 attribute vec3 iPos; attribute vec4 iTam; attribute vec4 iCol; attribute vec3 iGiro;   // iTam: x radio, y calor, z semilla, w bultos · iCol: color y disuelve
 varying vec3 vN; varying vec3 vP; varying vec4 vC; varying float vCalor; varying float vVista; varying float vBulto;
@@ -59,15 +59,17 @@ export class Explosiones {
   /** Una explosión `e` ({ en, escala, tierra, humo, fuego, semilla }) a los `s` segundos de estallar. `luz(x, y, z, tam, color, alfa)` pinta el resplandor y `nube(…, giro)` el polvo blando. */
   pinta(e, s, luz, nube) {
     const S = e.escala, o = e.en, R = (i, k) => ruido1(i + e.semilla * 37, k), vida = 2.3 * Math.sqrt(S / 1.2 + 0.2);
-    if (s < 0.16) { const k = s / 0.16; luz(o.x, o.y + S * 0.4, o.z, S * (3 + 5 * k), '#fff0c0', 1 - k); luz(o.x, o.y + S * 0.3, o.z, S * (1.2 + 2 * k), '#ffffff', 1 - k * k); }
+    if (s < 0.16 && e.fuego > 0) { const k = s / 0.16; luz(o.x, o.y + S * 0.4, o.z, S * (3 + 5 * k), '#fff0c0', 1 - k); luz(o.x, o.y + S * 0.3, o.z, S * (1.2 + 2 * k), '#ffffff', 1 - k * k); }
     if (s < 0.6 && e.fuego > 0) luz(o.x, o.y + S * (0.4 + s), o.z, S * 5, '#ff8a2a', 0.34 * (1 - s / 0.6) * e.fuego);
     // bolas de fuego que se vuelven humo
-    const nb = 30;
+    const nb = 52;
     for (let i = 0; i < nb; i++) {
       const v = vida * (0.62 + 0.38 * R(i, 6)), k = s / v; if (k >= 1) continue;
-      const az = i * 2.39996 + R(i, 1), el = 0.12 + 1.35 * Math.pow(R(i, 2), 0.8), d = S * (0.35 + 0.75 * R(i, 3)) * (1 - Math.exp(-7 * s / Math.sqrt(S)));
+      const az = i * 2.39996 + R(i, 1), el = 0.12 + 1.35 * Math.pow(R(i, 2), 0.8), d = S * (0.22 + 0.9 * R(i, 3)) * (1 - Math.exp(-7 * s / Math.sqrt(S)));
       const x = o.x + Math.cos(az) * Math.cos(el) * d, z = o.z + Math.sin(az) * Math.cos(el) * d, y = o.y + S * 0.15 + Math.sin(el) * d * 1.15 + S * (0.75 * s + 0.12 * s * s) * (0.5 + 0.7 * R(i, 4));
-      const r = S * (0.2 + 0.24 * R(i, 5)) * (0.35 + 0.65 * (1 - Math.exp(-13 * s))) * (1 + 0.55 * k) * encoge(k, 0.4), calor = e.fuego * limita(1.2 - s / (0.42 + 0.5 * R(i, 7)));
+      const r = S * (0.17 + 0.3 * Math.pow(R(i, 5), 1.3)) * (0.35 + 0.65 * (1 - Math.exp(-13 * s))) * (1 + 0.55 * k) * encoge(limita(k * 1.35), 0.3), calor = e.fuego * limita(1.25 - s / (0.5 + 0.6 * R(i, 7)));
+      // al enfriarse, cada bola se deshace en humo blando: lo macizo mengua y la nube crece en su sitio (sin esto quedaban albóndigas)
+      if (k > 0.3) { const h = (k - 0.3) / 0.7; nube(x, y, z, S * (0.75 + 1.0 * h) * (0.7 + 0.6 * R(i, 5)), i % 3 ? e.humo : e.humo2, 0.5 * Math.sin(Math.PI * Math.pow(h, 0.7)), i * 1.3 + s * 0.5); }
       this._pon(x, y, z, r, calor, i * 3.7 + e.semilla + s * 0.55, 0.95, i % 3 ? e.humo : e.humo2, 0, s * (0.7 * R(i, 8)), i, s * 0.5);
     }
     // la columna de tierra: chorros que suben muy deprisa y se abren
@@ -86,7 +88,7 @@ export class Explosiones {
     for (let i = 0; i < 46; i++) {
       const v = 1.7 * (0.7 + 0.5 * R(i, 31)), k = s / v; if (k >= 1) continue;
       const az = i * 2.39996 + R(i, 32), d = S * (0.3 + 2.7 * (1 - Math.pow(1 - k, 3.4)) * (0.72 + 0.4 * R(i, 33))), tam = S * (0.55 + 1.7 * Math.sqrt(k)) * (0.7 + 0.5 * R(i, 34));
-      nube(o.x + Math.cos(az) * d, o.y + tam * 0.4, o.z + Math.sin(az) * d, tam, e.polvo, 0.95 * Math.pow(1 - k, 1.1) * limita(s * 20), i * 1.9 + s * 0.4);
+      nube(o.x + Math.cos(az) * d, o.y + tam * 0.4, o.z + Math.sin(az) * d, tam, e.polvo, 0.8 * Math.pow(1 - k, 1.1) * limita((s - 0.05) * 3.2), i * 1.9 + s * 0.4);
     }
     for (let i = 0; i < 12; i++) {
       const k = (s - 0.35) / (vida * 1.25); if (k <= 0 || k >= 1) continue;
