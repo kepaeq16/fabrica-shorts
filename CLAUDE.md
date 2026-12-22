@@ -35,7 +35,7 @@ enlace o solo un nicho. El cerebro corre aquí (y cabrá en una VPS sin tarjeta)
 - La música y los efectos piden atribución: va en la descripción (`renders/descripcion.txt`), nunca en el vídeo.
 - **Ningún vídeo llega a 60 s** (tope de 59,5 s en su `encargo.json`; 40 s en el formato «como-funciona»), para poder publicarse en todas las plataformas. Lo
   hacen cumplir la voz (`voz.py`), la mezcla y el control de calidad.
-- **Dos modelos, a elegir por vídeo** en el panel: Opus 5.5 (por defecto: rinde más con el mismo plan) y Fable 5.2 (la
+- **Los modelos, a elegir por vídeo** en el panel: Opus 5.6 (por defecto: rinde más con el mismo plan; Opus 5.5 sigue para comparar) y Fable 5.2 (la
   mejor calidad medida). El modelo va en el `encargo.json` (`fabrica.py nuevo --modelo`) y el vídeo entero se
   hace con él, subagentes incluidos; nunca con modelos más pequeños. Fable gasta su propio cupo (la mitad del semanal); Opus,
   el semanal general (`herramientas/cupo.py`).

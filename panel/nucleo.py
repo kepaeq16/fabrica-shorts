@@ -47,7 +47,9 @@ for _d in ("miniaturas", "papelera", "registros"):
 MODELOS = {
     "claude-fable-5-2": {"nombre": "Fable 5.2", "cupo": "fable", "lema": "La mejor calidad que hemos medido",
                          "detalle": "Gasta su propio cupo (el de Fable), aparte del semanal."},
-    "claude-opus-5-5": {"nombre": "Opus 5.5", "cupo": "semanal", "lema": "Muchos más vídeos con el mismo plan",
+    "claude-opus-5-6": {"nombre": "Opus 5.6", "cupo": "semanal", "lema": "El Opus más nuevo: ve mejor y monta mejor en 3D",
+                        "detalle": "Gasta del cupo semanal general, como Opus 5.5."},
+    "claude-opus-5-5": {"nombre": "Opus 5.5", "cupo": "semanal", "lema": "El de antes, para comparar",
                         "detalle": "Gasta del cupo semanal general."},
 }
 # todos los idiomas y acentos: los de herramientas/idiomas.py (el panel enseña su bandera y su nombre)
@@ -75,7 +77,7 @@ AJUSTES_DEFECTO = {
     # el plan de Cartesia: por defecto el de 5 $ (la API no dice cuál es); su uso se cuenta en los últimos 30 días
     "cartesia": {"plan": "pro"},
     "vast": {"aviso_saldo": 1.0},
-    "produccion": {"paralelo": 3, "tope_cupo": 92, "modelo": "claude-opus-5-5", "idioma": "es-ES", "voces": {}, "revisar": False,
+    "produccion": {"paralelo": 3, "tope_cupo": 92, "modelo": "claude-opus-5-6", "idioma": "es-ES", "voces": {}, "revisar": False,
                    "reanudar_solo": True, "max_min": 300},
     "onboarding": {"hecho": False},
     # el canal de YouTube de cada nicho (su id UC… o su @): de ahí saca panel/temas.py los ganadores para las secuelas

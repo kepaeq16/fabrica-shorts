@@ -1,7 +1,7 @@
 """La fábrica de shorts: del encargo al vídeo, con un agente de Claude que lo hace todo.
 
     python fabrica.py nuevo <nombre> --idioma es-ES|es-MX|en --nicho "<de qué>" [--idea "<la idea>"] [--fuente <url o fichero>]
-                                     [--duracion 58] [--voz <nombre>] [--modelo claude-fable-5-2|claude-opus-5-5]
+                                     [--duracion 58] [--voz <nombre>] [--modelo claude-fable-5-2|claude-opus-5-6|claude-opus-5-5]
                                      [--formato historia|como-funciona]
         crea videos/<nombre>/ con su encargo y su escena (una copia del motor y la plantilla). El modelo queda en el encargo:
         el vídeo entero (subagentes incluidos) se hace con él, y quien lo retome sigue con el mismo
@@ -63,8 +63,8 @@ VIDEOS = RAIZ / "videos"
 MOTOR = RAIZ / "motor"
 MODELO = "claude-fable-5-2"
 # Los dos modelos de la fábrica (el dueño, 20-11-2026): el sistema con Fable no se desecha; quien lo use elige en el panel
-# entre Fable 5.2 y Opus 5.5. Fable gasta su propio cupo (la mitad del semanal) y Opus el semanal general (herramientas/cupo.py).
-MODELOS = {"claude-fable-5-2": "Fable 5.2", "claude-opus-5-5": "Opus 5.5"}
+# entre Fable 5.2 y Opus (5.6 desde el 22-12-2026; 5.5 se queda para comparar). Fable gasta su propio cupo (la mitad del semanal) y Opus el semanal general (herramientas/cupo.py).
+MODELOS = {"claude-fable-5-2": "Fable 5.2", "claude-opus-5-6": "Opus 5.6", "claude-opus-5-5": "Opus 5.5"}
 # Los formatos (el dueño, 07-12-2026: «un formato que sea cómo funciona», para vídeos militares en inglés). Cada uno, su biblia
 # y sus duraciones: la objetivo y el tope (`duracion_objetivo` y `duracion_max` del encargo). «historia» es el de siempre.
 FORMATOS = {
