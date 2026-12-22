@@ -743,6 +743,8 @@ una oclusión más marcada. Y permite, en cada plató:
 | `viento: 0.35` | Cuánto se mueven las matas y los helechos (0 a 1). |
 
 - **Cielo**: cúmulos con volumen; cuántos, con `cielo.nubosidad` de la luz (0,3 pocos, 0,5 bastantes, 0,75 casi cubierto).
+- **Subtítulos**: cada palabra entra con un saltito, y `subtitulos: { destaca: { 8: '#ff8a1f' } }` pone de color las palabras que mandan (por su
+  índice): de 4 a 8 en todo el vídeo, y siempre el mismo color para lo mismo (lo caliente naranja, lo frío azul, la cifra amarilla).
 - **Desenfoque de movimiento**: en el render (con tarjeta) sale solo, y más fino cuanto más deprisa va la cámara. Las fotos por
   software no lo llevan: un movimiento rápido que en la foto parece seco, en el vídeo queda bien. `obturador: { n: 8, angulo: 180 }`
   en `crearCorto` lo cambia (`false` lo quita). Por eso `alFotograma` tiene que ser función pura de `t`: se llama varias veces por fotograma.

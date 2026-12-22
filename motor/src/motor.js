@@ -141,7 +141,7 @@ class Corto {
     // clips: planos ya renderizados en Blender (vídeos del index.html); aquí solo su tiempo, su cámara y su infografía
     await this._prepararClips();
     // subtítulos
-    this.subtitulos = new Subtitulos(this.lienzoSub, this.ancho, this.alto, this.palabras, { ...(def.subtitulos === false ? { activo: false } : def.subtitulos || {}) });
+    this.subtitulos = new Subtitulos(this.lienzoSub, this.ancho, this.alto, this.palabras, { ...(this.detalle ? { salta: true, tam: 0.041 } : {}), ...(def.subtitulos === false ? { activo: false } : def.subtitulos || {}) });
 
     this.montado = true;
     // calentar: compila programas y sube texturas (un fotograma de cada plató)

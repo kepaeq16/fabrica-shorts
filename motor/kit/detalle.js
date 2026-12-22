@@ -218,8 +218,8 @@ registrar('cabana', { mundo: M, desc: 'Cabaña de troncos (6 × 5 m) con porche,
   for (let f = 0; f < 4; f++) for (let i = 0; i < 9 - f; i++) p.cilindro({ radio: 0.1, alto: 0.7, lados: 8, en: [W / 2 + 0.35 + 0.1, 0.1 + f * 0.175, -1.4 + i * 0.21 + f * 0.105], gira: [0, 0, 90], color: tono('#a37a4c', r.entre(0.8, 1.15)) });
   if (o.humo) {
     const hu = [];
-    for (let i = 0; i < 12; i++) { const h = p.parte('humo' + i, { en: [-1.7, H + 2.9, -0.9] }); for (let j = 0; j < 4; j++) h.esfera({ radio: 0.3 - j * 0.035, lados: 12, en: [r.entre(-0.24, 0.24), r.entre(-0.14, 0.2), r.entre(-0.2, 0.2)], color: '#eef1f6', cristal: 0.34 }); hu.push('humo' + i); }
-    p.anima((t, g) => hu.forEach((n, i) => { const k = (((t * 0.16 + i / hu.length) % 1) + 1) % 1, x = g.userData.partes[n]; x.position.set(-1.7 + k * k * 2.4, H + 2.85 + k * 3.4, -0.9 + 0.3 * Math.sin(i * 2.1 + k * 4)); x.scale.setScalar(Math.sin(Math.pow(k, 0.6) * Math.PI) * (0.7 + 2.1 * k) + 0.001); x.rotation.y = i + k * 2; }));
+    for (let i = 0; i < 12; i++) { const h = p.parte('humo' + i, { en: [-1.7, H + 2.9, -0.9] }), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texVaho(), color: i % 3 ? '#f2f4f8' : '#d3d9e6', transparent: true, depthWrite: false, opacity: 0 })); s.layers.set(CAPA.SIN_TINTA); s.renderOrder = 29; h.pon(s); hu.push(['humo' + i, s]); }
+    p.anima((t, g) => hu.forEach(([n, s], i) => { const k = (((t * 0.16 + i / hu.length) % 1) + 1) % 1, x = g.userData.partes[n]; x.position.set(-1.7 + k * k * 2.4, H + 2.85 + k * 3.4, -0.9 + 0.3 * Math.sin(i * 2.1 + k * 4)); x.scale.setScalar(0.7 + 2.9 * k); s.material.opacity = 0.85 * Math.sin(Math.pow(k, 0.45) * Math.PI); s.material.rotation = i * 1.9 + k * 1.5; }));
   }
   return p.fin();
 });

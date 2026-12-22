@@ -151,7 +151,7 @@ export class Plato {
         this.relieve = crearRelieve(sd.relieve === true ? {} : sd.relieve);
         p.plano({ suelo: true, tam: [1, 1], en: [0, 0, 0], ...mat, sombra: false });
         const g = p.fin(), m0 = g.children[0];
-        ajustaDetalle(g, { manto: 0, desgaste: 0.12, grano: 0.8, ...(sd.detalle || {}) });   // el manto no cae sobre el suelo: ya es del color que toca, y así se ven las rodadas
+        ajustaDetalle(g, { manto: 0, suelo: 1, desgaste: 0.12, grano: 0.8, ...(sd.detalle || {}) });   // el manto no cae sobre el suelo: ya es del color que toca, y así se ven las rodadas
         const malla = mallaRelieve(this.relieve, { material: m0.material, color: mat.textura ? sd.tinte || '#ffffff' : mat.color, metros: mat.textura ? mat.textura.userData.metros : null, tam, calidad, pisadoColor: sd.relieve.pisado });
         malla.userData.tinta = m0.userData.tinta; malla.userData.tids = 2; g.remove(m0); g.add(malla); m0.geometry.dispose();
         this._mete(g, 'suelo');
@@ -313,6 +313,7 @@ export class Plato {
       const m = this.manto;
       UD.uManto.value = m ? m.fuerza : 0; UD.uBarro.value = m ? m.barro : 0;
       if (m) { UD.uMantoColor.value.set(m.color); UD.uBarroColor.value.set(m.barroColor); UD.uBarroAlto.value = m.barroAlto; }
+      UD.uSolD.value.copy(this.dirSol); UD.uCopos.value = m && m.brilla ? 1 : 0;
       UD.uTiempo.value = t; UD.uViento.value = this.viento;
       this.sol.shadow.radius = Math.max(1.5, Math.min(14, 0.05 / ((r * 2) / this.sol.shadow.mapSize.x)));   // unos 5 cm de penumbra
       for (const a of this.aires) a.poner(t, this.altoPx || 1920);

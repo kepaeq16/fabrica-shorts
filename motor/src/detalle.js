@@ -14,7 +14,7 @@ export const DETALLE = { activo: false };
 export const UD = {
   uManto: { value: 0 }, uMantoColor: { value: new THREE.Color('#f4f8ff') },
   uBarro: { value: 0 }, uBarroColor: { value: new THREE.Color('#5b4a35') }, uBarroAlto: { value: 0.7 },
-  uTiempo: { value: 0 }, uViento: { value: 0.35 },
+  uTiempo: { value: 0 }, uViento: { value: 0.35 }, uSolD: { value: new THREE.Vector3(0, 1, 0) }, uCopos: { value: 0 },
 };
 
 /** Los mantos por nombre: `manto: 'nieve'` o `{ tipo: 'nieve', fuerza: 0.8, color }`. */
@@ -25,7 +25,7 @@ export function resolverManto(def) {
   const o = typeof def === 'string' ? { tipo: def } : def, m = MANTOS[o.tipo || 'nieve'];
   if (!m) throw new Error(`manto desconocido: «${o.tipo}» (${Object.keys(MANTOS).join(', ')})`);
   const b = BARROS[o.tipo] || ['#5b4a35', 0.5];
-  return { color: o.color || m[0], fuerza: o.fuerza ?? m[1], barro: o.barro ?? b[1], barroColor: o.barroColor || b[0], barroAlto: o.barroAlto ?? b[2] ?? 0.6 };
+  return { brilla: o.brilla ?? (o.tipo || 'nieve') === 'nieve', color: o.color || m[0], fuerza: o.fuerza ?? m[1], barro: o.barro ?? b[1], barroColor: o.barroColor || b[0], barroAlto: o.barroAlto ?? b[2] ?? 0.6 };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -69,7 +69,7 @@ function cambia(t, de, a) { if (!t.includes(de)) throw new Error('detalle.js: el
  * manchas), grano: 0..1 (relieve fino), viento: bool }. Se encadena con el onBeforeCompile que ya tenga.
  */
 export function conDetalle(m, o = {}) {
-  const d = { manto: 1, desgaste: 0.6, grano: 0.6, viento: false, ...o };
+  const d = { manto: 1, desgaste: 0.6, grano: 0.6, viento: false, suelo: 0, ...o };
   const previo = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null, clave = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey.bind(m) : () => 'std';
   const u = { dManto: { value: d.manto }, dDesgaste: { value: d.desgaste }, dGrano: { value: d.grano } };
   m.userData.detalle = d; m.userData.uDetalle = u; m.userData.sinDetalle = previo;
@@ -107,13 +107,15 @@ export function conDetalle(m, o = {}) {
     f = cambia(f, '#include <common>', `#include <common>
       varying vec3 dLocal; varying float dAltura;
       uniform float uManto; uniform vec3 uMantoColor; uniform float uBarro; uniform vec3 uBarroColor; uniform float uBarroAlto;
-      uniform float dManto; uniform float dDesgaste; uniform float dGrano;
+      uniform float dManto; uniform float dDesgaste; uniform float dGrano; uniform vec3 uSolD; uniform float uCopos;
+      #define d_SUELO ${(d.suelo || 0).toFixed(1)}
       ${RUIDO_D}`);
     f = cambia(f, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       {
         float dLejos = 1.0 - smoothstep( 8.0, 40.0, vViewPosition.z );
         // grano: un relieve fino que coge la luz
         float dH = ( druido( dLocal * 26.0 ) * 0.6 + druido( dLocal * 9.0 ) * 1.6 ) * 0.0045 * dGrano * dLejos;
+        if ( d_SUELO > 0.5 ) dH += ( dfbm( dLocal * vec3( 2.2, 2.2, 3.4 ) ) * 0.05 + druido( dLocal * 7.0 ) * 0.012 ) * ( 0.4 + 0.6 * uCopos ) * dLejos;      // ondas y grumos del suelo
         vec3 dSx = dFdx( -vViewPosition ), dSy = dFdy( -vViewPosition );
         vec3 dR1 = cross( dSy, normal ), dR2 = cross( normal, dSx );
         float dDet = dot( dSx, dR1 );
@@ -135,13 +137,22 @@ export function conDetalle(m, o = {}) {
         float dM = smoothstep( 0.42, 0.58, dArriba.y + ( dN - 0.5 ) * 0.75 - ( 1.0 - uManto * dManto ) * 0.9 ) * step( 0.001, uManto * dManto );
         diffuseColor.rgb = mix( diffuseColor.rgb, uMantoColor * ( 0.93 + 0.09 * dN ), dM );
         roughnessFactor = mix( roughnessFactor, 0.92, max( dM, dB * 0.8 ) );
+        // la nieve brilla: cristales sueltos que se encienden y se apagan al moverse la cámara
+        float dNev = uCopos * max( dM, d_SUELO );
+        if ( dNev > 0.01 && vViewPosition.z < 11.0 ) {
+          vec3 dC = floor( dLocal * 95.0 ); float dA = dhash( dC );
+          vec3 dCr = normalize( vec3( dhash( dC + 3.1 ), dhash( dC + 7.7 ), dhash( dC + 1.9 ) ) - 0.5 + dArriba * 0.6 );
+          vec3 dMit = normalize( inverseTransformDirection( normalize( vViewPosition ), viewMatrix ) + uSolD );
+          float dPu = smoothstep( 0.42, 0.2, length( fract( dLocal * 95.0 ) - 0.5 ) );
+          totalEmissiveRadiance += vec3( 1.0, 1.02, 1.1 ) * 2.6 * dNev * step( 0.78, dA ) * dPu * smoothstep( 0.9, 0.985, dot( dCr, dMit ) ) * ( 1.0 - smoothstep( 5.0, 11.0, vViewPosition.z ) );
+        }
         #ifdef STANDARD
         metalnessFactor *= 1.0 - max( dM, dB );
         #endif
       }`);
     sh.vertexShader = v; sh.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => clave() + '|detalle-1' + (d.viento ? 'v' : '');
+  m.customProgramCacheKey = () => clave() + '|detalle-1' + (d.viento ? 'v' : '') + (d.suelo ? 's' : '');
   m.needsUpdate = true;
   return m;
 }
@@ -156,7 +167,7 @@ export function ajustaDetalle(g, o) {
       if (!m.isMeshStandardMaterial) return m;
       const id = m.uuid + k; if (_copias.has(id)) return _copias.get(id);
       const base = m.userData.detalle || {}, c = m.clone();
-      const orig = m.userData.sinDetalle, claveO = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey().replace(/\|detalle-1v?$/, '') : 'std';
+      const orig = m.userData.sinDetalle, claveO = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey().replace(/\|detalle-1v?s?$/, '') : 'std';
       delete c.onBeforeCompile; delete c.customProgramCacheKey;
       if (orig) { c.onBeforeCompile = orig; c.customProgramCacheKey = () => claveO; }
       c.userData = {};
