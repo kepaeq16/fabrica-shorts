@@ -101,7 +101,8 @@ La primera versión: 22 efectos de una docena de ficheros (la misma agua, tres v
 5. **La música cuenta la historia** (`momentos`): baja mientras se explica, sube cuando va a pasar y suelta en el remate. Termina,
    no se corta.
 6. **Cada cosa en su lado** (`pan`, de −0,7 a 0,7, y `[de, a]` si cruza el cuadro) y a su distancia (`filtro: 'lejos'`).
-7. `"variar": true`, y ningún fichero más de cuatro veces. De 28 a 45 sonidos en 35 s, contando las capas.
+7. `"variar": true` y `"afinar": true` (cada efecto cae por su golpe y no por el principio del fichero, el silencio calla también
+   las colas, la música se pone a su nivel y ninguna palabra queda tapada: ayuda de `mezcla.py`), y ningún fichero más de cuatro veces. De 28 a 45 sonidos en 35 s, contando las capas.
 8. La gente también suena: un gruñido de esfuerzo, unas botas en la nieve, un «brr». Sin palabras.
 
 ## 9. La información: que se aprenda algo que la voz no dice
@@ -120,7 +121,30 @@ Un rótulo que repite la voz («STUCK», «HOT IN») no informa. Lo que sí:
    si el motor tose, la aguja salta.
 7. Los dos primeros segundos, limpios.
 
-## 10. La segunda pasada (`"pase": "vida"` en el encargo)
+## 10. Lo que falló en los primeros (y no se repite)
+
+Lo que vieron los tres críticos en el tanque helado, el primero hecho con detalle:
+
+1. **Nada borroso delante de quien importa.** Una ráfaga de nieve entre la cámara y el soldado le dejó las piernas transparentes;
+   el vapor del clac tapó la cara y el acople. Nieve, vapor y humo van **detrás** o a un lado de lo que se mira, y se apartan
+   en el momento que importa.
+2. **El plano que explica el giro es el que más se trabaja.** «Ese motor es también el calentador» se quedó en un motor que se ponía
+   rojo: hay que ver qué lo calienta (los cilindros se encienden en ola) y que el calor **sale** (un pulso que se va por la manguera).
+   Prueba: tapa el subtítulo y quita el sonido. ¿Se entiende?
+3. **Cada flujo empieza y acaba en algo que se ve.** Unas mangueras que salen del cuadro hacia nadie no cuentan que un tanque
+   ayuda a otro: los dos extremos, dentro.
+4. **Lo que se mira, en el centro y sin tapar.** Una oruga negra llenaba el cuarto de abajo y una torreta el de arriba.
+5. **El hielo, la nieve y las gotas nacen de algo.** Carámbanos sueltos en el aire o a medio cortar por una ventana de corte
+   se ven a la primera: mira cada plano con hielo buscando justo eso.
+6. **Un corte de máquina llega ya abierto**, o se abre con una pieza entera que se va. Un corte que avanza rozando la chapa
+   parece un fallo de render.
+7. **La recompensa, en grande y con su reacción**: el escape en primer término, la sacudida, el hielo que cae de golpe, y la gente
+   después y cada uno a su manera (no los dos a la vez con los mismos brazos). Las caras cambian (`cara`).
+8. **Un contador es uno**: LAP 1, LAP 2 y LAP 3 como tres rótulos parpadean; uno fijo en el que cambia el número se lee.
+9. **El bucle encaja**: el último fotograma tiene la postura, el encuadre y las cosas del primero. Compáralos lado a lado.
+10. **Una bocanada nace en un tubo**: el humo de un escape sale de su boca, comprobado en foto, y no de mitad del casco.
+
+## 11. La segunda pasada (`"pase": "vida"` en el encargo)
 
 La imagen ya está hecha: se rehacen el movimiento (§ 7), el sonido (§ 8) y la información (§ 9), y se deja todo lo demás. Antes de
 tocar, `V/vida.md`: plano por plano, qué se mueve ahora y cómo se va a mover, qué se oye y qué se aprende. Al acabar, en el

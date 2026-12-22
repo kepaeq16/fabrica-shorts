@@ -176,7 +176,7 @@ def remasteriza() -> int:
         if f.is_file():
             shutil.copy2(f, video / "antes" / f.name)
     e.update({"nombre": nombre, "modelo": _arg("--modelo", MODELO) or MODELO, "detalle": True, "remaster": origen.name, "arranques": 0,
-              "pase": "vida" if "--vida" in sys.argv else "imagen",      # vida: movimiento, sonido e información (DETALLE.md § 10)
+              "pase": "vida" if "--vida" in sys.argv else "imagen",      # vida: movimiento, sonido e información (DETALLE.md § 11)
               "creado": datetime.now().strftime("%Y-%m-%d %H:%M")})
     if e["modelo"] not in MODELOS:
         sys.exit(f"--modelo: {', '.join(MODELOS)}")
@@ -314,7 +314,7 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
         lineas += ["", f"**Es la segunda pasada de `videos/{e['remaster']}/`** (no lo toques): su imagen ya gusta. Ahora el dueño quiere que "
                        "mejoren **la animación, los efectos de sonido y la información que se enseña**: `formato/DETALLE.md` §§ 7 a 10 y "
                        "`motor/API.md` § 17, enteros. **El guion, la voz y sus tiempos no se cambian** (puertas 1 a 3 hechas), y los platós y "
-                       "los encuadres se quedan salvo que un movimiento pida otro. Empieza por `vida.md` (§ 10); luego los actos, el "
+                       "los encuadres se quedan salvo que un movimiento pida otro. Empieza por `vida.md` (§ 11; y lee la § 10: lo que falló); luego los actos, el "
                        "`sonidista` (cuando los actos estén: rehace `sonido.json` de cero), la previa, los tres críticos (diles que miren y "
                        "midan justo esto), la vuelta de pulido y el render final. En `antes/` tienes su plan, sus críticas y sus hojas. Puedes "
                        "gastar más tiempo y más máquina que en un vídeo normal."]

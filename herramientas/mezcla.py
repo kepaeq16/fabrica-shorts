@@ -26,6 +26,16 @@ la voz, y se agacha con ella. `pan`: de -1 (izquierda) a 1 (derecha), o `[de, a]
 `filtro`: `lejos` (sin agudos), `dentro` (dentro de una máquina: sordo y con eco corto) o `sala` (eco de nave). `capas`: el
 mismo golpe hecho de varios sonidos (el toque, el cuerpo, la cola). Los tiempos, por `palabra` o en segundos (`t`, y `hasta`).
 
+**`"afinar": true`** (ponlo siempre con `variar`; aquí el oído lo pone la mezcla, midiendo):
+- Cada efecto cae **por su golpe**: muchos ficheros traen silencio o una preparación delante, y puestos por su principio
+  suenan tarde. Se busca el momento en que pega y es ese el que cae en su `palabra` o su `t` (en las capas, en su `retraso`);
+  si lo de delante es largo, se recorta. Un sonido que no pega (un motor, un roce) cae por donde empieza a oírse. Se cambia en
+  un efecto con `"clava": "golpe"`, `"inicio"` o `false` (por el principio del fichero). `recorta` cuenta desde ese momento.
+- En un `silencio` **también se callan los efectos que venían sonando** (y no vuelven), salvo el que lleve `"sigue": true`.
+- La música se pone sola a unos 13 dB por debajo de la voz mientras habla (`db` la retoca desde ahí).
+- **La voz manda**: donde los efectos dejan una palabra a menos de 4 dB, se agachan justo en ella lo que haga falta.
+- `renders/mezcla.json` dice dónde pega cada efecto, el momento más fuerte, las palabras protegidas y los ratos casi mudos.
+
 `db` es un retoque sobre el nivel de la casa (la música va unos 11 dB por debajo de la voz y se agacha un poco más cuando la
 voz habla). **Los efectos se igualan por lo fuerte que suenan**, no por su pico: su momento más fuerte (la sonoridad en
 ventanas de 400 ms) queda a -23 LUFS con `db: 0`, unos 9 dB por debajo de la voz. Igualados por el pico, los cortos y secos
@@ -47,7 +57,9 @@ de la música y los efectos que entraron, de creditos.json: van en la descripci�
 """
 from __future__ import annotations
 
+import array
 import json
+import math
 import re
 import subprocess
 import sys
@@ -88,6 +100,63 @@ def _momento(ruta: Path) -> tuple[float, float]:
 def _dur(ruta: Path) -> float:
     r = _corre(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", ruta])
     return float(r.stdout.strip() or 0)
+
+
+def _nivel(origen: list, paso: float = 0.01) -> list:
+    """Lo fuerte que suena algo cada `paso` segundos, en dB (origen: los argumentos de entrada de ffmpeg)."""
+    r = _corre(["ffmpeg", "-v", "error", *origen, "-af", "highpass=f=60", "-ac", 1, "-ar", 8000, "-f", "s16le", "-"], texto=False)
+    x = array.array("h", r.stdout[:len(r.stdout) // 2 * 2])
+    n = int(8000 * paso)
+    return [10 * math.log10(sum(v * v for v in x[i:i + n]) / n / 1.07e9 + 1e-9) for i in range(0, len(x) - n + 1, n)]
+
+
+def _pega(ruta: Path) -> dict:
+    """Dónde empieza a oírse un sonido y dónde pega (en segundos), y si es de los que pegan o de los que siguen."""
+    db = _nivel(["-i", str(ruta)])
+    if not db:
+        return {"inicio": 0.0, "golpe": 0.0, "pega": False}
+    alto = max(db)
+    inicio = next(i for i, v in enumerate(db) if v > alto - 26)
+    g = next(i for i, v in enumerate(db) if v > alto - 5)
+    while g > inicio and db[g - 1] > db[g] - 9 and db[g - 1] < db[g] - 1.5:      # el pie del ataque, no su cima
+        g -= 1
+    vivos = sorted(v for v in db if v > alto - 45)
+    return {"inicio": inicio / 100, "golpe": g / 100, "pega": alto - vivos[len(vivos) // 2] > 7}
+
+
+def _media(db: list, a: float, b: float) -> float:
+    v = db[int(a * 100):max(int(b * 100), int(a * 100) + 1)]
+    return 10 * math.log10(sum(10 ** (x / 10) for x in v) / len(v)) if v else -90.0
+
+
+def _escucha(pistas: dict, palabras: list, plan: dict, dur: float, todos: list) -> dict:
+    """Lo que oiría alguien atento: la música contra la voz, las palabras que se tapan, los ratos mudos y lo más fuerte."""
+    habla = [p for p in palabras if p["fin"] - p["ini"] > 0.08]
+    nada = [-90.0] * int(dur * 100 + 2)
+    voz, mus, efe, lecho = (pistas.get(k) or nada for k in ("voz", "mus", "efectos", "lechos"))
+    s = {"musica_bajo_voz": None, "tapadas": [], "mudos": []}
+    dif = sorted(_media(voz, p["ini"], p["fin"]) - _media(mus, p["ini"], p["fin"]) for p in habla)
+    if pistas.get("mus") and dif:
+        s["musica_bajo_voz"] = round(dif[len(dif) // 2], 1)
+    for p in habla:
+        m = _media(voz, p["ini"], p["fin"]) - _media(efe, p["ini"], p["fin"])
+        if m < 4:
+            s["tapadas"].append({"palabra": p.get("palabra") or p.get("texto") or p.get("w") or "", "ini": p["ini"], "fin": p["fin"], "margen": round(m, 1)})
+    callados = [(_cuando(x, palabras) or 0.0, float(x.get("dur") or 0.4)) for x in plan.get("silencios") or []]
+    i = 0
+    while i < int(dur * 100) - 1:
+        j = i
+        while j < min(int(dur * 100), len(efe), len(lecho)) and max(efe[j], lecho[j]) < -47:
+            j += 1
+        if j - i > 120 and not any(a - 0.1 < i / 100 < a + d for a, d in callados):
+            s["mudos"].append([round(i / 100, 2), round(j / 100, 2)])
+        i = max(j, i + 1)
+    v20 = [_media(efe, k / 10, k / 10 + 0.2) for k in range(int(dur * 10) - 2)]
+    if pistas.get("efectos") and v20:
+        k = max(range(len(v20)), key=v20.__getitem__) / 10
+        cerca = min(todos, key=lambda e: abs(e["_t"] - k - 0.05), default=None)
+        s["efecto_mas_fuerte"] = {"t": k, "archivo": cerca and cerca["archivo"]}
+    return s
 
 
 def _cuando(e: dict, palabras: list, clave: str = "") -> float | None:
@@ -139,7 +208,7 @@ def _color(e: dict, tono: float, dur: float) -> str:
     return s
 
 
-def mezcla(video: Path) -> dict:
+def mezcla(video: Path, ajuste: dict | None = None) -> dict:
     voz = video / "voz" / "voz.wav"
     if not voz.is_file():
         sys.exit(f"no hay {voz}: antes, voz.py")
@@ -148,7 +217,9 @@ def mezcla(video: Path) -> dict:
     plan = json.loads(plan_ruta.read_text(encoding="utf-8")) if plan_ruta.exists() else {}
     dur = float(plan.get("duracion") or (palabras[-1]["fin"] + COLA))
     entradas, filtros, pistas = ["-i", str(voz)], [], []
-    llenos = bool(plan.get("variar"))                       # el sonido cuidado de DETALLE.md § 8
+    afinar = bool(plan.get("afinar"))
+    llenos = bool(plan.get("variar")) or afinar             # el sonido cuidado de DETALLE.md § 8
+    ajuste = ajuste or {}
     # la voz, a su nivel (cada voz de Cartesia sale a uno distinto: de -25 a -15 LUFS medidos)
     l_voz = _lufs(voz)
     g_voz = VOZ_LUFS - l_voz
@@ -176,7 +247,7 @@ def mezcla(video: Path) -> dict:
         desde = float(mus.get("desde") or 0)
         if _dur(ruta) - desde < dur:
             informe["avisos"].append(f"la música dura menos que el vídeo desde {desde} s: se repite")
-        g = MUSICA_LUFS - _lufs(ruta) + float(mus.get("db") or 0)
+        g = MUSICA_LUFS - _lufs(ruta) + float(mus.get("db") or 0) + ajuste.get("musica", 0.0)
         entradas += ["-stream_loop", "-1", "-ss", f"{desde:.3f}", "-i", str(ruta)]
         fi, fo = float(mus.get("entrada") or 0.15), float(mus.get("salida") or 0.5)
         filtros.append(f"[{n}:a]aresample=48000,atrim=0:{dur:.3f},volume={g:.2f}dB,afade=t=in:d={fi},"
@@ -222,10 +293,11 @@ def mezcla(video: Path) -> dict:
         todos.append(e)
         for c in e.get("capas") or []:
             t0 = _cuando(e, palabras) or 0.0
-            todos.append({**{k: v for k, v in e.items() if k in ("pan", "filtro")}, **c, "palabra": None, "t": t0 + float(c.get("retraso") or 0),
+            todos.append({**{k: v for k, v in e.items() if k in ("pan", "filtro", "sigue")}, **c, "palabra": None, "t": t0 + float(c.get("retraso") or 0),
                           "db": float(e.get("db") or 0) + float(c.get("db") or 0)})
     veces: dict = {}
     secos: list = []
+    golpes: dict = {}
     for e in todos:
         ruta = video / e["archivo"]
         if not ruta.is_file():
@@ -235,6 +307,7 @@ def mezcla(video: Path) -> dict:
         else:
             t = float(e.get("t") or 0)
         t = max(0.0, t)
+        e["_t"] = t
         if t >= dur:
             informe["avisos"].append(f"{e['archivo']} cae fuera del vídeo ({t:.2f} s)")
             continue
@@ -250,6 +323,26 @@ def mezcla(video: Path) -> dict:
             g = -1.0 - pico
         entradas += ["-i", str(ruta)]
         recorta = f"atrim=0:{float(e['recorta']):.3f},afade=t=out:st={max(0, float(e['recorta']) - 0.08):.3f}:d=0.08," if e.get("recorta") else ""
+        if afinar and e.get("clava") is not False:
+            if ruta not in golpes:
+                golpes[ruta] = _pega(ruta)
+            d = golpes[ruta]
+            como = e.get("clava") or ("golpe" if d["pega"] else "inicio")
+            ancla = d["golpe"] if como == "golpe" else d["inicio"]
+            antes = min(ancla, t, 0.3 if como == "golpe" else 0.02)       # lo que se oye antes del golpe (el aire de la preparación)
+            quita, t = ancla - antes, t - antes
+            largo = _dur(ruta) - quita
+            if e.get("recorta"):
+                largo = min(largo, antes + float(e["recorta"]))
+            if not e.get("sigue"):
+                for s in plan.get("silencios") or []:
+                    a = _cuando(s, palabras) or 0.0
+                    if e["_t"] < a - 0.02 and t + largo > a:
+                        largo = max(a - t, 0.05)
+            sal = min(0.08, largo / 3)
+            recorta = f"atrim={quita:.3f}:{quita + largo:.3f},asetpts=PTS-STARTPTS," + (f"afade=t=in:d={min(0.03, antes):.3f}," if quita > 0.02 and antes > 0.005 else "") \
+                + f"afade=t=out:st={largo - sal:.3f}:d={sal:.3f},"
+            informe.setdefault("golpes", []).append({"archivo": e["archivo"], "pega": round(t + antes, 2), "por": como, "saltado": round(quita, 2)})
         vez = veces.get(ruta, 0)
         veces[ruta] = vez + 1
         tono = float(e["tono"]) if e.get("tono") is not None else VARIA[vez % len(VARIA)] if llenos else 0.0
@@ -264,7 +357,10 @@ def mezcla(video: Path) -> dict:
         filtros.append(f"{''.join(secos)}amix=inputs={len(secos)}:normalize=0:dropout_transition=0,highpass=f=35,"
                        "acompressor=threshold=-14dB:ratio=2:attack=12:release=120,asplit=2[seco][sala]")
         filtros.append("[sala]highpass=f=250,lowpass=f=5200,aecho=0.9:0.7:29|43|67|97:0.42|0.33|0.25|0.18,volume=-13dB[mojado]")
-        filtros.append(f"[seco][mojado]amix=inputs=2:normalize=0:dropout_transition=0,apad=whole_dur={dur:.3f}[efectos]")
+        # donde tapan una palabra se agachan justo en ella (`afinar`), con el filo suave
+        baja = "*".join(f"(1-{1 - 10 ** (-x / 20):.3f}*clip((t-{a - 0.05:.3f})/0.05,0,1)*clip(({b + 0.07:.3f}-t)/0.07,0,1))" for a, b, x in ajuste.get("baja", []))
+        baja = f",volume='{baja}':eval=frame" if baja else ""
+        filtros.append(f"[seco][mojado]amix=inputs=2:normalize=0:dropout_transition=0,apad=whole_dur={dur:.3f}{baja}[efectos]")
         pistas.append("[efectos]")
     if llenos:                                              # lo que haría que se note hecho a máquina
         ts = sorted([0.0, *[min(_cuando(e, palabras) or 0.0, dur) for e in todos], dur])
@@ -276,15 +372,38 @@ def mezcla(video: Path) -> dict:
                 informe["avisos"].append(f"{r.name} suena {v} veces: usa otro parecido en alguna")
         if not lechos:
             informe["avisos"].append("no hay ningún ambiente: debajo de la voz solo está la música")
+    sueltas = []                                            # cada pista también por su lado, para escucharla
+    if afinar:
+        for i, q in enumerate(pistas):
+            k = q.strip("[]")
+            filtros.append(f"{q}asplit=2[{k}_a][{k}_b]")
+            pistas[i] = f"[{k}_a]"
+            sueltas.append(k)
     filtros.append(f"{''.join(pistas)}amix=inputs={len(pistas)}:normalize=0:dropout_transition=0,atrim=0:{dur:.3f},"
                    f"aformat=channel_layouts=stereo[out]")
     salida = video / "audio" / "mezcla.wav"
     salida.parent.mkdir(exist_ok=True)
     previa = salida.with_name("premezcla.wav")
     r = _corre(["ffmpeg", "-v", "error", "-y", *entradas, "-filter_complex", ";".join(filtros), "-map", "[out]", "-ar", 48000,
-                "-c:a", "pcm_f32le", previa])
+                "-c:a", "pcm_f32le", previa,
+                *[x for k in sueltas for x in ("-map", f"[{k}_b]", "-t", f"{dur:.3f}", "-ar", 16000, "-ac", 1, salida.with_name(f"pista-{k}.wav"))]])
     if r.returncode:
         sys.exit(f"ffmpeg (mezcla): {r.stderr[-900:]}")
+    if afinar:
+        oido = _escucha({k: _nivel(["-i", str(salida.with_name(f"pista-{k}.wav"))]) for k in sueltas}, palabras, plan, dur, [e for e in todos if "_t" in e])
+        for k in sueltas:
+            salida.with_name(f"pista-{k}.wav").unlink(missing_ok=True)
+        if not ajuste:                                      # la primera pasada solo escucha; la segunda corrige
+            m = oido["musica_bajo_voz"]
+            sube = 0.0 if m is None else max(-6.0, min(9.0, (m - 13.0) * 1.15))
+            otra = mezcla(video, {"musica": sube, "baja": [(x["ini"], x["fin"], min(8.0, 4.8 - x["margen"])) for x in oido["tapadas"]], "protegidas": oido["tapadas"]})
+            return otra
+        informe["oido"] = {**oido, "protegidas": ajuste.get("protegidas", [])}
+        for x in oido["tapadas"]:
+            if x["margen"] < 2:
+                informe["avisos"].append(f"«{x['palabra']}» ({x['ini']:.2f} s) se oye mal: los efectos le quedan a {x['margen']} dB; baja o mueve el que cae ahí")
+        for a, b in oido["mudos"]:
+            informe["avisos"].append(f"de {a:.2f} a {b:.2f} s no se oye nada debajo de la voz (efectos y ambiente por debajo de -47 dB)")
     # el nivel final, en dos pasadas: medir y subir lo que falte, con un limitador (el loudnorm de una pasada se pasaba 1 LU
     # en un vídeo corto)
     g = FINAL_LUFS - _lufs(previa)
@@ -309,7 +428,8 @@ def descripcion(video: Path) -> str:
     if not cred_ruta.exists():
         return ""
     plan = json.loads(plan_ruta.read_text(encoding="utf-8")) if plan_ruta.exists() else {}
-    usados = {Path((plan.get("musica") or {}).get("archivo") or "").name} | {Path(e["archivo"]).name for e in plan.get("efectos") or []}
+    usados = {Path((plan.get("musica") or {}).get("archivo") or "").name} | {
+        Path(e["archivo"]).name for x in (plan.get("efectos") or []) + (plan.get("ambientes") or []) for e in [x, *(x.get("capas") or [])]}
     lineas = []
     for c in json.loads(cred_ruta.read_text(encoding="utf-8")):
         if c.get("tipo") == "modelo":   # los modelos 3D (herramientas/modelos.py): si están en la escena, se citan
