@@ -162,6 +162,9 @@ class Trabajos:
                 formato = idea.get("formato") or _ideas.formato_por_nombre(idea["nicho"])
                 if formato and formato != "historia":
                     args += ["--formato", formato]
+            arranques = int(idea.get("arranques") or AJUSTES.get("produccion", "arranques") or 0)
+            if arranques:
+                args += ["--arranques", str(arranques)]
             if (idea.get("voz") or "").strip():
                 args += ["--voz", idea["voz"].strip()]
             r = corre(args, timeout=180)

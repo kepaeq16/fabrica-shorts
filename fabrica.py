@@ -136,6 +136,8 @@ def nuevo() -> int:
                # Lo hacen cumplir voz.py (acelera un poco o manda recortar), mezcla.py y el control de calidad. 0: sin tope.
                "duracion_max": float(_arg("--duracion-max", str(f["tope"])) or f["tope"]),
                "voz": _arg("--voz") or "", "modelo": _arg("--modelo", MODELO) or MODELO,
+               # cuántos arranques se prueban antes de hacer el vídeo (puerta 2 bis de la skill; 0: ninguno, como siempre)
+               "arranques": int(_arg("--arranques", "0") or 0),
                "creado": datetime.now().strftime("%Y-%m-%d %H:%M")}
     if encargo["modelo"] not in MODELOS:
         sys.exit(f"--modelo: {', '.join(MODELOS)}")
@@ -262,6 +264,9 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
         "su `timeout` (hasta 50 minutos). **No termines tu turno «a la espera» de nada**: cuando dejas de llamar herramientas la "
         "sesión se cierra, y lo que quedara en marcha se pierde. Tu turno acaba cuando la puerta que te toca está pasada.",
     ]
+    if e.get("arranques"):
+        lineas += ["", f"**Este vídeo prueba {e['arranques']} arranques** antes de locutar nada: haz la puerta 2 bis de la skill y no "
+                       "pases a la voz sin haberla pasado."]
     if hasta < 8:
         lineas[4] = ("Carga la skill `short-animado` (`.claude/skills/short-animado/SKILL.md`), léela entera y síguela "
                      f"**solo hasta la puerta {hasta} incluida**. Ahí paras: deja `{rel}/ESTADO.md` al día (lo hecho, lo decidido y que "

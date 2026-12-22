@@ -155,6 +155,35 @@ otro lado o se cambia, y se dice en el informe), o el hecho central tiene una so
 se entiende sola o no es un hecho paradójico; falta la burla en boca de un personaje, la pregunta, el mecanismo con su
 comparación o el remate; la última frase no es el remate; o el verificador dice «no se sostiene».
 
+## Puerta 2 bis · Los arranques (solo si `V/encargo.json` trae `arranques`; deja `V/arranques/` y `V/arranques.json`)
+
+Lo que decide si un vídeo sale de sus primeras 1.200 visitas es cuánta gente no lo desliza en los dos primeros segundos, y
+eso se prueba **antes** de gastar en el resto. Con el guion ya verificado:
+
+1. **Piensa tantos arranques como diga el encargo, distintos de verdad**: otra primera frase **y** otra primera imagen (otro
+   momento de la historia, otro sujeto, otra acción), no la misma con otro encuadre. En cada uno: alguien o algo que se
+   reconoce de un vistazo (una persona, un animal, una máquina entera o un objeto corriente) **haciendo** lo imposible, ya
+   empezado en el fotograma 0. Una pieza suelta que nadie sabe qué es no vale por muy cerca que esté (la arandela del
+   Spitfire: 59,8 %), ni la cosa quieta o lejos (el cohete: 56 %), ni gente de espaldas (el Tiger: 46 %).
+   **Al menos uno va sin rótulo ni infografía** en esos dos segundos: el jurado dice una y otra vez que las etiquetas «suenan
+   a lección», aunque la biblia de `como-funciona` las pida en el primer fotograma. Aquí manda la prueba.
+2. **Monta cada uno como una miniescena** en `V/arranques/a1/`, `a2/`…: una copia de `V/escena/` con un solo plató (lo justo
+   para esos dos segundos), un solo plano, `data-duration` 2,5 y un `palabras.json` con las palabras de su primera frase a
+   tres por segundo desde 0. Calidad de verdad, no un boceto: lo que gane se queda en el vídeo. Lo que sirva a varios
+   (un modelo, un plató) se hace una vez y se copia. Las fotos, a la vez:
+   `python herramientas/fotos.py V/arranques/a1 --at 0,0.5,1,1.8 --nombre a1` (y míralas antes de puntuarlas).
+3. **La prueba del dedo**: `python herramientas/deslizar.py puntua V/arranques/a1 V/arranques/a2 …`. El jurado no sabe nada
+   del vídeo: si lo que cree que ve no es lo que querías enseñar, el arranque no se entiende. No le expliques nada.
+4. **Gana el de más nota.** Si ninguno llega a 55, lee qué vio y por qué se iba, y haz otra ronda de tantos otros (contando
+   con lo que ha dicho). **Dos rondas como mucho**: después se sigue con el mejor que haya, y se dice en el informe.
+5. `V/arranques.json`: `[{ronda, arranque, frase, imagen, nota, ve, por, gana}]`, todos. Y el guion se queda con la frase que
+   ganó: se cambia la primera línea de `guion.txt` (y la segunda, si ya no encaja) y se vuelve a comprobar lo que afirma.
+6. En la puerta 4, el plano 1 es el que ganó, tal cual: su plató, su cámara y su acción se copian a `V/escena/`. En la puerta
+   7, `deslizar.py puntua V/renders/previa.mp4`: si baja más de 10 puntos de lo que sacó, algo se perdió por el camino, y se
+   arregla antes del render final.
+
+**No pasa si**: hay menos arranques de los pedidos, alguno no se ha mirado, falta `arranques.json` o el guion no empieza con la frase que ganó.
+
 ## Puerta 3 · La voz (deja `V/voz/voz.wav` y `V/voz/palabras.json`)
 
 ```bash
