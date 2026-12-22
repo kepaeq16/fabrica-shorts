@@ -47,17 +47,18 @@ export function crearCielo() {
           float cel = mix( 0.06, 0.72, lejos ) + ( h21( vec2( fi, 5.5 ) ) - 0.5 ) * 0.12;
           float da = mod( az - caz + 3.14159, 6.28318 ) - 3.14159;
           vec2 p = vec2( da * cos( el ), el - cel ) / tam;
-          if ( abs( p.x ) > 1.5 || p.y < -0.45 || p.y > 1.15 ) continue;
-          vec2 q = p + ( vec2( fbm( p * 3.1 + fi ), fbm( p * 3.1 + fi + 40.0 ) ) - 0.48 ) * 0.2;
-          float zm = -1.0; vec3 nm = vec3( 0.0, 0.0, 1.0 );
+          if ( abs( p.x ) > 1.6 || p.y < -0.45 || p.y > 1.75 ) continue;
+          vec2 q = p + ( vec2( fbm( p * 3.1 + fi ), fbm( p * 3.1 + fi + 40.0 ) ) - 0.48 ) * 0.24 + ( vec2( ruido( p * 13.0 + fi ), ruido( p * 13.0 + fi + 9.0 ) ) - 0.5 ) * 0.055;
+          float zm = -1.0, sw = 0.0; vec3 nm = vec3( 0.0 );
           for ( int k = 0; k < 12; k++ ) {
             float fk = float( k ), u = ( fk + 0.5 ) / 12.0 * 2.0 - 1.0;
             float rr = mix( 0.17, 0.42, 1.0 - u * u ) * ( 0.75 + 0.5 * h21( vec2( fi * 3.1, fk ) ) );
-            vec2 c = vec2( u * 0.98 + ( h21( vec2( fk * 2.3, fi ) ) - 0.5 ) * 0.3, rr * 0.55 + 0.62 * ( 1.0 - u * u ) * h21( vec2( fk, fi ) ) );
+            vec2 c = vec2( u * 0.98 + ( h21( vec2( fk * 2.3, fi ) ) - 0.5 ) * 0.3, rr * 0.5 + 0.7 * step( 0.5, mod( fk, 2.0 ) ) * ( 1.0 - u * u ) * h21( vec2( fk, fi ) ) );
             vec2 e = q - c; float z2 = rr * rr - dot( e, e );
-            if ( z2 > 0.0 ) { float z = sqrt( z2 ) + 0.25 * rr; if ( z > zm ) { zm = z; nm = normalize( vec3( e, sqrt( z2 ) ) ); } }
+            if ( z2 > 0.0 ) { float z = sqrt( z2 ) + 0.25 * rr; float w = exp( z * 16.0 ); nm += w * normalize( vec3( e, sqrt( z2 ) ) ); sw += w; zm = max( zm, z ); }
           }
           if ( zm < 0.0 ) continue;
+          nm = normalize( nm );
           float base = smoothstep( -0.1, 0.05, q.y );                            // la base, plana y deshilachada
           float borde = smoothstep( 0.0, 0.22, nm.z ) * base;
           vec2 ls = normalize( vec2( mod( atan( sol.x, -sol.z ) - caz + 3.14159, 6.28318 ) - 3.14159, 0.9 ) );
