@@ -238,6 +238,54 @@ registrar('valla_rota', { mundo: M, desc: 'Valla de campo vieja (`largo` 8 m a l
   return p.fin();
 });
 
+// ---- lo que circula ----
+registrar('manguera', { mundo: M, desc: 'Manguera corrugada por `puntos` ([[x, y, z], …], de donde sale a donde llega) en la que SE VE circular lo que lleva: bandas que corren hacia el final (`corre`, m/s; 0 las quita) y, desde `alFotograma`, `piezas.roja.userData.fluye({ pulsos: [0.3], frente: 0.6, color2: "#ff6a2a" })`: cada pulso (0..1, dónde va) es un bulto que brilla y viaja como un trago; hasta `frente` la manguera toma `color2` (se calienta, se llena). `color`, `radio` (0,07), `brillo` (color del pulso), `bulto` (0,55), `anillos` por metro (22), `bocas` (acoples en las puntas).', op: { puntos: [[-1.5, 0.1, 0], [0, 0.6, 0.3], [1.5, 0.1, 0]], radio: 0.07, color: '#e8542a', brillo: null, bulto: 0.55, anillos: 22, corre: 0.7, bocas: true } }, (o) => {
+  const p = new Pieza('manguera'), cv = new THREE.CatmullRomCurve3(o.puntos.map((q) => new THREE.Vector3(...q)), false, 'catmullrom', 0.4);
+  cv.arcLengthDivisions = 400; const L = cv.getLength(), an = Math.max(6, Math.round(L * o.anillos)), N = an * 4, S = 12, fr = cv.computeFrenetFrames(N, false);
+  const pos = [], cen = [], ks = [], a = new THREE.Vector3();
+  const v = (i, j) => { const k = i / N, q = (j / S) * Math.PI * 2; cv.getPointAt(k, a); const r = o.radio * (1 + 0.13 * [-1, 0.6, 1, 0.6][i % 4]), n = fr.normals[i], b = fr.binormals[i], cs = Math.cos(q) * r, sn = Math.sin(q) * r; return [[a.x + n.x * cs + b.x * sn, a.y + n.y * cs + b.y * sn, a.z + n.z * cs + b.z * sn], [a.x, a.y, a.z], k]; };
+  const mete = (x) => { pos.push(...x[0]); cen.push(...x[1]); ks.push(x[2]); };
+  for (let i = 0; i < N; i++) { const f0 = [], f1 = []; for (let j = 0; j <= S; j++) { f0.push(v(i, j % S)); f1.push(v(i + 1, j % S)); } for (let j = 0; j < S; j++) for (const x of [f0[j], f1[j], f0[j + 1], f1[j], f1[j + 1], f0[j + 1]]) mete(x); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.computeVertexNormals();
+  { // las normales, del centro hacia fuera (con las caras cruzadas saldría facetada)
+    const nn = g.attributes.normal; for (let i = 0; i < ks.length; i++) { a.set(pos[i * 3] - cen[i * 3], pos[i * 3 + 1] - cen[i * 3 + 1], pos[i * 3 + 2] - cen[i * 3 + 2]).normalize(); const f = 0.62; a.set(a.x * f + nn.getX(i) * (1 - f), a.y * f + nn.getY(i) * (1 - f), a.z * f + nn.getZ(i) * (1 - f)).normalize(); nn.setXYZ(i, a.x, a.y, a.z); } }
+  p.parte('tubo')._mete(g, { color: o.color }, true);
+  if (o.bocas) for (const k of [0, 1]) {
+    const q = cv.getPointAt(k), d = cv.getTangentAt(k).multiplyScalar(k ? 1 : -1), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d), 'YXZ'), gi = [e.x, e.y, e.z].map((x) => (x * 180) / Math.PI), R = o.radio;
+    const b = p.parte(k ? 'boca_fin' : 'boca_ini', { en: [q.x, q.y, q.z], gira: gi });
+    b.cilindro({ radio: R * 1.35, alto: R * 1.5, lados: 16, en: [0, -R * 1.1, 0], color: '#a9afb8' }); b.torno({ perfil: [[R * 1.1, 0], [R * 1.75, 0], [R * 1.85, R * 0.3], [R * 1.75, R * 0.9], [R * 1.1, R * 0.9]], lados: 6, plana: true, en: [0, R * 0.35, 0], color: '#d59a2c' });
+    for (const s of [-1, 1]) b.cilindro({ radio: R * 0.2, alto: R * 1.1, lados: 8, en: [s * R * 1.7, R * 0.8, 0], gira: [0, 0, -s * 90], color: '#d59a2c' });
+  }
+  const c1 = new THREE.Color(o.color), claro = new THREE.Color(o.brillo || mezclaColor(o.color, '#ffffff', 0.45)), c2 = new THREE.Color(), cr = new THREE.Color(), kk = Float32Array.from(ks), cc = Float32Array.from(cen);
+  const reposo = { pulsos: [], frente: 0, color2: o.color, corre: o.corre, fuerza: 1 }; let base = null, ahora = 0;
+  const pinta = (t, gr, est) => {
+    const m = gr.userData.partes.tubo.children[0], P = m.geometry.attributes.position, C = m.geometry.attributes.color, E = m.geometry.attributes.emite;
+    base = base || Float32Array.from(P.array); c2.set(est.color2);
+    let k0 = -1, bu = 0, br = 0;
+    for (let i = 0; i < kk.length; i++) {
+      const k = kk[i];
+      if (k !== k0) {
+        k0 = k; bu = 0; br = 0;
+        for (const q of est.pulsos) { const x = ((k - q) * L) / (o.radio * 2.6), e = Math.exp(-x * x); bu = Math.max(bu, e); br = Math.max(br, Math.exp(-x * x * 0.55)); }
+        const f = Math.min(1, Math.max(0, (est.frente - k) * L * 3 + 0.5)); cr.copy(c1).lerp(c2, est.frente > 0 ? f : 0);
+        if (est.corre) { const w = (((k * L - t * est.corre) / 0.62) % 1 + 1) % 1; cr.lerp(claro, 0.5 * Math.pow(Math.sin(w * Math.PI), 10)); }
+        cr.lerp(claro, br * 0.7);
+      }
+      const j = i * 3, e = 1 + o.bulto * bu;
+      P.array[j] = cc[j] + (base[j] - cc[j]) * e; P.array[j + 1] = cc[j + 1] + (base[j + 1] - cc[j + 1]) * e; P.array[j + 2] = cc[j + 2] + (base[j + 2] - cc[j + 2]) * e;
+      C.array[j] = cr.r; C.array[j + 1] = cr.g; C.array[j + 2] = cr.b;
+      const q = br * 1.25 * est.fuerza; E.array[j] = claro.r * q; E.array[j + 1] = claro.g * q; E.array[j + 2] = claro.b * q;
+    }
+    P.needsUpdate = C.needsUpdate = E.needsUpdate = true;
+  };
+  const grupo = p.anima((t, gr) => { ahora = t; pinta(t, gr, reposo); }).fin();
+  /** Lo que lleva ahora la manguera (se llama en cada fotograma, desde `alFotograma`). */
+  grupo.userData.fluye = (x = {}) => pinta(ahora, grupo, { ...reposo, ...x });
+  /** El punto de la manguera en `k` (0..1), para colgarle algo o apuntar la cámara. */
+  grupo.userData.punto = (k) => cv.getPointAt(Math.min(1, Math.max(0, k))).toArray();
+  return listo(grupo, { manto: 0, desgaste: 0.15, grano: 0.2 });
+});
+
 // ---- soldaditos de fondo ----
 const ACCIONES = {
   quieto: (t) => ({ tr: 0.02 * Math.sin(t * 1.6), hi: [0.12, 0, 0.1], hd: [0.12, 0, -0.1], ci: 0.25, cd: 0.25, ca: 0.25 * Math.sin(t * 0.6) }),

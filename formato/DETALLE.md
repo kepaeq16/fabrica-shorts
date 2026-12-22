@@ -131,6 +131,8 @@ Lo que vieron los tres críticos en el tanque helado, el primero hecho con detal
 2. **El plano que explica el giro es el que más se trabaja.** «Ese motor es también el calentador» se quedó en un motor que se ponía
    rojo: hay que ver qué lo calienta (los cilindros se encienden en ola) y que el calor **sale** (un pulso que se va por la manguera).
    Prueba: tapa el subtítulo y quita el sonido. ¿Se entiende?
+   Para lo que circula (agua, aceite, aire, combustible), la pieza `manguera`: bandas que corren, tragos que viajan (`pulsos`) y
+   un `frente` que la va calentando; `userData.punto(k)` da el sitio de cada punto.
 3. **Cada flujo empieza y acaba en algo que se ve.** Unas mangueras que salen del cuadro hacia nadie no cuentan que un tanque
    ayuda a otro: los dos extremos, dentro.
 4. **Lo que se mira, en el centro y sin tapar.** Una oruga negra llenaba el cuarto de abajo y una torreta el de arriba.
