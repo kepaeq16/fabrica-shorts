@@ -17,6 +17,8 @@ Se enciende con `crearCorto({ estilo: 'realista', detalle: true, … })`; lo que
    Tiene que decir **dónde y cuándo** estamos sin rótulo.
 4. **Lo lejano**: una línea densa de árboles (de 60 a 120, de dos clases y tamaños), postes, una casa, lomas. Nunca se ve el
    horizonte pelado. Los `fondos` pintados, del color de la estación (nada de lomas verdes detrás de la nieve).
+   En el mar, la pieza `oceano` con `suelo: false` (nunca la textura `agua`, que es plana): lo que flota sube y baja con `agua(x, z, t)`, y lo que
+   cae abre `ondas` y una partícula `salpicadura`.
 5. **El aire**: `ambiente` (nieve, polvo, polen, ceniza) y, cuando toca, humo, vaho y vapor.
 
 ## 2. Los materiales

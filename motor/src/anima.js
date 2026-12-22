@@ -94,7 +94,7 @@ export function prepararAcciones(p, T, i) {
     if (!a.pieza) throw new Error(`plano ${i}: a una acción le falta «pieza»`);
     const t = T(a.t), d = a.deja || {};
     if (d.sacude) sacudidas.push({ t, fuerza: d.sacude === true ? 0.6 : d.sacude });
-    for (const tipo of ['polvo', 'chispas', 'humo', 'fogonazo', 'explosion']) if (d[tipo]) particulas.push({ tipo, t, en: d.en || a.pieza, ...(typeof d[tipo] === 'object' ? d[tipo] : {}) });
+    for (const tipo of ['polvo', 'chispas', 'humo', 'fogonazo', 'explosion', 'salpicadura']) if (d[tipo]) particulas.push({ tipo, t, en: d.en || a.pieza, ...(typeof d[tipo] === 'object' ? d[tipo] : {}) });
     if (d.nieve) particulas.push({ tipo: 'polvo', color: '#f4f8ff', escala: 0.35, n: 18, t, en: d.en || a.pieza, ...(typeof d.nieve === 'object' ? d.nieve : {}) });
     return { ...a, con, t, hasta: a.hasta !== undefined ? T(a.hasta) : Infinity, vuelve: a.vuelve !== undefined ? T(a.vuelve) : null };
   });

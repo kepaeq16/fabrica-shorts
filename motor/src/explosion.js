@@ -49,9 +49,9 @@ export class Explosiones {
     const at = (n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX * n), n); a.setUsage(THREE.DynamicDrawUsage); return a; };
     this.a = { iPos: at(3), iTam: at(4), iCol: at(4), iGiro: at(3) }; for (const k in this.a) g.setAttribute(k, this.a[k]);
     this.mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, uniforms: { uSolDir: UNI.uSolDir, uNiebla: { value: new THREE.Color('#c9d6e4') }, uLuz: { value: new THREE.Color(1.75, 1.62, 1.42) }, uSombra: { value: new THREE.Color(0.42, 0.46, 0.6) } } });
-    this.malla = new THREE.Mesh(g, this.mat); this.malla.frustumCulled = false; this.malla.layers.set(CAPA.SIN_TINTA); this.malla.visible = false; this.n = 0;
+    this.malla = new THREE.Mesh(g, this.mat); this.malla.frustumCulled = false; this.malla.layers.set(CAPA.SIN_TINTA); this.malla.visible = false; this.n = 0; this.nl = 0; this.laminas = [];
   }
-  empieza() { this.n = 0; }
+  empieza() { this.n = 0; this.nl = 0; }
   _pon(x, y, z, r, calor, sem, bultos, color, deshace, gx = 0, gy = 0, gz = 0) {
     if (this.n >= MAX || r <= 0.002) return; const i = this.n++; _c.set(color);
     this.a.iPos.setXYZ(i, x, y, z); this.a.iTam.setXYZW(i, r, calor, sem, bultos); this.a.iCol.setXYZW(i, _c.r, _c.g, _c.b, deshace); this.a.iGiro.setXYZ(i, gx, gy, gz);
@@ -96,5 +96,40 @@ export class Explosiones {
       nube(o.x + Math.cos(az) * d, o.y + S * (0.5 + 1.5 * R(i, 42) + 1.3 * k), o.z + Math.sin(az) * d, tam, e.humo2, 0.34 * Math.sin(Math.PI * Math.sqrt(k)), i + s * 0.3);
     }
   }
-  acaba() { this.malla.visible = this.n > 0; this.malla.geometry.instanceCount = this.n; for (const k in this.a) this.a[k].needsUpdate = true; }
+  /** Algo que cae al agua: corona de gotas, un chorro que sube después y vuelve a caer, y espuma al pie. `e`: { en, escala, agua, espuma, semilla }. */
+  salpica(e, s, nube) {
+    const S = e.escala, o = e.en, R = (i, k) => ruido1(i + e.semilla * 53, k), g = 9.8, vS = Math.sqrt(S);
+    for (let i = 0; i < 90; i++) {                          // gotas sueltas: dos anillos de gotas abiertas hacia fuera
+      const az = i * 2.39996 + R(i, 1) * 0.3, dentro = i % 3 === 0, v0 = vS * (dentro ? 5.6 : 3.7) * (0.75 + 0.5 * R(i, 2)), h = vS * (dentro ? 1.0 : 2.3) * (0.7 + 0.6 * R(i, 3)), q = s - 0.02 * R(i, 4), tf = (2 * v0) / g; if (q <= 0 || q > tf) continue;
+      const r = S * (0.014 + 0.05 * Math.pow(R(i, 5), 2.5)) * encoge(q / tf, 0.55), y = v0 * q - (g / 2) * q * q, d = S * 0.32 + h * q;
+      this._pon(o.x + Math.cos(az) * d, o.y + y, o.z + Math.sin(az) * d, r, 0, i, 0.12, i % 4 ? e.agua : e.espuma, 0, i, i, i);
+    }
+    this._lamina(e, s, S, vS, R);
+    for (let i = 0; i < 22; i++) { const v = 1.5 * (0.7 + 0.5 * R(i, 8)), k = s / v; if (k >= 1) continue; const az = i * 2.39996, d = S * (0.3 + 1.5 * (1 - Math.pow(1 - k, 2.4)) * (0.6 + 0.5 * R(i, 9))), tam = S * (0.4 + 0.7 * k); nube(o.x + Math.cos(az) * d, o.y + tam * 0.3, o.z + Math.sin(az) * d, tam, '#f4fbff', 0.55 * (1 - k) * limita(s * 9), i + s); }
+  }
+  /** La corona y el chorro, de una pieza: una superficie de revolución con picos, brillante, que se abre, se rompe y cae. */
+  _lamina(e, s, S, vS, R) {
+    const NA = 72, NC = 14, NJ = 26, total = (NA + 1) * (NC + NJ);
+    let m = this.laminas[this.nl++];
+    if (!m) {
+      const g = new THREE.BufferGeometry(), idx = []; for (const k of ['position', 'color']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(total * 3), 3));
+      const tira = (f0, n) => { for (let i = 0; i < n - 1; i++) for (let j = 0; j < NA; j++) { const a = (f0 + i) * (NA + 1) + j, b = a + 1, c = a + NA + 1, d = c + 1; idx.push(a, c, b, b, c, d); } }; tira(0, NC); tira(NC, NJ); g.setIndex(idx);
+      m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.12, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.1, side: THREE.DoubleSide, envMapIntensity: 1.1 }));
+      m.frustumCulled = false; m.layers.set(CAPA.SIN_TINTA); m.castShadow = false; this.laminas.push(m); (this.malla.parent || this.padre).add(m);
+    }
+    m.visible = true; m.position.copy(e.en);
+    const P = m.geometry.attributes.position, C = m.geometry.attributes.color, A = _c.set(e.agua).clone(), B = new THREE.Color(e.espuma), T1 = 0.72 * vS, k = Math.min(1, s / T1), alto = S * 1.25 * Math.sin(Math.min(1, k * 1.04) * Math.PI) * (1 - 0.25 * k), cl = new THREE.Color();
+    let q = 0;
+    for (let i = 0; i < NC; i++) for (let j = 0; j <= NA; j++) {       // la corona: abierta hacia fuera, con picos desiguales en el borde
+      const u = i / (NC - 1), a = (j / NA) * 6.28318, n = 11, pico = Math.pow(0.5 + 0.5 * Math.cos(a * n + 0.7 * Math.sin(a * 3)), 1.6) * (0.55 + 0.6 * ruido1(Math.round((a / 6.28318) * n) % n, e.semilla + 4)), h = alto * u * (0.55 + 0.75 * pico * u), r = S * (0.3 + 0.62 * k) * (1 + (0.5 + 0.35 * k) * u * u) * (1 + 0.05 * Math.sin(a * 5 + s * 9)) * (1 - 0.1 * u * u * (1 - pico));
+      P.setXYZ(q, Math.cos(a) * r, k >= 1 ? -50 : h - S * Math.max(0, k - 0.82) * 2.4, Math.sin(a) * r); cl.copy(A).lerp(B, limita(u * u * (0.5 + 0.7 * pico) + 0.12)); C.setXYZ(q, cl.r, cl.g, cl.b); q++;
+    }
+    const x = s - 0.2 * vS, T2 = 1.0 * vS, kj = limita(x / T2), hj = x > 0 ? S * 2.3 * 4 * kj * (1 - kj) : 0;
+    for (let i = 0; i < NJ; i++) for (let j = 0; j <= NA; j++) {       // el chorro: ancho al pie, cuello fino y una gota gorda arriba
+      const u = i / (NJ - 1), a = (j / NA) * 6.28318, gota = 0.13 * Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.9) / 0.1, 2))), r = S * Math.max(u >= 1 ? 0 : 0.3 * Math.pow(1 - u, 3.2) + 0.055 * (1 - u) + 0.028 * (u < 0.97 ? 1 : 0), u > 0.8 ? gota : 0) * (hj > 0.02 * S ? 1 : 0) * (1 + 0.07 * Math.sin(u * 17 - s * 14));
+      P.setXYZ(q, Math.cos(a) * r + S * 0.05 * u * u * Math.sin(s * 5), hj * u, Math.sin(a) * r); cl.copy(A).lerp(B, limita(u * u * 0.95 + 0.1)); C.setXYZ(q, cl.r, cl.g, cl.b); q++;
+    }
+    P.needsUpdate = C.needsUpdate = true; m.geometry.computeVertexNormals();
+  }
+  acaba() { for (let i = this.nl; i < this.laminas.length; i++) this.laminas[i].visible = false; this.malla.visible = this.n > 0; this.malla.geometry.instanceCount = this.n; for (const k in this.a) this.a[k].needsUpdate = true; }
 }
