@@ -255,6 +255,10 @@ void main() {
   gl_FragColor = vec4( mix( c, vec3( 1.0 ), uDestello ), 1.0 );
 }`;
 
+// Desenfoque de movimiento: varios instantes del mismo fotograma, sumados en luz (no en pantalla) y devueltos a pantalla
+const F_SUMA = /* glsl */ `uniform sampler2D tColor; uniform float uPeso; varying vec2 vUv; void main() { vec3 c = texture2D( tColor, vUv ).rgb; gl_FragColor = vec4( pow( c, vec3( 2.2 ) ) * uPeso, 1.0 ); }`;
+const F_DEVUELVE = /* glsl */ `uniform sampler2D tColor; varying vec2 vUv; void main() { vec3 c = pow( max( texture2D( tColor, vUv ).rgb, 0.0 ), vec3( 1.0 / 2.2 ) ); float r = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ); gl_FragColor = vec4( c + ( r - 0.5 ) / 255.0, 1.0 ); }`;
+
 export class Tuberia {
   constructor(renderer, ancho, alto, { calidad = 'alta' } = {}) {
     this.r = renderer; this.w = ancho; this.h = alto; this.calidad = calidad;
@@ -379,6 +383,20 @@ export class Tuberia {
     u.tColor.value = actual.texture; u.tBrillo.value = brillo;
     u.uResplandor.value = (g.resplandor ?? 0.5) / this.brillos.length * 2.2; u.uExposicion.value = g.exposicion ?? 1; u.uSat.value = g.saturacion ?? 1.1; u.uContraste.value = g.contraste ?? 1.05; u.uVineta.value = g.vineta ?? 0.2;
     this._pase(this.mFinal, this.rtFinal[i]);
+  }
+
+  /** Suma el búfer final `i` (peso 1/n) en el acumulador; la primera vez lo vacía. `cierra` lo devuelve a ese búfer. */
+  acumula(i, k, n) {
+    if (!this.rtSuma) {
+      this.rtSuma = new THREE.WebGLRenderTarget(this.w, this.h, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false });
+      const mat = (f, u) => new THREE.ShaderMaterial({ vertexShader: V_PANTALLA, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false });
+      this.mSuma = mat(F_SUMA, { tColor: { value: null }, uPeso: { value: 1 } }); this.mSuma.blending = THREE.CustomBlending; this.mSuma.blendSrc = this.mSuma.blendDst = THREE.OneFactor; this.mSuma.blendEquation = THREE.AddEquation; this.mSuma.transparent = true;
+      this.mDevuelve = mat(F_DEVUELVE, { tColor: { value: this.rtSuma.texture } });
+    }
+    if (k === 0) { this.r.setRenderTarget(this.rtSuma); this.r.setClearColor(0x000000, 1); this.r.clear(); }
+    this.mSuma.uniforms.tColor.value = this.rtFinal[i].texture; this.mSuma.uniforms.uPeso.value = 1 / n;
+    const limpia = this.r.autoClear; this.r.autoClear = false; this._pase(this.mSuma, this.rtSuma); this.r.autoClear = limpia;
+    if (k === n - 1) this._pase(this.mDevuelve, this.rtFinal[i]);
   }
 
   /** Lleva a pantalla el búfer 0, o la transición entre el 0 y el 1. tipo: 0 corte, 1 fundido, 2 barrido. */

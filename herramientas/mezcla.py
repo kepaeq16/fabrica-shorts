@@ -148,13 +148,15 @@ def mezcla(video: Path) -> dict:
     plan = json.loads(plan_ruta.read_text(encoding="utf-8")) if plan_ruta.exists() else {}
     dur = float(plan.get("duracion") or (palabras[-1]["fin"] + COLA))
     entradas, filtros, pistas = ["-i", str(voz)], [], []
+    llenos = bool(plan.get("variar"))                       # el sonido cuidado de DETALLE.md § 8
     # la voz, a su nivel (cada voz de Cartesia sale a uno distinto: de -25 a -15 LUFS medidos)
     l_voz = _lufs(voz)
     g_voz = VOZ_LUFS - l_voz
     nivelar = (plan.get("voz") or {}).get("nivelar", True) is not False
     cadena = (f"volume={NIVELA_LUFS - l_voz:.2f}dB,{NIVELA},volume={VOZ_LUFS - NIVELA_LUFS - NIVELA_SUBE:.2f}dB" if nivelar
               else f"volume={g_voz:.2f}dB")
-    filtros.append(f"[0:a]aresample=48000,{cadena},acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2dB,"
+    limpia = "highpass=f=75,equalizer=f=240:t=q:w=1.1:g=-1.5,deesser=i=0.25:m=0.4:f=0.5," if llenos else ""      # sin retumbe ni eses
+    filtros.append(f"[0:a]aresample=48000,{limpia}{cadena},acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2dB,"
                    f"apad=whole_dur={dur:.3f},asplit={2 + bool(plan.get('ambientes'))}[voz][llave]{'[llave2]' if plan.get('ambientes') else ''}")
     calla = _silencios(plan, palabras)
     pistas.append("[voz]")
@@ -181,7 +183,9 @@ def mezcla(video: Path) -> dict:
                        f"afade=t=out:st={max(0, dur - fo):.3f}:d={fo}[musc]")
         # la música se agacha cuando la voz habla (poco: va ya baja)
         filtros.append("[musc][llave]sidechaincompress=threshold=0.03:ratio=3:attack=15:release=350[musa]")
-        filtros.append(f"[musa]{_momentos(mus, palabras)}{calla}anull[mus]")
+        # con el sonido cuidado, la música deja un hueco donde vive la voz (2-4 kHz): se oyen las dos sin pelearse
+        hueco = "equalizer=f=2800:t=q:w=0.8:g=-4,equalizer=f=9000:t=h:w=4000:g=-1.5," if llenos else ""
+        filtros.append(f"[musa]{hueco}{_momentos(mus, palabras)}{calla}anull[mus]")
         pistas.append("[mus]")
         informe["musica"] = {"archivo": mus["archivo"], "db": round(g, 2)}
         n += 1
@@ -221,7 +225,7 @@ def mezcla(video: Path) -> dict:
             todos.append({**{k: v for k, v in e.items() if k in ("pan", "filtro")}, **c, "palabra": None, "t": t0 + float(c.get("retraso") or 0),
                           "db": float(e.get("db") or 0) + float(c.get("db") or 0)})
     veces: dict = {}
-    llenos = bool(plan.get("variar"))
+    secos: list = []
     for e in todos:
         ruta = video / e["archivo"]
         if not ruta.is_file():
@@ -252,9 +256,16 @@ def mezcla(video: Path) -> dict:
         color = _color(e, tono, float(e.get("recorta") or 0) or _dur(ruta)).replace("@", f"e{n}")
         filtros.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,{recorta}{color}volume={g:.2f}dB,"
                        f"adelay={int(t * 1000)}:all=1[e{n}]")
-        pistas.append(f"[e{n}]")
+        (secos if llenos else pistas).append(f"[e{n}]")
         informe["efectos"] += 1
         n += 1
+    if secos:
+        # todos los efectos en la misma sala: un poco de eco común los pega entre sí y a la escena, y una compresión suave
+        filtros.append(f"{''.join(secos)}amix=inputs={len(secos)}:normalize=0:dropout_transition=0,highpass=f=35,"
+                       "acompressor=threshold=-14dB:ratio=2:attack=12:release=120,asplit=2[seco][sala]")
+        filtros.append("[sala]highpass=f=250,lowpass=f=5200,aecho=0.9:0.7:29|43|67|97:0.42|0.33|0.25|0.18,volume=-13dB[mojado]")
+        filtros.append(f"[seco][mojado]amix=inputs=2:normalize=0:dropout_transition=0,apad=whole_dur={dur:.3f}[efectos]")
+        pistas.append("[efectos]")
     if llenos:                                              # lo que haría que se note hecho a máquina
         ts = sorted([0.0, *[min(_cuando(e, palabras) or 0.0, dur) for e in todos], dur])
         a, b = max(zip(ts, ts[1:]), key=lambda x: x[1] - x[0])

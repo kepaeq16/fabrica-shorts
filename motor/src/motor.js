@@ -120,6 +120,9 @@ class Corto {
       this.entornos = crearEntornos(r);
       this.efReal = new EfectosReales();
     }
+    // con detalle y tarjeta, desenfoque de movimiento de 8 instantes; por software, no (las fotos tardarían ocho veces más)
+    const ob = new URLSearchParams(location.search).get('obturador');
+    this.obturador = def.obturador === false ? null : ob ? { n: +ob } : this.detalle && !software ? { n: 8, ...(def.obturador || {}) } : null;
     this.hud = new Hud(this.lienzoHud, this.ancho, this.alto);
 
     // platós
@@ -289,7 +292,29 @@ class Corto {
     throw new Error(`plano ${pl.i}: la cámara apunta a «${nombre}» y no es un actor del plano, ni una pieza con id, ni una marca del plató «${plato.nombre}»`);
   }
 
+  /**
+   * Un plano con desenfoque de movimiento: `obturador: { n: 8, angulo: 180 }` pinta n instantes repartidos por el rato que el
+   * obturador está abierto y los suma. De paso, cada uno va movido una fracción de píxel: bordes más limpios.
+   */
   _pintaPlano(pl, t, destino) {
+    const o = this.obturador; if (!o || o.n < 2) return this._pintaInstante(pl, t, destino);
+    const abre = (o.angulo ?? 180) / 360 / this.fps, cam = this.camara, plato = this.platos[pl.plato];
+    // cuántos instantes: los justos para que en un barrido de cámara no se vean copias (uno por cada 5 px de recorrido)
+    const pose = (tt) => evaluarCamara(pl.camara, Math.max(0, tt), (n, x) => this._sujeto(pl, plato, n, x), this.ancho / this.alto);
+    plato.restaurar();
+    const A = pose(t - abre / 2), B = pose(t + abre / 2), pA = new THREE.Vector3(...A.pos), pB = new THREE.Vector3(...B.pos), dA = new THREE.Vector3(...A.mira).sub(pA), dB = new THREE.Vector3(...B.mira).sub(pB);
+    const px = ((dA.angleTo(dB) + pA.distanceTo(pB) / Math.max(1, Math.min(dA.length(), dB.length()) * 0.7)) / ((A.fov * Math.PI) / 180)) * this.alto;
+    const n = Math.round(limita(px / 5, o.n, o.max ?? 32));
+    for (let k = 0; k < n; k++) {
+      const u = (k + 0.5) / n, jx = ((k * 0.7548776662) % 1) - 0.5, jy = ((k * 0.569840291) % 1) - 0.5;
+      cam.setViewOffset(this.ancho, this.alto, jx, jy, this.ancho, this.alto);
+      this._pintaInstante(pl, Math.max(0, t + (u - 0.5) * abre), destino);
+      this.tuberia.acumula(destino, k, n);
+    }
+    cam.clearViewOffset();
+    this._pintaInstante(pl, t, null);      // sin pintar: deja la cámara y las piezas en el instante justo, para la infografía
+  }
+  _pintaInstante(pl, t, destino) {
     const plato = this.platos[pl.plato], cam = this.camara, aspecto = this.ancho / this.alto;
     // las piezas con id vuelven a su reposo: la cámara y lo que sigue las ven igual pinte quien pinte este fotograma
     plato.restaurar();
@@ -354,6 +379,7 @@ class Corto {
     let fc = focoDe(pl.camara[pose.i]);
     if (pose.e < 1 && pose.i > 0) { const fa = focoDe(pl.camara[pose.i - 1]); fc = { dist: fa.dist + (fc.dist - fa.dist) * pose.e, px: fa.px + (fc.px - fa.px) * pose.e }; }
     const foco = fc.dist, desenfoque = fc.px;
+    if (destino === null) return;
     this.tuberia.pintar(destino, { escena: plato.escena, camara: cam, foco, desenfoque, ao: pl.ao, grado: { ...luz.grado, ...(this.def.grado || {}), ...(pl.grado || {}) } });
   }
 

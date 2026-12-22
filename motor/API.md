@@ -742,6 +742,10 @@ una oclusión más marcada. Y permite, en cada plató:
 | `ambiente: 'nieve'` | Lo que flota: `nieve`, `ventisca`, `polvo`, `ceniza`, `polen`, `pavesas`, o `{ tipo, densidad, vel, tam, color }`; vale una lista. |
 | `viento: 0.35` | Cuánto se mueven las matas y los helechos (0 a 1). |
 
+- **Cielo**: cúmulos con volumen; cuántos, con `cielo.nubosidad` de la luz (0,3 pocos, 0,5 bastantes, 0,75 casi cubierto).
+- **Desenfoque de movimiento**: en el render (con tarjeta) sale solo, y más fino cuanto más deprisa va la cámara. Las fotos por
+  software no lo llevan: un movimiento rápido que en la foto parece seco, en el vídeo queda bien. `obturador: { n: 8, angulo: 180 }`
+  en `crearCorto` lo cambia (`false` lo quita). Por eso `alFotograma` tiene que ser función pura de `t`: se llama varias veces por fotograma.
 - **Por pieza**: `detalle: { manto: 0, desgaste: 0.8, grano: 0.5 }` en cualquier pieza (una caliente, sin nieve; una bajo
   techo, `manto: 0`). En la pieza `modelo` van sueltos: `manto` (0,5), `desgaste` (0,7), `grano` (0,5).
 - **Lo que construyas** con `Pieza` recibe todo esto sin hacer nada. La suciedad va pegada a la pieza, no al mundo.

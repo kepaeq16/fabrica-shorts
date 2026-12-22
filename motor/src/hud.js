@@ -5,6 +5,7 @@
 // Todo es función del tiempo: cada elemento entra (se dibuja) y sale solo, entre `desde` y `hasta`.
 import * as THREE from './tres.js';
 import { limita, escalon, rad } from './util.js';
+import { DETALLE } from './detalle.js';
 
 export const LETRA_HUD = "'Barlow Condensed', 'Arial Narrow', sans-serif";
 const COLORES = { blanco: '#ffffff', amarillo: '#ffd23f', rojo: '#ff3b30', cian: '#3fd8ff', verde: '#5cf28a', naranja: '#ff8a1f' };
@@ -97,7 +98,7 @@ export class Hud {
     if (k2 > 0) this._linea(codo, fin, k2);
     if (k2 > 0.6) {
       this.g.globalAlpha = a * escalon(0.6, 1, k2);
-      this._texto(e.texto.toUpperCase(), lado === 'izq' ? fin[0] : codo[0] + 4 * u, fin[1] - 12 * u, { tam: e.tam ?? 46, color: c, alinea: lado === 'izq' ? 'right' : 'left' });
+      this._texto(e.texto.toUpperCase(), lado === 'izq' ? fin[0] : codo[0] + 4 * u, fin[1] - 12 * u, { tam: e.tam ?? 46, color: c, alinea: lado === 'izq' ? 'right' : 'left', fondo: DETALLE.activo ? 'rgba(8,14,24,0.7)' : null });   // con el mundo lleno, sin fondo no se lee
       if (e.sub) this._texto(String(e.sub).toUpperCase(), lado === 'izq' ? fin[0] : codo[0] + 4 * u, fin[1] + 34 * u, { tam: (e.tam ?? 46) * 0.62, color: 'rgba(255,255,255,0.85)', alinea: lado === 'izq' ? 'right' : 'left' });
     }
   }

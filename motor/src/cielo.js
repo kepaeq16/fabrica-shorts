@@ -4,6 +4,7 @@ import * as THREE from './tres.js';
 import { CAPA } from './materiales.js';
 import { texturaPropia } from './pintura.js';
 import { azar, tono, mezclaColor, rad, rgba } from './util.js';
+import { DETALLE } from './detalle.js';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Bóveda
@@ -15,19 +16,61 @@ export function crearCielo() {
       uArriba: { value: new THREE.Color() }, uMedio: { value: new THREE.Color() }, uHorizonte: { value: new THREE.Color() },
       uDisco: { value: new THREE.Color() }, uSol: { value: new THREE.Vector3(0, 1, 0) }, uTam: { value: 0.04 }, uHalo: { value: 0.3 },
       uEstrellas: { value: 0 }, uLuna: { value: 0 },
-      uNubosidad: { value: 0 }, uNubeLuz: { value: new THREE.Color('#ffffff') }, uNubeSombra: { value: new THREE.Color('#9aa6b8') }, uT: { value: 0 },
+      uNubosidad: { value: 0 }, uNubeLuz: { value: new THREE.Color('#ffffff') }, uNubeSombra: { value: new THREE.Color('#9aa6b8') }, uT: { value: 0 }, uSemilla: { value: 0 },
     },
+    defines: DETALLE.activo ? { CUMULOS: 1 } : {},
     vertexShader: /* glsl */ `varying vec3 vDir; void main() { vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); gl_Position = p.xyww; }`,
     fragmentShader: /* glsl */ `
       uniform vec3 uArriba, uMedio, uHorizonte, uDisco, uSol;
       uniform float uTam, uHalo, uEstrellas, uLuna, uNubosidad, uT;
-      uniform vec3 uNubeLuz, uNubeSombra;
+      uniform vec3 uNubeLuz, uNubeSombra; uniform float uSemilla;
       varying vec3 vDir;
       float h31( vec3 p ) { p = fract( p * 0.1031 ); p += dot( p, p.yzx + 33.33 ); return fract( ( p.x + p.y ) * p.z ); }
       float h21( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
       float ruido( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
         return mix( mix( h21( i ), h21( i + vec2( 1, 0 ) ), f.x ), mix( h21( i + vec2( 0, 1 ) ), h21( i + vec2( 1, 1 ) ), f.x ), f.y ); }
       float fbm( vec2 p ) { float v = 0.0, a = 0.5; for ( int i = 0; i < 5; i++ ) { v += a * ruido( p ); p = p * 2.03 + vec2( 17.1, 9.4 ); a *= 0.5; } return v; }
+      #ifdef CUMULOS
+      // Cúmulos de dibujo con volumen: cada nube es un puñado de bolas sobre una base casi plana; de la bola que manda en cada
+      // punto sale una normal, y de ahí su luz. Devuelve color (rgb) y cuánto tapa (a).
+      vec4 cumulos( vec3 d, vec3 sol, float nub ) {
+        vec4 r = vec4( 0.0 );
+        float el = asin( clamp( d.y, -1.0, 1.0 ) );
+        if ( el < -0.02 ) return r;
+        float az = atan( d.x, -d.z );
+        for ( int i = 0; i < 44; i++ ) {
+          float fi = float( i ) + uSemilla * 17.0;
+          if ( h21( vec2( fi, 3.7 ) ) > 0.12 + nub * 0.95 ) continue;
+          float lejos = float( i ) / 44.0;                                       // las de abajo, más lejos y más pequeñas
+          float tam = mix( 0.08, 0.21, lejos ) * ( 0.75 + 0.6 * h21( vec2( fi, 1.3 ) ) );
+          float caz = ( h21( vec2( fi, 9.1 ) ) * 2.0 - 1.0 ) * 3.14159 + uT * 0.004 * ( 0.5 + lejos );
+          float cel = mix( 0.06, 0.72, lejos ) + ( h21( vec2( fi, 5.5 ) ) - 0.5 ) * 0.12;
+          float da = mod( az - caz + 3.14159, 6.28318 ) - 3.14159;
+          vec2 p = vec2( da * cos( el ), el - cel ) / tam;
+          if ( abs( p.x ) > 1.5 || p.y < -0.45 || p.y > 1.15 ) continue;
+          vec2 q = p + ( vec2( fbm( p * 3.1 + fi ), fbm( p * 3.1 + fi + 40.0 ) ) - 0.48 ) * 0.34;
+          float zm = -1.0; vec3 nm = vec3( 0.0, 0.0, 1.0 );
+          for ( int k = 0; k < 12; k++ ) {
+            float fk = float( k ), u = ( fk + 0.5 ) / 12.0 * 2.0 - 1.0;
+            float rr = mix( 0.17, 0.42, 1.0 - u * u ) * ( 0.75 + 0.5 * h21( vec2( fi * 3.1, fk ) ) );
+            vec2 c = vec2( u * 0.98 + ( h21( vec2( fk * 2.3, fi ) ) - 0.5 ) * 0.3, rr * 0.55 + 0.62 * ( 1.0 - u * u ) * h21( vec2( fk, fi ) ) );
+            vec2 e = q - c; float z2 = rr * rr - dot( e, e );
+            if ( z2 > 0.0 ) { float z = sqrt( z2 ) + 0.25 * rr; if ( z > zm ) { zm = z; nm = normalize( vec3( e, sqrt( z2 ) ) ); } }
+          }
+          if ( zm < 0.0 ) continue;
+          float base = smoothstep( -0.1, 0.05, q.y );                            // la base, plana y deshilachada
+          float borde = smoothstep( 0.0, 0.22, nm.z ) * base;
+          vec2 ls = normalize( vec2( mod( atan( sol.x, -sol.z ) - caz + 3.14159, 6.28318 ) - 3.14159, 0.9 ) );
+          float luz = clamp( 0.52 + 0.62 * dot( nm, normalize( vec3( ls, 0.55 ) ) ) - 0.3 * ( 1.0 - smoothstep( 0.0, 0.55, q.y ) ), 0.0, 1.0 );
+          luz = mix( luz, smoothstep( 0.25, 0.75, luz ), 0.55 );                  // dos tonos, como pintado
+          vec3 cc = mix( uNubeSombra * vec3( 0.93, 0.98, 1.1 ), uNubeLuz * 1.04, luz );
+          cc = mix( cc, uHorizonte, 0.5 * ( 1.0 - smoothstep( 0.02, 0.35, cel ) ) );
+          float a = borde * smoothstep( -0.01, 0.06, el );
+          r.rgb = mix( r.rgb, cc, a ); r.a = max( r.a, a );
+        }
+        return r;
+      }
+      #endif
       void main() {
         vec3 d = normalize( vDir );
         float h = d.y;
@@ -58,7 +101,13 @@ export function crearCielo() {
           float lado = clamp( 0.55 + ( n - n2 ) * 6.0, 0.0, 1.0 );
           vec3 cn = mix( uNubeSombra, uNubeLuz, lado ) + uDisco * uHalo * exp( -a * 3.0 ) * 0.5;
           den *= smoothstep( 0.0, 0.14, h );
+          #ifdef CUMULOS
+          c = mix( c, mix( cn, uNubeLuz, 0.6 ), den * 0.3 );                       // un velo alto
+          vec4 cu = cumulos( d, normalize( uSol ), uNubosidad );
+          c = mix( c, cu.rgb / max( cu.a, 1e-3 ), cu.a );
+          #else
           c = mix( c, cn, den * 0.92 );
+          #endif
         }
         gl_FragColor = vec4( c, 1.0 );
       }`,

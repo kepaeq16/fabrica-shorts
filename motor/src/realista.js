@@ -192,6 +192,7 @@ varying vec3 vN; varying vec3 vV;
 #include <clipping_planes_pars_vertex>
 void main() {
   vec4 mv = modelViewMatrix * vec4( position, 1.0 );
+  vec4 mvPosition = mv;                       // lo pide el recorte de three (corte + rayos X a la vez)
   vN = normalize( normalMatrix * normal ); vV = -mv.xyz;
   gl_Position = projectionMatrix * mv;
   #include <clipping_planes_vertex>
