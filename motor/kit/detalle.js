@@ -7,8 +7,17 @@ import { tex } from '../src/pintura.js';
 import { registrar } from '../src/registro.js';
 import { azar, tono, mezclaColor, ruido1 } from '../src/util.js';
 import { DETALLE, ajustaDetalle } from '../src/detalle.js';
+import { CAPA } from '../src/materiales.js';
 
 const M = 'detalle';
+let _vaho = null;
+/** Una nubecilla blanda (varias manchas juntas), para el aliento y el vapor de cerca. */
+function texVaho() {
+  if (_vaho) return _vaho;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  for (let i = 0; i < 11; i++) { const x = 64 + (ruido1(i, 1) - 0.5) * 48, y = 64 + (ruido1(i, 2) - 0.5) * 44, r = 18 + ruido1(i, 3) * 22, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  _vaho = new THREE.CanvasTexture(c); _vaho.colorSpace = THREE.SRGBColorSpace; return _vaho;
+}
 const listo = (g, o) => (DETALLE.activo ? ajustaDetalle(g, o) : g);
 
 // ---- vegetación ----
@@ -241,8 +250,15 @@ const ACCIONES = {
   agachado: (t) => { const s = Math.sin(t * 3.4); return { baja: 0.4, pi: -1.35, pd: -0.75, ri: 1.75, rd: 2.0, tr: 0.5, hi: [-1.0 + 0.12 * s, 0, 0.05], hd: [-1.0 - 0.12 * s, 0, -0.05], ci: 0.55, cd: 0.55, ca: 0.1 * s }; },
 };
 export const ACCIONES_SOLDADO = Object.keys(ACCIONES);
+/** Expresiones: qué boca, cuánto suben (y se inclinan) las cejas, cuánto se cierran los ojos y cuánto se abren. */
+const CARAS = {
+  neutra: { boca: 'neutra', ceja: 0, incl: 0, cierra: 0, abre: 1 }, feliz: { boca: 'sonrisa', ceja: 0.012, incl: 4, cierra: 0.18, abre: 1 }, sorpresa: { boca: 'sorpresa', ceja: 0.026, incl: 6, cierra: 0, abre: 1.18 },
+  esfuerzo: { boca: 'esfuerzo', ceja: -0.012, incl: -20, cierra: 0.42, abre: 1 }, frio: { boca: 'esfuerzo', ceja: 0.004, incl: 16, cierra: 0.34, abre: 1 }, triste: { boca: 'triste', ceja: 0.008, incl: 20, cierra: 0.16, abre: 1 }, enfado: { boca: 'triste', ceja: -0.014, incl: -22, cierra: 0.22, abre: 1 }, dormido: { boca: 'neutra', ceja: -0.004, incl: 8, cierra: 1, abre: 1 },
+};
+export const CARAS_SOLDADO = Object.keys(CARAS);
+const CARA_DE = { martillea: 'esfuerzo', carga: 'esfuerzo', frota: 'frio', agachado: 'neutra', senala: 'feliz' };
 
-registrar('soldado', { mundo: M, desc: 'Soldadito de fondo (1,75 m, cabezón, redondeado, con cara) que se mueve solo. Mira a +Z. `accion`: quieto, vigila, camina, martillea, carga (una caja), frota (se calienta las manos), senala o agachado. `recorre: [dx, dz]` (con camina o carga) va y vuelve hasta ese punto a `velocidad` m/s. `gorro`: "casco", "gorra", "lana"; `color` del uniforme, `abrigo: true`, `vaho: true` (aliento de frío), `fase` para que no vayan todos a una.', op: { accion: 'quieto', recorre: null, velocidad: 1.1, gorro: 'casco', color: '#6d7150', piel: '#e8b48f', abrigo: false, bufanda: null, vaho: false, fase: 0 } }, (o) => {
+registrar('soldado', { mundo: M, desc: 'Soldadito (1,75 m, cabezón, redondeado) que se mueve solo; aguanta un primer plano: parpadea, mira y pone caras. `cara`: neutra, feliz, sorpresa, esfuerzo, frio, triste, enfado o dormido (sin ella, la de su acción); para cambiarla en una palabra, en `alFotograma`: `piezas.ana.userData.cara("sorpresa")` y `piezas.ana.userData.mira(x, y)` (−1..1: hacia dónde miran los ojos). Mira a +Z. `accion`: quieto, vigila, camina, martillea, carga (una caja), frota (se calienta las manos), senala o agachado. `recorre: [dx, dz]` (con camina o carga) va y vuelve hasta ese punto a `velocidad` m/s. `gorro`: "casco", "gorra", "lana"; `color` del uniforme, `abrigo: true`, `vaho: true` (aliento de frío), `fase` para que no vayan todos a una.', op: { accion: 'quieto', cara: null, recorre: null, velocidad: 1.1, gorro: 'casco', color: '#6d7150', piel: '#e8b48f', abrigo: false, bufanda: null, vaho: false, fase: 0 } }, (o) => {
   const f = ACCIONES[o.accion]; if (!f) throw new Error(`soldado: acción desconocida «${o.accion}» (${ACCIONES_SOLDADO.join(', ')})`);
   const p = new Pieza('soldado'), u = o.color, k = tono(u, 0.8), bota = '#3a2c22', guante = '#4a3a2c';
   const capsula = (q, L, r1, r2, c) => { q.torno({ perfil: [[0.001, -L - r2 * 0.8], [r2 * 0.75, -L - r2 * 0.5], [r2, -L], [(r1 + r2) / 2, -L / 2], [r1, 0], [r1 * 0.7, r1 * 0.6], [0.001, r1 * 0.85]], lados: 10, color: c }); };
@@ -257,24 +273,50 @@ registrar('soldado', { mundo: M, desc: 'Soldadito de fondo (1,75 m, cabezón, re
   const ca = to.parte('cabeza', { en: [0, 0.56, 0.01] });
   ca.esfera({ radio: 0.165, lados: 18, en: [0, 0.14, 0], escala: [1, 1.04, 0.98], color: o.piel });
   ca.esfera({ radio: 0.17, lados: 16, en: [0, 0.15, -0.012], escala: [1.01, 1.03, 0.98], color: '#5b3d28' }); ca.esfera({ radio: 0.163, lados: 16, en: [0, 0.125, 0.014], escala: [1, 1, 0.98], color: o.piel, funde: true });
-  for (const s of [-1, 1]) { ca.esfera({ radio: 0.027, lados: 8, en: [s * 0.062, 0.155, 0.147], escala: [1, 1.25, 0.5], color: '#1d1a1c', tinta: false }); ca.esfera({ radio: 0.009, lados: 6, en: [s * 0.062 + 0.009, 0.168, 0.162], color: '#ffffff', tinta: false }); ca.caja({ tam: [0.055, 0.013, 0.02], en: [s * 0.062, 0.2, 0.148], gira: [0, 0, s * -7], color: '#5b3d28', tinta: false }); ca.esfera({ radio: 0.036, lados: 8, en: [s * 0.163, 0.13, 0], color: o.piel }); }
-  ca.esfera({ radio: 0.03, lados: 8, en: [0, 0.115, 0.165], color: mezclaColor(o.piel, '#e0604a', 0.3) }); ca.caja({ tam: [0.06, 0.011, 0.02], en: [0, 0.055, 0.143], color: '#7d3a30', tinta: false });
-  if (o.gorro === 'casco') { ca.torno({ perfil: [[0.215, 0.165], [0.2, 0.185], [0.19, 0.235], [0.145, 0.31], [0.07, 0.345], [0.001, 0.352]], lados: 20, color: tono(u, 0.82) }); ca.torno({ perfil: [[0.17, 0.2], [0.215, 0.165]], lados: 20, color: tono(u, 0.6) }); }
-  else if (o.gorro === 'gorra') { ca.torno({ perfil: [[0.172, 0.19], [0.178, 0.23], [0.19, 0.29], [0.1, 0.32], [0.001, 0.322]], lados: 18, color: tono(u, 0.86) }); ca.cilindro({ radio: 0.12, alto: 0.018, lados: 16, arco: 180, en: [0, 0.2, 0.1], gira: [12, -90, 0], color: tono(u, 0.62) }); }
-  else { ca.torno({ perfil: [[0.174, 0.17], [0.186, 0.18], [0.186, 0.225], [0.176, 0.235], [0.155, 0.3], [0.08, 0.34], [0.001, 0.345]], lados: 16, color: o.bufanda || '#7a4a3a' }); ca.esfera({ radio: 0.04, lados: 8, en: [0, 0.36, 0], color: '#e9e2d2' }); }
+  // la cara: ojos que parpadean y miran, cejas y una boca por expresión (partes, para que `cara()` las cambie)
+  for (const [n, s] of [['i', 1], ['d', -1]]) {
+    const oj = ca.parte('ojo_' + n, { en: [s * 0.062, 0.128, 0.147] });
+    oj.esfera({ radio: 0.036, lados: 12, en: [0, 0, 0], escala: [1, 1.2, 0.42], color: '#fbfaf6', tinta: false });
+    const pu = oj.parte('pupila_' + n, { en: [0, 0, 0.011] }); pu.esfera({ radio: 0.0255, lados: 12, en: [0, 0, 0], escala: [1, 1.2, 0.42], color: '#1d1719', tinta: false }); pu.esfera({ radio: 0.0085, lados: 6, en: [0.008, 0.013, 0.009], color: '#ffffff', emite: '#ffffff', fuerza: 0.6, tinta: false });
+    const pa = ca.parte('parpado_' + n, { en: [s * 0.062, 0.128, 0.147] }); pa.esfera({ radio: 0.0385, lados: 12, en: [0, 0, 0], escala: [1.02, 1.22, 0.66], color: tono(o.piel, 0.93), tinta: false }); pa.tubo({ puntos: [[-0.036, -0.02, 0.016], [0, -0.043, 0.02], [0.036, -0.02, 0.016]], radio: 0.0045, lados: 5, tramos: 8, color: '#4a2f1e', tinta: false });
+    const ce = ca.parte('ceja_' + n, { en: [s * 0.064, 0.187, 0.149] }); ce.tubo({ puntos: [[-0.034, -0.004, 0], [0, 0.007, 0.004], [0.034, -0.004, 0]], radio: 0.0085, lados: 6, tramos: 6, color: '#4a2f1e', tinta: false });
+    ca.esfera({ radio: 0.038, lados: 9, en: [s * 0.163, 0.115, 0], escala: [0.6, 1, 0.9], color: o.piel }); ca.esfera({ radio: 0.036, lados: 12, en: [s * 0.103, 0.066, 0.12], gira: [18, s * 40, 0], escala: [1, 0.7, 0.3], color: mezclaColor(o.piel, '#e8604f', o.vaho ? 0.42 : 0.2), tinta: false });
+  }
+  ca.esfera({ radio: 0.031, lados: 10, en: [0, 0.088, 0.168], escala: [1, 0.9, 1], color: mezclaColor(o.piel, '#e0604a', o.vaho ? 0.42 : 0.26) });
+  const boca = (n, fn) => fn(ca.parte('boca_' + n, { en: [0, 0.03, 0.147] })), osc = '#5a1f1c';
+  boca('neutra', (b) => b.tubo({ puntos: [[-0.028, 0.001, -0.004], [0, -0.002, 0.004], [0.028, 0.001, -0.004]], radio: 0.0062, lados: 6, tramos: 6, color: '#8a4238', tinta: false }));
+  boca('sonrisa', (b) => { b.esfera({ radio: 0.04, lados: 12, en: [0, 0.006, -0.004], escala: [1, 0.62, 0.4], color: osc, tinta: false }); b.caja({ tam: [0.056, 0.013, 0.012], centro: true, en: [0, 0.015, 0.01], color: '#ffffff', tinta: false }); b.esfera({ radio: 0.02, lados: 8, en: [0, -0.012, 0.006], escala: [1, 0.5, 0.4], color: '#e0695f', tinta: false }); });
+  boca('sorpresa', (b) => b.esfera({ radio: 0.027, lados: 12, en: [0, -0.006, 0], escala: [0.85, 1.25, 0.45], color: osc, tinta: false }));
+  boca('esfuerzo', (b) => { b.caja({ tam: [0.078, 0.034, 0.014], centro: true, en: [0, 0, 0.001], color: osc, tinta: false }); b.caja({ tam: [0.068, 0.024, 0.014], centro: true, en: [0, 0, 0.005], color: '#ffffff', tinta: false }); for (const x of [-0.017, 0, 0.017]) b.caja({ tam: [0.0025, 0.024, 0.014], centro: true, en: [x, 0, 0.0065], color: '#b9b2a8', tinta: false }); b.caja({ tam: [0.068, 0.0028, 0.014], centro: true, en: [0, 0, 0.0065], color: '#b9b2a8', tinta: false }); });
+  boca('triste', (b) => b.tubo({ puntos: [[-0.03, -0.012, -0.006], [0, 0.006, 0.004], [0.03, -0.012, -0.006]], radio: 0.0068, lados: 6, tramos: 8, color: '#8a4238', tinta: false }));
+  if (o.gorro === 'casco') { ca.torno({ perfil: [[0.215, 0.165], [0.2, 0.185], [0.19, 0.235], [0.145, 0.31], [0.07, 0.345], [0.001, 0.352]], lados: 24, en: [0, 0.032, 0], color: tono(u, 0.82) }); ca.torno({ perfil: [[0.17, 0.2], [0.215, 0.165]], lados: 24, en: [0, 0.032, 0], color: tono(u, 0.6) }); }
+  else if (o.gorro === 'gorra') { ca.torno({ perfil: [[0.172, 0.19], [0.178, 0.23], [0.19, 0.29], [0.1, 0.32], [0.001, 0.322]], lados: 22, en: [0, 0.026, -0.006], color: tono(u, 0.86) }); ca.cilindro({ radio: 0.12, alto: 0.018, lados: 16, arco: 180, en: [0, 0.222, 0.1], gira: [10, -90, 0], color: tono(u, 0.62) }); }
+  else { ca.torno({ perfil: [[0.174, 0.17], [0.186, 0.18], [0.186, 0.225], [0.176, 0.235], [0.155, 0.3], [0.08, 0.34], [0.001, 0.345]], lados: 22, en: [0, 0.03, -0.006], color: o.bufanda || '#7a4a3a' }); ca.esfera({ radio: 0.04, lados: 8, en: [0, 0.39, 0], color: '#e9e2d2' }); }
   for (const [n, s] of [['i', 1], ['d', -1]]) {
     const h = to.parte('hombro_' + n, { en: [s * 0.215, 0.42, 0] }); capsula(h, 0.24, 0.075, 0.06, u);
-    const c = h.parte('codo_' + n, { en: [0, -0.25, 0] }); capsula(c, 0.2, 0.06, 0.052, u); c.esfera({ radio: 0.062, lados: 9, en: [0, -0.27, 0.01], color: guante });
+    const c = h.parte('codo_' + n, { en: [0, -0.25, 0] }); capsula(c, 0.2, 0.06, 0.052, u); c.esfera({ radio: 0.054, lados: 10, en: [0, -0.262, 0.004], escala: [0.82, 1.1, 1], color: guante }); for (let d = 0; d < 3; d++) c.tubo({ puntos: [[0, -0.28, 0.03 - d * 0.028], [s * -0.012, -0.325, 0.034 - d * 0.031], [s * -0.04, -0.345, 0.03 - d * 0.028]], radio: 0.0165, lados: 7, tramos: 5, color: guante }); c.tubo({ puntos: [[s * -0.02, -0.255, 0.04], [s * -0.045, -0.29, 0.062], [s * -0.05, -0.318, 0.058]], radio: 0.0175, lados: 7, tramos: 5, color: guante }); c.torno({ perfil: [[0.03, -0.228], [0.064, -0.226], [0.068, -0.215], [0.066, -0.185], [0.05, -0.176]], lados: 10, color: tono(guante, 0.8) });
     if (n === 'd' && o.accion === 'martillea') { c.cilindro({ radio: 0.016, alto: 0.42, lados: 6, en: [0, -0.28, 0.0], gira: [90, 0, 0], color: '#a07a4a' }); c.caja({ tam: [0.09, 0.18, 0.09], centro: true, en: [0, -0.28, 0.42], color: '#54585c' }); }
     const m = cu.parte('cadera_' + n, { en: [s * 0.095, -0.02, 0] }); capsula(m, 0.36, 0.095, 0.075, k);
     const r = m.parte('rodilla_' + n, { en: [0, -0.38, 0] }); capsula(r, 0.3, 0.075, 0.068, k); r.torno({ perfil: [[0.085, -0.42], [0.08, -0.3], [0.088, -0.18], [0.075, -0.17]], lados: 10, color: bota }); r.caja({ tam: [0.13, 0.085, 0.25], en: [0, -0.46, 0.05], color: bota }); r.caja({ tam: [0.14, 0.025, 0.27], en: [0, -0.465, 0.05], color: '#1f1814' });
   }
   if (o.accion === 'carga') { to.caja({ tam: [0.52, 0.28, 0.34], en: [0, 0.12, 0.36], textura: tex.tablones({ color: '#8a7348', tablas: 3, metros: 0.6 }) }); for (const x of [-0.19, 0.19]) to.caja({ tam: [0.05, 0.3, 0.36], en: [x, 0.11, 0.36], color: '#6d5a36' }); }
   if (o.accion === 'vigila') { to.tubo({ puntos: [[-0.14, 0.06, 0.24], [0.2, 0.52, 0.24]], radio: 0.028, lados: 6, tramos: 2, color: '#6b4a2e' }); to.tubo({ puntos: [[0.16, 0.47, 0.24], [0.4, 0.8, 0.24]], radio: 0.013, lados: 6, tramos: 2, color: '#3a3d40' }); }
-  if (o.vaho) for (let i = 0; i < 3; i++) { const v = ca.parte('vaho' + i, { en: [0, 0.07, 0.22] }); v.esfera({ radio: 0.05, lados: 7, color: '#ffffff', cristal: 0.4 }); }
+  const vahos = []; if (o.vaho) for (let i = 0; i < 4; i++) { const v = ca.parte('vaho' + i, { en: [0, 0.02, 0.22] }), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texVaho(), transparent: true, depthWrite: false, fog: false, opacity: 0 })); s.layers.set(CAPA.SIN_TINTA); s.renderOrder = 32; v.pon(s); vahos.push(s); }
   let base = null;
+  const caraPor = o.cara || CARA_DE[o.accion] || 'neutra'; if (!CARAS[caraPor]) throw new Error(`soldado: cara desconocida «${caraPor}» (${CARAS_SOLDADO.join(', ')})`);
+  const ponCara = (g, nombre, parpadeo = 0) => {
+    const c = CARAS[nombre]; if (!c) throw new Error(`soldado: cara desconocida «${nombre}» (${CARAS_SOLDADO.join(', ')})`);
+    const q = g.userData.partes; g.userData._cara = nombre;
+    for (const b of ['neutra', 'sonrisa', 'sorpresa', 'esfuerzo', 'triste']) q['boca_' + b].visible = b === c.boca;
+    const ci = Math.max(c.cierra, parpadeo);
+    for (const [n, s] of [['i', 1], ['d', -1]]) { q['ceja_' + n].position.y = 0.187 + c.ceja; q['ceja_' + n].rotation.z = (-s * c.incl * Math.PI) / 180; q['ojo_' + n].scale.set(c.abre, c.abre, 1); const pa = q['parpado_' + n]; pa.visible = ci > 0.02; q['pupila_' + n].visible = ci < 0.8; pa.scale.set(c.abre, Math.max(0.02, ci) * c.abre, 1.02); pa.position.y = 0.128 + 0.044 * (1 - ci) * c.abre; }
+  };
   p.anima((t0, g) => {
     const t = t0 + o.fase, e = f(t), q = g.userData.partes;
+    // parpadeo: uno cada 2-4 s, de 0,14 s; a veces doble
+    const cic = 2.9, nb = Math.floor((t + o.fase * 1.7) / cic), fb = (t + o.fase * 1.7) - nb * cic - 0.4 - ruido1(nb, 5) * 1.8, pp = (x) => (x > 0 && x < 0.14 ? Math.sin((x / 0.14) * Math.PI) : 0), parp = Math.min(1, pp(fb) * 1.3 + (ruido1(nb, 8) > 0.7 ? pp(fb - 0.2) * 1.3 : 0));
+    ponCara(g, caraPor, parp); g.userData.cara = (n) => ponCara(g, n, parp);
+    const mx = Math.sin(nb * 2.1) * 0.35, mira = (x, y) => { for (const n of ['i', 'd']) q['pupila_' + n].position.set(x * 0.0105, y * 0.0125, 0.011); }; mira(mx, -0.1); g.userData.mira = mira;
     if (!base) base = { p: g.position.clone(), r: g.rotation.y };
     q.cuerpo.position.y = 0.94 - (e.baja || 0) + (e.sube || 0); q.torso.rotation.x = e.tr || 0; q.cabeza.rotation.set(-(e.tr || 0) * 0.6, e.ca || 0, 0);
     const br = (n, h, c) => { const v = h || [0, 0, 0]; q['hombro_' + n].rotation.set(v[0], v[1], v[2]); q['codo_' + n].rotation.x = -(c || 0); };
@@ -285,7 +327,7 @@ registrar('soldado', { mundo: M, desc: 'Soldadito de fondo (1,75 m, cabezón, re
       g.position.set(base.p.x + dx * s, base.p.y, base.p.z + dz * s);
       const v = Math.min(1, Math.min(u2 % 1, 1 - (u2 % 1)) * T / 0.35); g.rotation.y = gir + (ida ? 0 : Math.PI) + (1 - v) * (Math.PI / 2) * ((u2 % 1) < 0.5 ? -1 : 1);
     }
-    if (o.vaho) for (let i = 0; i < 3; i++) { const kk = (((t * 0.42 + i * 0.1) % 1) + 1) % 1, x = q['vaho' + i], w = Math.min(1, kk / 0.55); x.position.set(0.02 * i, 0.07 + w * 0.09, 0.2 + w * (0.24 + 0.05 * i)); x.scale.setScalar(kk < 0.55 ? (0.35 + 1.5 * w) * Math.sin(w * Math.PI) + 0.001 : 0.001); }
+    if (o.vaho) for (let i = 0; i < 4; i++) { const kk = (((t * 0.4 + i * 0.045) % 1) + 1) % 1, w = Math.min(1, kk / 0.6), x = q['vaho' + i]; x.position.set(0.02 * (i - 1.5) * w, 0.02 + w * (0.05 + 0.02 * i), 0.18 + w * (0.24 + 0.05 * i)); x.scale.setScalar(0.07 + 0.26 * w); vahos[i].material.opacity = kk < 0.6 ? 0.42 * Math.sin(Math.pow(w, 0.6) * Math.PI) : 0; vahos[i].material.rotation = i * 1.7 + w * 0.6; }
   });
   return listo(p.fin(), { manto: 0.35, desgaste: 0.35, grano: 0.25 });
 });

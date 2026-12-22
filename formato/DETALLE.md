@@ -77,7 +77,9 @@ y `acciones` (`motor/API.md` § 17):
 4. **El choque se nota en lo demás**: la chapa tiembla, salta nieve o polvo, la cámara da su sacudida, el de al lado parpadea.
 5. **Una máquina en marcha nunca está quieta**: vibra (`con: 'tiembla'`), y su motor va por `motorEn`: tose, prende, se sube de
    vueltas y cae al ralentí. Helado (`duro: true`), se le ve sufrir en cada vuelta.
-6. **La gente actúa, no posa**: antes de tirar de algo se agarra y se inclina; al soltarlo, da un paso; mira a lo que va a
+6. **Caras**: la gente mira caras. En cuanto un soldadito ocupa más de un tercio del cuadro, su cara cuenta lo que pasa y **cambia en el
+   plano** (del esfuerzo a la sorpresa, del frío a la alegría) en la palabra que toca: `userData.cara('sorpresa')`, y los ojos miran a
+   lo que importa (`userData.mira(x, y)`). El gancho y el remate llevan una cara. **La gente actúa, no posa**: antes de tirar de algo se agarra y se inclina; al soltarlo, da un paso; mira a lo que va a
    tocar antes de tocarlo. Una acción por plano, entera: empieza, llega y reacciona.
 7. **Un plano que respira**: `mano: 0.6` en `crearCorto` (cámara en mano, casi no se nota) y, en los golpes grandes, la cámara
    llega un pelo tarde.
