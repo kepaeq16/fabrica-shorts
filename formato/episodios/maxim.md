@@ -12,7 +12,7 @@ Armies tried to get rid of it. More than once. So why won't it retire?
 The answer is hiding in the one part everybody hated. But to see it, we have to start with a boy, a rifle, and a very sore shoulder.
 
 ## 2. The kick
-The boy is Hiram Maxim, from Maine. He fires a rifle, and the kick knocks him flat on his back. Most people would remember the pain. He remembered the push.
+The boy, the story goes, is Hiram Maxim, from Maine. He fires a rifle, and the kick knocks him flat on his back. Most people would remember the pain. He remembered the push.
 Years later, in Vienna, a friend gives him some advice. At least, that's how Maxim told it. Forget electricity. If you want to get rich, build something that helps Europeans fight each other.
 So he moves to London, and he goes back to that kick.
 Until then, fast guns had a crank. Somebody had to stand there and turn it. Maxim asks a strange question: what if the gun turned its own crank?

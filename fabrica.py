@@ -389,7 +389,7 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
                        "se despide y no resume; empieza donde acaba el anterior y su última frase abre el siguiente. Manda `formato/LARGO.md`, y debajo la biblia. "
                        "**El guion está en `guion.txt`, aprobado por el dueño: no se reescribe.** Puedes añadirle las marcas `[pausa …]` (para que la imagen cuente) y corregir solo lo que el "
                        "`verificador` demuestre falso, con el menor cambio posible y diciéndolo en el INFORME. La parada para que comenten va solo donde el guion la tiene. "
-                       "La voz: ronald, `--pps 2.6 --pausa-max 0.35`. **El número vivo es EL AÑO** (`titulo: 'YEAR'`), arriba a la izquierda en todos los planos: corre "
+                       "La voz: ronald, `--pps 2.2 --pausa-max 0.35` (esa medida cuenta las pausas: a su paso natural, sin acelerarlo). **El número vivo es EL AÑO** (`titulo: 'YEAR'`), arriba a la izquierda en todos los planos: corre "
                        "al pasar de una época a otra y se para en la que se cuenta.",
                    "", "**La imagen**: el mundo de dibujo a pleno detalle (`formato/DETALLE.md`), más rico que el del short, con el mismo soldadito de siempre. "
                        + (f"Partes de la escena de `videos/{e['remaster']}/` (no lo toques): el modelo 3D de la Maxim ya está ahí. Este capítulo **pone la casa**: lo que hagas (la Maxim bien "
