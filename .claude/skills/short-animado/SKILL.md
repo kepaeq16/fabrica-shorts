@@ -272,6 +272,9 @@ críticas y el render final va su vuelta de pulido (`V/pulido.json`). La animaci
 
 ## Puerta 5 · La escena (deja `V/escena/` montada, con sus fotos)
 
+**En todos los formatos, nada se mete dentro de nada** (`formato/DETALLE.md` § 7 bis; lo notó el dueño: la culata dentro del hombro, cajas dentro de papeles): cada contacto se
+mira de cerca y de lado antes de la previa.
+
 La escena es un proyecto del motor (`motor/API.md`, arriba, dice qué es cada fichero). Se monta en cuatro tiempos, y en el
 segundo y el tercero trabajan varios subagentes a la vez.
 

@@ -60,7 +60,8 @@ Si sale roja, lee el mensaje. Repite hasta que, en cada cámara de sus planos:
   Los personajes (los figurantes del banco) destacan del fondo: el fondo no lleva el color del protagonista.
 - **Escala**: los figurantes miden 1,7 m; las puertas, las mesas y las sillas, lo que toca a su lado.
 - La franja del 62 al 78 % de la altura (subtítulos) no tapa lo importante en las cámaras de los planos.
-- Nada flota, nada atraviesa a nada, nada parpadea (lo pegado al suelo, 1-2 cm por encima).
+- Nada flota, nada atraviesa a nada, nada parpadea (lo pegado al suelo, 1-2 cm por encima). **Míralo de cerca, cosa por cosa**: cajas metidas en papeles, libros en
+  la mesa, muebles en la pared (`formato/DETALLE.md` § 7 bis; lo notó el dueño). Dos piezas se tocan por la superficie, y entre dos cosas de una mesa hay aire.
 
 Tres vueltas como mucho por cámara: si una pieza no acaba de salir, simplifícala hasta que se reconozca.
 

@@ -37,4 +37,22 @@ python fabrica.py remasteriza <short> <ep>-1 --capitulo 1 --episodio formato/epi
 python fabrica.py remasteriza <ep>-1 <ep>-2 --capitulo 2 --episodio formato/episodios/<nombre>.md       # los demás salen del 1
 ```
 
-El 1 se enseña al dueño antes de hacer los otros. Al pegarlos: misma sonoridad, sin negro entre medias, y la portada y los capítulos de YouTube aparte.
+El 1 se enseña al dueño antes de hacer los otros. La portada y los capítulos de YouTube, aparte.
+
+### Que no se note por dónde se pegan (el dueño, 23-12-2026)
+
+En el de la Maxim se notaba: «a split second of a pause where you can tell two videos were combined». Medido: en cada junta el sonido se
+hundía de 10 a 16 dB durante tres décimas (la música y los ambientes de cada capítulo se apagaban al final) y la imagen esperaba un segundo
+sin que nadie hablara.
+
+1. **Nada se apaga en una junta.** En el `sonido.json` de cada capítulo: `"enlaza": true` si detrás viene otro y `"sigue": true` si delante hay
+   otro. El primero no lleva `sigue`; el último no lleva `enlaza` y es el único que se despide.
+2. **La música no vuelve a empezar**: es una sola pista para todo el episodio, al mismo volumen, y el `desde` de cada capítulo es el segundo en que la dejó el
+   anterior (su `desde` más su `duracion`; si pasa del largo de la pista, se le resta).
+3. **El capítulo se corta pronto**: de 0,1 a 0,25 s después de la última palabra (`duracion`), como cualquier cambio de plano. Si el último plano necesita aire, el
+   aire va **antes** de la última frase. Y la voz del siguiente entra en sus primeros 0,3 s.
+4. **La imagen pasa como un corte más**: el último plano acaba en movimiento y el primero del siguiente ya empezado (la acción a medias, la cámara andando). Nada de
+   planos que se paran ni que arrancan de cero. Lo mejor es un enlace: la misma forma, el mismo gesto o el mismo objeto a los dos lados.
+5. **Se pega con la herramienta, y no pasa si se oye**: `python herramientas/unir.py <salida.mp4> videos/<ep>-1 videos/<ep>-2 …`. Copia la imagen sin
+   tocarla, da los tiempos de los capítulos y mide cada junta: si ahí hay más silencio que en los huecos normales del propio vídeo, sale con error. Además, se mira a 10 fotogramas por segundo de 0,5 s
+   antes a 0,5 s después de cada una.

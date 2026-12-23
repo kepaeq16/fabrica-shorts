@@ -8,6 +8,7 @@ Lee `<carpeta>/voz/voz.wav`, `<carpeta>/voz/palabras.json` y `<carpeta>/sonido.j
 el vídeo (todo es opcional; sin él, sale la voz sola):
 
     {"duracion": 58.4,                       // la del vídeo; si falta, la voz más 0,35 s de cola
+     "enlaza": true, "sigue": true,          // solo en capítulos que se pegan (formato/LARGO.md): nada se apaga al final / al principio
      "voz": {"nivelar": true},               // por defecto; false la deja como sale de voz.py
      "musica": {"archivo": "audio/musica.mp3", "desde": 12.0, "db": 0, "entrada": 0.2, "salida": 0.6},
      "efectos": [{"archivo": "audio/whoosh.mp3", "t": 3.21, "db": -4},
@@ -262,7 +263,8 @@ def mezcla(video: Path, ajuste: dict | None = None) -> dict:
             informe["avisos"].append(f"la música dura menos que el vídeo desde {desde} s: se repite")
         g = MUSICA_LUFS - _lufs(ruta) + float(mus.get("db") or 0) + ajuste.get("musica", 0.0)
         entradas += ["-stream_loop", "-1", "-ss", f"{desde:.3f}", "-i", str(ruta)]
-        fi, fo = float(mus.get("entrada") or 0.15), float(mus.get("salida") or 0.5)
+        fi = 0.01 if plan.get("sigue") else float(mus.get("entrada") or 0.15)
+        fo = 0.01 if plan.get("enlaza") else float(mus.get("salida") or 0.5)
         filtros.append(f"[{n}:a]aresample=48000,atrim=0:{dur:.3f},volume={g:.2f}dB,afade=t=in:d={fi},"
                        f"afade=t=out:st={max(0, dur - fo):.3f}:d={fo}[musc]")
         # la música se agacha cuando la voz habla (poco: va ya baja)
@@ -286,6 +288,8 @@ def mezcla(video: Path, ajuste: dict | None = None) -> dict:
             informe["avisos"].append(f"el ambiente {e['archivo']} no dura nada ({a:.2f} a {b:.2f} s)")
             continue
         largo, fi, fo = b - a, min(float(e.get("entrada") or 0.35), (b - a) / 2), min(float(e.get("salida") or 0.35), (b - a) / 2)
+        fi = 0.01 if plan.get("sigue") and a < 0.05 else fi        # un capítulo que se pega a otro no se apaga en la junta
+        fo = 0.01 if plan.get("enlaza") and b > dur - 0.05 else fo
         g = AMBIENTE_LUFS - _lufs(ruta) + float(e.get("db") or 0)
         entradas += ["-stream_loop", "-1", "-i", str(ruta)]
         filtros.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{largo:.3f},"
@@ -382,7 +386,7 @@ def mezcla(video: Path, ajuste: dict | None = None) -> dict:
         # donde tapan una palabra se agachan justo en ella (`afinar`), con el filo suave
         baja = "*".join(f"(1-{1 - 10 ** (-x / 20):.3f}*clip((t-{a - 0.05:.3f})/0.05,0,1)*clip(({b + 0.07:.3f}-t)/0.07,0,1))" for a, b, x in ajuste.get("baja", []))
         baja = f",volume='{baja}':eval=frame" if baja else ""
-        cierra = f",afade=t=out:st={dur - 0.2:.3f}:d=0.2" if afinar else ""
+        cierra = f",afade=t=out:st={dur - 0.2:.3f}:d=0.2" if afinar and not plan.get("enlaza") else ""
         filtros.append(f"[seco][mojado]amix=inputs=2:normalize=0:dropout_transition=0,apad=whole_dur={dur:.3f}{baja}{cierra}[efectos]")
         pistas.append("[efectos]")
     if llenos:                                              # lo que haría que se note hecho a máquina

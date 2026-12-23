@@ -390,7 +390,9 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
                        "**El guion está en `guion.txt`, aprobado por el dueño: no se reescribe.** Puedes añadirle las marcas `[pausa …]` (para que la imagen cuente) y corregir solo lo que el "
                        "`verificador` demuestre falso, con el menor cambio posible y diciéndolo en el INFORME. La parada para que comenten va solo donde el guion la tiene. "
                        "La voz: ronald, `--pps 2.2 --pausa-max 0.35` (esa medida cuenta las pausas: a su paso natural, sin acelerarlo). **El número vivo es EL AÑO** (`titulo: 'YEAR'`), arriba a la izquierda en todos los planos: corre "
-                       "al pasar de una época a otra y se para en la que se cuenta.",
+                       "al pasar de una época a otra y se para en la que se cuenta. **Que no se note por dónde se pega** (`formato/LARGO.md`, «Que no se note»): `sonido.json` con `\"enlaza\": true` "
+                       "si no es el último y `\"sigue\": true` si no es el primero, la música desde donde la dejó el anterior, y el corte de 0,1 a 0,25 s tras la última palabra, en movimiento. "
+                       "**Y nada se mete dentro de nada** (`formato/DETALLE.md` § 7 bis): la culata por fuera del hombro.",
                    "", "**La imagen**: el mundo de dibujo a pleno detalle (`formato/DETALLE.md`), más rico que el del short, con el mismo soldadito de siempre. "
                        + (f"Partes de la escena de `videos/{e['remaster']}/` (no lo toques): el modelo 3D de la Maxim ya está ahí. Este capítulo **pone la casa**: lo que hagas (la Maxim bien "
                           "acabada y sus piezas sueltas, Hiram Maxim de niño y de mayor, los soldados, el fondo ancho, los colores, la música) lo heredan los otros cuatro, así que déjalo en piezas "

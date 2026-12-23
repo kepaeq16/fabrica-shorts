@@ -67,6 +67,10 @@ Sin enfoque, lo miras todo. Tus hojas van en `videos/<nombre>/renders/critica-<e
 - **Cámara**: paradas completamente quietas, movimientos que marean, encuadres con el sujeto tapado por el subtítulo (la
   franja del 62 al 78 % de la altura) o pegado a un borde.
 - **Subtítulos**: que no digan lo que dice la voz, que se salgan, que tapen la cara de quien actúa.
+- **Cosas metidas en otras** (enfoques `imagen` y `tecnico`; `formato/DETALLE.md` § 7 bis): la culata dentro del hombro, la mano que cruza el objeto, una caja dentro de un
+  papel, un brazo dentro del cuerpo. Mira a tamaño completo un fotograma de **cada** plano en que alguien coge, apoya o lleva algo. Cada caso es un cambio con su segundo, y va antes
+  que los de gusto; si está en un primer plano, no puede salir así.
+- **Si es un capítulo que se pega a otros** (`"pase": "capitulo"`): el final y el principio, con `formato/LARGO.md`: nada se apaga, la imagen no espera parada, la música no vuelve a empezar.
 - **Fallos técnicos**: fotogramas negros, saltos, un objeto que aparece o desaparece sin motivo, texto ilegible en un cartel.
 - **Verdad**: una afirmación del guion que `investigacion.md` no respalda.
 

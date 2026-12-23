@@ -64,6 +64,8 @@ y su hoja en `V/fotos/hoja-<nombre de tanda>.jpg`. **Mira cada una**:
   cara que toca; el protagonista se distingue.
 - Nada importante en la franja de los subtítulos (del 62 al 78 % de la altura), ni pegado a un borde, ni tapado.
 - Color y luz del momento de la historia; el subtítulo se lee y no tapa una cara.
+- **Nada se mete dentro de nada** (`formato/DETALLE.md` § 7 bis; lo notó el dueño): por cada mano con un objeto, objeto contra un cuerpo (la culata, la mochila,
+  el sombrero) y objeto sobre una mesa, una foto de cerca y de lado, también en el peor instante del movimiento. Se tocan por fuera.
 - En la ráfaga de movimiento: la cámara va adonde tiene que ir y no atraviesa una pared ni a un personaje.
 
 Si las fotos dicen que un fichero que no es tuyo no carga, espera un momento y vuelve a pedirlas (su dueño lo está

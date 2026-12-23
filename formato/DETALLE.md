@@ -88,6 +88,21 @@ y `acciones` (`motor/API.md` § 17):
 8. Se mira en ráfaga, no en fotos sueltas: `fotos.py V --de 4.2 --a 5.4 --fps 12` de **cada** acción importante. Si entre dos
    fotos seguidas siempre hay la misma distancia, se desliza: está mal.
 
+### 7 bis. Nada atraviesa a nada (el dueño, 23-12-2026)
+
+Lo vio en el de la Maxim: la culata del rifle **dentro** del hombro del niño, cajas metidas en papeles. Son cosas que no se miran al montar y que canta
+en cuanto el plano se acerca. Dos cuerpos se **tocan** por la superficie; no se mezclan. Vale para todos los formatos, también los de personajes planos.
+
+1. **Lo que se apoya, se apoya por fuera.** La culata queda **delante** del hombro (la cara de atrás de la culata, a 0-1 cm de la tela), la mejilla al lado de la madera, no
+   dentro; la mano rodea el asa o la madera, no la cruza; el sombrero va encima del pelo; la mochila, detrás de la espalda. Se calcula con las medidas de las piezas (`THREE.Box3().setFromObject(pieza)`), no a ojo.
+2. **Lo que está sobre algo, está encima**: el papel, a 0,5-1 cm de la mesa y sin que nada le salga por en medio; las cajas apiladas, con su base en la tapa de la de debajo, y
+   entre dos cosas de una mesa, aire. Al llenar un plató (las cinco capas), cada cosa nueva se comprueba contra sus vecinas.
+3. **También en movimiento**: lo que retrocede, se agacha, gira o se lanza se mira en el peor instante (el retroceso a tope, el brazo doblado del todo), no solo al empezar.
+   Un brazo con la mano a menos de 0,35 m del pecho se mete en el cuerpo: se separa el codo o se aleja el objeto.
+4. **Se comprueba, plano a plano, antes de la previa**: por cada contacto (mano y objeto, objeto y cuerpo, objeto y mesa, persona y máquina) una foto de cerca a tamaño completo y
+   **desde el lado** (la del plano a veces lo tapa). En `planos.md`, columna `contactos`: qué toca a qué y «bien» o lo que se corrigió. Un contacto sin mirar no está hecho.
+5. Las únicas excepciones: lo que de verdad se hunde (pies en la nieve, un niño en las hojas) y lo que va dentro de otra cosa (la bala en la recámara).
+
 ## 8. El sonido: un sitio, no una lista de efectos
 
 La primera versión: 22 efectos de una docena de ficheros (la misma agua, tres veces), nada debajo, y el «clac» con la música encima.
