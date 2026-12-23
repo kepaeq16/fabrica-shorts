@@ -26,3 +26,15 @@ episodio entero se escribe cuando los shorts digan qué apuro gusta más.
   cuatro esquinas de cada foto.
 - En primera persona, `fov` de 50 a 60 (es el campo de arriba abajo): con 70, a lo ancho se deforma.
 - Los instrumentos (`medidor`, `termometro`…), a la derecha.
+
+## El episodio entero, por capítulos (desde el 23-12-2026)
+
+El guion de un episodio (5 a 6 min, unas 850 palabras, cinco capítulos) se escribe y **lo aprueba el dueño** antes de gastar nada:
+`formato/episodios/<nombre>.md`. Cada capítulo es un vídeo de la fábrica, de 40 a 100 s, y al final se pegan:
+
+```bash
+python fabrica.py remasteriza <short> <ep>-1 --capitulo 1 --episodio formato/episodios/<nombre>.md      # pone la casa: máquina, personajes, colores
+python fabrica.py remasteriza <ep>-1 <ep>-2 --capitulo 2 --episodio formato/episodios/<nombre>.md       # los demás salen del 1
+```
+
+El 1 se enseña al dueño antes de hacer los otros. Al pegarlos: misma sonoridad, sin negro entre medias, y la portada y los capítulos de YouTube aparte.
