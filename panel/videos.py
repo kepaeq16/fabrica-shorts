@@ -1049,6 +1049,7 @@ class Estados:
         archivos = {k: f"/api/videos/{nombre}/archivo/{k}" for k, ok in (
             ("voz", (v / "voz" / "voz.wav").is_file()), ("master", hitos[8]),
             ("previa", (v / "renders" / f"{nombre}.mp4").is_file() and not hitos[8]),
+            ("portada", (v / "renders" / "portada.jpg").is_file()),
             ("descripcion", (v / "renders" / "descripcion.txt").is_file())) if ok}
         hojas = sorted((v / "renders" / "hojas").glob("*.jpg")) if (v / "renders" / "hojas").is_dir() else []
         r.update({

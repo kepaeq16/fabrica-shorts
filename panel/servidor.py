@@ -363,6 +363,8 @@ class Panel(BaseHTTPRequestHandler):
             return self.fichero(r, "video/mp4", f"{n}.mp4" if descargar else None)
         if tipo == "descripcion":
             return self.fichero(v / "renders" / "descripcion.txt", "text/plain; charset=utf-8", f"{n}-descripcion.txt" if descargar else None)
+        if tipo == "portada":
+            return self.fichero(v / "renders" / "portada.jpg", "image/jpeg", f"{n}-portada.jpg" if descargar else None)
         if tipo == "foto":
             return self.fichero(ultima_foto(v), "image/jpeg")
         if tipo == "fotov":                                   # una foto concreta de las últimas (videos.fotos_recientes)

@@ -1276,6 +1276,7 @@ function pintaReproductor(d) {
   }
   // debajo: las descargas (cuando ya hay vídeo), qué son las fotos y las fuentes de la historia
   const pie = src ? `<div class="rep-acc"><a class="btn peq" href="${esc(src)}?descargar=1">${ico("descargar")}Descargar MP4</a>
+      ${d.archivos.portada ? `<a class="btn fant peq" href="${esc(d.archivos.portada)}?descargar=1" title="La miniatura para subir a YouTube">${ico("film")}Portada</a>` : ""}
       ${d.archivos.descripcion ? `<a class="btn fant peq" href="${esc(d.archivos.descripcion)}?descargar=1" title="Títulos, descripción y créditos">${ico("libro")}Descripción</a>` : ""}</div>`
     : fotos.length ? `<span class="rep-pie">${corr ? "Las últimas fotos que ha mirado de la escena" : "La escena, en fotos"}</span>` : "";
   const fuentes = (d.fuentes || []).length ? `<div class="rep-fuentes"><b>Fuentes</b><div class="fuentes">${d.fuentes.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" title="${esc(x.url)}">${ico("externo")}${esc(x.sitio)}</a>`).join("")}</div></div>` : "";
