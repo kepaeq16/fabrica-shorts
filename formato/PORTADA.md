@@ -1,24 +1,31 @@
 # La portada (la miniatura de YouTube)
 
-Todos los vídeos nuevos llevan la suya, en `renders/portada.jpg`. Los ya publicados se quedan como están (dueña, 23-12-2026).
+Todos los vídeos nuevos llevan la suya; los ya publicados se quedan como están (dueña, 23-12-2026). **Es una imagen diseñada aparte,
+no un fotograma del vídeo** (los fotogramas con letras encima no le gustan), y **se ve el primer medio segundo**: así vale de
+miniatura y, en el feed, de gancho. La voz arranca debajo desde el primer instante: ni silencio, ni vídeo más largo.
 
-**Para qué sirve.** En el feed de Shorts no se ve: allí hace de portada el primer fotograma, y ese es trabajo del arranque. La
-portada se ve en la página del canal, en las búsquedas y en las listas. Sin ella, YouTube coge un fotograma cualquiera con una palabra suelta del
-subtítulo encima («Just», «chamber.»). En un vídeo largo sí decide si alguien entra.
+## Lo que hace la fábrica en la puerta 8
 
-**Cómo se hace** (sin gastar nada, con el máster ya hecho):
+La fábrica no tiene generador de imágenes: deja escrito el encargo en `renders/portada.txt`, en inglés, con dos propuestas distintas.
+Cada una lleva la escena y las palabras exactas. Quien publica genera la imagen (9:16, 2k), elige y la pega:
 
 ```bash
-python herramientas/portada.py V --hoja                       # los fotogramas con su segundo: míralos y elige
-python herramientas/portada.py V --at 3.8 --texto "WON'T OPEN" --resalta OPEN --zoom 1.3 --y 0.62 --lugar abajo
+python herramientas/portada.py V --pega imagen.jpg        # deja renders/<vídeo>-portada.mp4 y renders/portada.jpg
 ```
 
-Después **mira `renders/portada.jpg`** y corrige hasta que cumpla todo esto:
+El máster no se cambia: el que se sube es el de `-portada`.
 
-1. **Un momento sin subtítulo** (una pausa de la voz) y sin tapar: ni palabra, ni rótulo, ni marcador cortado a medias. Lo que sobra
-   arriba se deja fuera con `--zoom` y `--y`. Las tarjetas A/B/C enteras sí valen.
-2. **El peligro o la duda, nunca la respuesta.** El soldado atascado, no el soldado a salvo.
-3. **Una cara o una máquina grande**, reconocible a un dedo de ancho. La cara no la tapa el texto: casi siempre `--lugar abajo`.
-4. **De dos a cuatro palabras**, en el idioma del vídeo, que no repitan el título: `WON'T OPEN`, `HOW DEEP?`, `OUTRUN IT?`. Una de ellas en
-   amarillo (`--resalta`).
-5. **Verdad**: sale del propio vídeo y no promete nada que no pase en él.
+## Cómo se pide
+
+> Viral YouTube thumbnail, vertical 9:16, glossy high-end 3D animated movie style, extremely bold and simple composition. **[una
+> sola cosa enorme: una cara aterrada de cerca, o la máquina en el peor momento]**. **[una luz y dos colores que chocan]**. Gigantic heavy
+> condensed capitals in the upper third, bright yellow with thick black outline, slight tilt: "**[PALABRA]**". Very high contrast,
+> saturated, uncluttered. No other text, no logos, no watermark, no border.
+
+1. **Una o dos palabras**, tres como mucho, que no repitan la primera frase de la voz: `TRAPPED`, `HOW?!`, `FASTER!`, `PICK ONE`.
+2. **Una cara con miedo o rabia**, de cerca, siempre que haya alguien. Con dos cosas que se comparan, el dato que choca sobre cada una
+   (`220 LB` hundido, `4,450 LB` encima de la nieve).
+3. **El peligro o la duda, nunca la respuesta.** Si la gracia es que correr no sirve, la portada grita `FASTER!`.
+4. **Verdad**: la misma máquina, la misma ropa y la misma situación que el vídeo, y nada que no pase en él. Los números, los del vídeo.
+5. Sin sangre, sin muertos, sin personas reales, sin marcas y sin nada del canal de referencia.
+6. Antes de pegarla se mira: letras bien escritas, manos y máquina en su sitio, y que se entienda del tamaño de un sello.

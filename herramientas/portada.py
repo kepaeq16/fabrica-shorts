@@ -1,13 +1,15 @@
-"""La portada de un vídeo: un fotograma del máster, encuadrado de cerca, con dos a cuatro palabras grandes. La que se sube a
-YouTube como miniatura (la dueña la quiere en todos los vídeos nuevos, 23-12-2026; los ya publicados no se tocan).
+"""La portada de un vídeo: una imagen diseñada aparte, no un fotograma (la dueña, 23-12-2026), que se ve el primer medio segundo.
 
-    python portada.py <vídeo o .mp4> --hoja                      fotogramas con su segundo, para elegir (portada-hoja.jpg)
+    python portada.py <vídeo o .mp4> --pega imagen.jpg [--segundos 0.5] [-o fichero.mp4]
+        Pone la imagen encima del primer medio segundo. El sonido no se toca: la voz arranca debajo, así que ni se alarga ni
+        se descuadra. Deja `renders/<vídeo>-portada.mp4` y `renders/portada.jpg` (1080x1920, para subirla además como miniatura).
+
+    python portada.py <vídeo o .mp4> --hoja                      fotogramas con su segundo (portada-hoja.jpg)
     python portada.py <vídeo o .mp4> --at 4.0 --texto "WON'T OPEN" [--zoom 1.35] [--x 0.5] [--y 0.6] [--lugar arriba|abajo]
                       [--resalta OPEN] [--color FFD23F] [-o fichero.jpg]
+        El apaño sin imagen diseñada: un fotograma con dos a cuatro palabras. A la dueña no le gustan: solo si lo pide.
 
-Deja `renders/portada.jpg` (1080x1920; en un vídeo horizontal, 1920x1080). `--x` y `--y` son el centro del encuadre en el
-fotograma entero (0 a 1). En el feed de Shorts la portada no se ve: sirve en la página del canal, en búsquedas y en las listas.
-Reglas: `formato/PORTADA.md`. Solo usa ffmpeg (sin tarjeta y sin gastar nada).
+Reglas y cómo se pide la imagen: `formato/PORTADA.md`. Solo usa ffmpeg (sin tarjeta y sin gastar nada).
 """
 from __future__ import annotations
 
@@ -92,6 +94,18 @@ def portada(video: Path, destino: Path, at: float, texto: str, zoom: float, x: f
         destino.with_suffix(".tmp.jpg").replace(destino)
 
 
+def pega(video: Path, imagen: Path, destino: Path, segundos: float) -> None:
+    """La imagen encima de los primeros `segundos`. La imagen del vídeo se codifica casi sin pérdida; el sonido se copia tal cual."""
+    w, h, _ = _medidas(video)
+    if not 0.2 <= segundos <= 1:
+        sys.exit("--segundos va de 0.2 a 1: más es un vídeo parado, y ahí se van")
+    ajusta = f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}"
+    _ff("-i", str(video), "-i", str(imagen), "-filter_complex",
+        f"[1:v]{ajusta},setsar=1[p];[0:v][p]overlay=0:0:enable='lt(t,{segundos - 0.001:.3f})',format=yuv420p[v]", "-map", "[v]", "-map", "0:a?",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "14", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+        "-c:a", "copy", "-movflags", "+faststart", str(destino))
+
+
 def hoja(video: Path, destino: Path) -> None:
     w, h, dur = _medidas(video)
     paso = max(0.5, dur / 72)
@@ -106,6 +120,8 @@ def main() -> int:
     a = argparse.ArgumentParser(description="La portada de un vídeo")
     a.add_argument("video")
     a.add_argument("--hoja", action="store_true")
+    a.add_argument("--pega", metavar="IMAGEN")
+    a.add_argument("--segundos", type=float, default=0.5)
     a.add_argument("--at", type=float)
     a.add_argument("--texto")
     a.add_argument("--zoom", type=float, default=1.35)
@@ -117,7 +133,16 @@ def main() -> int:
     a.add_argument("-o", dest="salida")
     o = a.parse_args()
     video, carpeta = _master(Path(o.video))
-    if o.hoja:
+    if o.pega:
+        imagen = Path(o.pega)
+        if not imagen.is_file():
+            a.error(f"no está la imagen {imagen}")
+        d = Path(o.salida) if o.salida else carpeta / f"{video.stem}-portada.mp4"
+        pega(video, imagen, d, o.segundos)
+        w, h, _ = _medidas(video)
+        _ff("-i", str(imagen), "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}", "-frames:v", "1", "-q:v", "3",
+            str(d.with_name("portada.jpg") if not o.salida else d.with_suffix(".jpg")))
+    elif o.hoja:
         d = Path(o.salida) if o.salida else carpeta / "portada-hoja.jpg"
         hoja(video, d)
     else:

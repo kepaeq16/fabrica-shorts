@@ -368,20 +368,18 @@ python herramientas/hoja.py V/renders/<nombre>.mp4 --fps 2 -o V/renders/hojas
 **No pasa si**: el render falla (lee el final de `V/renders/manos-previa/manos.log`: si es de la escena, se corrige; si es
 de la máquina, se pide otra vez, una vez), o la última crítica de algún enfoque sigue en `rehacer`.
 
-## Puerta 8 · El máster (deja `V/renders/<nombre>.mp4`, `V/renders/portada.jpg`, `V/renders/descripcion.txt` y `V/INFORME.md`)
+## Puerta 8 · El máster (deja `V/renders/<nombre>.mp4`, `V/renders/portada.txt`, `V/renders/descripcion.txt` y `V/INFORME.md`)
 
 ```bash
 python herramientas/manos.py render V                # el render final (primer plano, timeout 2400000)
 python herramientas/mezcla.py V                      # la mezcla y el máster, y los créditos en renders/descripcion.txt
 python herramientas/hoja.py qa V/renders/<nombre>.mp4     # el control de calidad: tiene que pasar
 python herramientas/hoja.py V/renders/<nombre>.mp4 --fps 2 -o V/renders/hojas
-python herramientas/portada.py V --hoja               # los fotogramas, para elegir la portada
-python herramientas/portada.py V --at <s> --texto "…" --resalta … --lugar abajo    # y la portada
 python herramientas/manos.py limpiar                 # ninguna máquina se queda viva
 ```
 
-**La portada** (`formato/PORTADA.md`): un momento sin subtítulo, el peligro y no la respuesta, de dos a cuatro palabras. Ábrela y
-mírala antes de darla por buena.
+**La portada** (`formato/PORTADA.md`) es una imagen diseñada aparte, no un fotograma: escribe en `V/renders/portada.txt` dos encargos de
+imagen distintos, en inglés, con la escena y sus palabras exactas. La imagen se genera y se pega después, fuera de la fábrica.
 
 Mira las hojas del máster una última vez. Completa `V/renders/descripcion.txt`: arriba, tres títulos posibles (menos de 60
 caracteres, sin cebo falso) y una descripción de dos líneas en el idioma del vídeo; debajo, los créditos que puso la mezcla.
