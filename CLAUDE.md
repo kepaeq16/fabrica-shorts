@@ -10,6 +10,7 @@ enlace o solo un nicho. El cerebro corre aquí (y cabrá en una VPS sin tarjeta)
 | Lo que hace que el formato funcione: guion, imagen, sonido, y la lista de comprobación | `formato/BIBLIA.md` (la historia con un giro, el de siempre) |
 | El segundo formato: cómo funciona una máquina (el nicho militar, en inglés); el `formato` del encargo dice cuál vale | `formato/COMO-FUNCIONA.md` |
 | El tercer formato: ¿qué pasaría si…? (un apuro, una escalera de pruebas o una apuesta A/B/C, con un número vivo) | `formato/QUE-PASARIA.md` |
+| La parada para que comenten (todos) y el vídeo en bucle (uno de cada tres; `bucle` en el encargo) | `formato/COMENTARIOS.md` |
 | La portada de cada vídeo nuevo (`python herramientas/portada.py`) | `formato/PORTADA.md` |
 | El vídeo largo en horizontal, en pruebas (`python fabrica.py remasteriza <vídeo> <nuevo> --horizontal`, una muestra de 60 a 90 s) | `formato/LARGO.md` |
 | Los planos de la máquina en Blender (bosque, oruga, rayos X), el soldadito y cómo se renderizan en una máquina alquilada | `formato/BLENDER.md`, `blender/` (`python blender/lanzar.py`) |

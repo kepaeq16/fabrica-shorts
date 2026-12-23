@@ -76,9 +76,10 @@ De 4 a 9 palabras y **a la vez** que se ve el peligro ya empezado. Moldes (elige
   en un corte**: el número baja hasta casi nada delante de ti (83, 40, 12, 3 pies), a cámara lenta, y pasa rozando; saltar de 83 a «SAFE!» se
   lo salta. (2) **La última frase contesta a la primera**, con las mismas palabras y la vuelta que nadie esperaba («So no, a tank can't outrun an
   avalanche. But it can shoot first.»), y **lo último que pasa en pantalla acaba de pasar**: la nieve llega abajo, el polvo se posa.
-- **No se corta al principio para hacer bucle.** Vale que el último plano recuerde al primero (el mismo tanque, el mismo sitio), pero ya
+- **La parada para que comenten** va antes de la salida, y **uno de cada tres vídeos va en bucle**: `COMENTARIOS.md`. En los demás **no se corta
+  al principio**. Vale que el último plano recuerde al primero (el mismo tanque, el mismo sitio), pero ya
   resuelto: si el número vuelve a correr, parece que falta un trozo.
-- Nada de «sígueme». En la `apuesta` cabe una pregunta corta al final, solo si va con el rótulo y no alarga.
+- Nada de «sígueme».
 
 ### 3.4 Cómo se escribe: como quien te lo cuenta
 
@@ -122,7 +123,7 @@ Lo que falló en diciembre: se preguntaba **lo que sabes**, no se veía nada mie
 1. **Los tres se ven desde el primer segundo** y son tan distintos que cualquiera se moja sin saber nada (un hombre, un camión, un
    tanque). Nada de tres tanques parecidos.
 2. **La respuesta no se dice: pasa.** Cada opción se prueba, del que más gente elegiría al que menos, y el ganador va el último.
-3. **No se para el vídeo a esperar.** La cuenta para elegir es de 1,5 s como mucho, y en ella el primero ya está arrancando.
+3. **La única parada es la de los comentarios** (`COMENTARIOS.md` § 1): «A, B or C? Comment your pick», 2 s, con los tres delante. No hay otra espera.
 4. `hud` `opciones` arriba en todos los planos (`t` = cuándo se resuelve cada una; `ahora` = la que se prueba). Con `opciones` no
    va el `vivo` grande arriba: el número va pegado al concursante (`contador` con `en`).
 5. **La mayoría tiene que fallar.** Si el ganador es el evidente, no hay vídeo: se busca otra terna.
@@ -142,7 +143,8 @@ persona, tu respiración y todo lo de fuera sordo (`filtro`); **silencio de verd
 - [ ] `apuro`: de 3 a 6 planos en primera persona. `escalera` y `apuesta`: el mismo encuadre en cada prueba.
 - [ ] La física tiene su cuenta y dos fuentes; en la descripción se dice qué se inventa (la situación) y qué se simplifica.
 - [ ] Nadie muere en pantalla; nada que se pueda imitar en casa ni que enseñe a hacer daño.
-- [ ] Hay conclusión de 6 a 9 s: alivio, la idea en una frase y el dato de verdad; el último plano aguanta 1 s y la música termina.
+- [ ] La parada está en su sitio, dura de 2 a 3 s y se contesta con una letra o tres palabras.
+- [ ] Hay conclusión de 6 a 9 s: alivio, la idea en una frase y el dato de verdad; el último plano aguanta 1 s y la música termina (si va en bucle, enlaza).
 - [ ] Dura de 38 a 50 s.
 - [ ] La descripción acaba en «3D animated simulation made with AI. Not real footage. Synthetic narration.»
 

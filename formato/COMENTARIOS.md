@@ -1,0 +1,43 @@
+# Que comenten, y el vídeo en bucle
+
+Vale para **todos los formatos** (el dueño, 23-12-2026: los vídeos tenían cero comentarios). Donde choque con la biblia del formato en
+estas dos cosas, manda este documento. En un vídeo horizontal, solo el § 1.
+
+## 1. La parada (todos los vídeos)
+
+**Un momento, uno solo, en que el vídeo se para y le pregunta a quien mira qué haría él.** Va **justo antes de la salida**: el peligro en
+lo más alto, el instinto ya ha fallado y la respuesta aún no se ha dicho. Así comentar es jugársela, no hacer un favor.
+
+1. **Dónde**: entre el 30 % y el 55 % del vídeo. Nunca en los 6 primeros segundos ni en la conclusión. En una apuesta A/B/C va antes: con
+   los tres delante, después de la primera frase (segundo 3 a 5), porque ahí se elige.
+2. **Qué dice la voz**: de 5 a 12 palabras, en el tono del vídeo y en su idioma, con las dos cosas: la pregunta y el sitio. «What would you do? Comment before
+   I show you.» / «A, B or C? Comment your pick.» / «¿Tú qué harías? Dilo en los comentarios.» Cada vídeo, su frase: no la misma siempre. Nada de «like», «sígueme» ni «ayuda al canal».
+3. **Que se conteste con una letra o tres palabras.** Dos o tres salidas creíbles en pantalla (A y B, o A, B y C), y que la buena no
+   sea la evidente. Si las salidas no caben en 14 letras cada una, se deja la pregunta sola.
+4. **Cómo se ve**: la acción **se congela** (el tiempo del plano casi a cero: el agua en el aire, la cara de susto), un paso de cámara
+   muy lento hacia la cara, el fondo un punto más oscuro y, en grande, la pregunta y las tarjetas (`hud` `opciones`, o rótulos). El número vivo se queda quieto y late.
+   Una flecha o un bocadillo de comentario pequeño, dibujado; nada que imite los botones de la aplicación.
+5. **Cómo suena**: el ruido se corta de golpe y queda un latido o un tictac. Al volver, golpe y todo otra vez a la vez.
+6. **Cuánto**: de 2 a 3 s contando la frase, y se arranca otra vez en cuanto acaba. Es lo único del vídeo que puede estar parado.
+7. **La vuelta responde a quien comentó**: la frase siguiente recoge una de las salidas («If you said push harder, you're still
+   stuck.»). No se inventa lo que dice «la mayoría».
+8. No se cuenta en el tope de palabras de la biblia, pero sí en el de segundos: si no cabe, se quita de otro sitio.
+
+En `renders/descripcion.txt`, la pregunta de la descripción es **la misma** que la de la parada. Y en `renders/comentario.txt`, el comentario que se
+deja fijado al publicar: la pregunta y las opciones, en una línea.
+
+## 2. El bucle (uno de cada tres: `"bucle": true` en el encargo)
+
+**La última frase se termina con la primera.** El vídeo vuelve a empezar y durante un segundo nadie sabe que ya lo ha visto.
+
+1. **Se hace con la voz**, porque el primer medio segundo lo tapa la portada (`PORTADA.md`). La última frase queda abierta y la primera la cierra: «…so
+   remember that lever, because» → «your submarine is sinking.» Se escriben juntas y se leen seguidas, dos vueltas, en alto.
+2. **Primero se remata y luego se enlaza.** El remate, el alivio y el dato de verdad van enteros, como en cualquier vídeo; el enlace es
+   solo la última frase, de 4 a 10 palabras. Un bucle que se come el final no vale: antes sin bucle.
+3. **La imagen vuelve al sitio del primer plano** en el último segundo y medio: el mismo encuadre o el mismo movimiento de cámara, de camino
+   al primer fotograma. El número vivo ya no está, o vuelve a su valor de salida.
+4. **El sonido no se despide**: nada de acorde final ni de silencio. La música sigue viva hasta el último fotograma y el ambiente del final es el del
+   principio. El vídeo acaba de 0,05 a 0,15 s después de la última palabra (`duracion` en `sonido.json`).
+5. Aquí no valen «el último plano aguanta 1 s» ni «la música termina».
+6. Se comprueba pegando los 4 últimos segundos con los 4 primeros y escuchándolo: si se nota el salto, se corrige.
+7. Si la historia no lo pide y el enlace suena forzado, se quita, se pone `"bucle": false` en el encargo y se dice en el `INFORME.md`.

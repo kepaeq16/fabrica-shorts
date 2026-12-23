@@ -28,6 +28,8 @@ Sin enfoque, lo miras todo. Tus hojas van en `videos/<nombre>/renders/critica-<e
    `formato/COMO-FUNCIONA.md`, sobre todo § 3, § 5, § 7 y la lista del § 9, y entonces no se pide burla ni personajes que se
    rían: lo que manda es que la máquina se reconozca y cada paso del mecanismo se vea; con `que-pasaria`, `formato/QUE-PASARIA.md` entera y la lista de su § 7: manda que el apuro se entienda sin sonido, que el número esté siempre y que el instinto falle en pantalla) y, si existe
    `formato/referencias/` (no viene en el repositorio), dos o tres de sus hojas. No se copia nada: se compara calidad y ritmo.
+   En todos, además, `formato/COMENTARIOS.md`: la parada (una, antes de la respuesta, de 2 a 3 s, que se conteste con una letra) no se pide
+   que se quite; y con `"bucle": true`, la última frase se termina con la primera y se remata antes de enlazar.
 2. **El guion**: `videos/<nombre>/guion.txt` y `videos/<nombre>/voz/voz.json`. Cuenta las palabras, mira la duración, y
    léelo como lo oiría alguien que no sabe nada: ¿la primera frase engancha sola?, ¿hay burla, pregunta, mecanismo con su
    comparación y remate?, ¿acaba en la última palabra?

@@ -113,6 +113,20 @@ def _slug(texto: str) -> str:
 
 # --- nuevo ---
 
+def toca_bucle(carpeta: Path | None = None) -> bool:
+    """Uno de cada tres vídeos acaba enlazando con su principio (el dueño, 23-12-2026; formato/COMENTARIOS.md § 2): toca si ninguno de
+    los dos últimos encargos lo lleva. Los de antes de la regla, los horizontales y las versiones de otro no cuentan."""
+    hechos = []
+    for f in (carpeta or VIDEOS).glob("*/encargo.json"):
+        try:
+            e = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if "bucle" in e and not e.get("remaster") and e.get("orientacion") != "horizontal":
+            hechos.append((str(e.get("creado") or ""), f.stat().st_mtime, bool(e["bucle"])))
+    return not any(b for _, _, b in sorted(hechos)[-2:])
+
+
 def nuevo() -> int:
     nombre = _slug(sys.argv[2])
     idioma = _arg("--idioma")
@@ -147,6 +161,7 @@ def nuevo() -> int:
                # el detalle alto (formato/DETALLE.md): escenas llenas, materiales con desgaste, más movimiento
                "detalle": "--detalle" in sys.argv,
                "orientacion": "horizontal" if "--horizontal" in sys.argv else "vertical",
+               "bucle": "--horizontal" not in sys.argv and "--sin-bucle" not in sys.argv and ("--bucle" in sys.argv or toca_bucle()),
                "creado": datetime.now().strftime("%Y-%m-%d %H:%M")}
     if encargo["modelo"] not in MODELOS:
         sys.exit(f"--modelo: {', '.join(MODELOS)}")
@@ -322,6 +337,11 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
         "su `timeout` (hasta 50 minutos). **No termines tu turno «a la espera» de nada**: cuando dejas de llamar herramientas la "
         "sesión se cierra, y lo que quedara en marcha se pierde. Tu turno acaba cuando la puerta que te toca está pasada.",
     ]
+    if e.get("pase") not in ("vida",):
+        lineas += ["", "**Que comenten**: el vídeo lleva la parada de `formato/COMENTARIOS.md` § 1 (léelo antes del guion; en esto manda sobre la biblia). "
+                       + ("**Y va en bucle**: la última frase se termina con la primera (§ 2). Primero se remata, luego se enlaza."
+                          if e.get("bucle") else "Este no va en bucle: tiene su final de siempre.")
+                       + " Díselo al `sonidista`, a los montadores de esos planos y a los críticos."]
     if e.get("arranques"):
         lineas += ["", f"**Este vídeo prueba {e['arranques']} arranques** antes de locutar nada: haz la puerta 2 bis de la skill y no "
                        "pases a la voz sin haberla pasado."]
