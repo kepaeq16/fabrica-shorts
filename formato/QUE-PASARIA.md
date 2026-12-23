@@ -56,7 +56,7 @@ De 4 a 9 palabras y **a la vez** que se ve el peligro ya empezado. Moldes (elige
   pantalla, no por lo que sabe quien mira («Can you guess which tank…» fue el 52,5 %).
 - *La apuesta*: «Only one of these gets across.»
 
-### 3.3 La estructura (38 a 44 s; tope 46)
+### 3.3 La estructura (40 a 48 s; tope 50)
 
 | Tramo | Segundos | `apuro` | `escalera` y `apuesta` |
 |---|---|---|---|
@@ -72,18 +72,29 @@ De 4 a 9 palabras y **a la vez** que se ve el peligro ya empezado. Moldes (elige
   la cara cambia; (2) **la idea en una frase** que contesta a la primera del vídeo y que alguien repetiría en voz alta («The way out was
   to let the water in.»); (3) **el dato de verdad** que lo remata, dicho sin prisa. El último plano es un plano de final (abierto, quieto o
   alejándose), aguanta 1 s largo después de la última palabra y la música **termina** ahí. Nada nuevo que explicar en este tramo.
+- **El remate se ve entero** (el dueño, 23-12-2026, con la avalancha: «we are missing the payoff»). Dos cosas: (1) **el momento de la verdad no va
+  en un corte**: el número baja hasta casi nada delante de ti (83, 40, 12, 3 pies), a cámara lenta, y pasa rozando; saltar de 83 a «SAFE!» se
+  lo salta. (2) **La última frase contesta a la primera**, con las mismas palabras y la vuelta que nadie esperaba («So no, a tank can't outrun an
+  avalanche. But it can shoot first.»), y **lo último que pasa en pantalla acaba de pasar**: la nieve llega abajo, el polvo se posa.
 - **No se corta al principio para hacer bucle.** Vale que el último plano recuerde al primero (el mismo tanque, el mismo sitio), pero ya
   resuelto: si el número vuelve a correr, parece que falta un trozo.
 - Nada de «sígueme». En la `apuesta` cabe una pregunta corta al final, solo si va con el rótulo y no alarga.
 
-### 3.4 Cómo se escribe: pocas palabras
+### 3.4 Cómo se escribe: como quien te lo cuenta
 
-- **De 60 a 95 palabras** (contadas con `wc -w`, sin las marcas de pausa). Frases de 2 a 8. La imagen cuenta; la voz remata.
-- **Silencios a propósito**: de 3 a 6 marcas `[pausa 0.8]` a `[pausa 2]` en `guion.txt`, en su sitio: después de un golpe, mientras
+- **De 90 a 120 palabras** (contadas con `wc -w`, sin las marcas de pausa). La imagen cuenta y la voz le da la gracia: el porqué, la
+  ironía, lo que el de la pantalla no sabe.
+- **Nada de telegrama** (el dueño, 23-12-2026, con el hielo: «the voice over is too simple»). «The ice bends. It holds. Next, a tank. It cracks. It
+  holds.» no lo diría nadie. Se escribe **de corrido**: frases de 8 a 18 palabras unidas por «but», «so», «because», «which», y **una corta de
+  golpe cada tres o cuatro**, que por eso pega. Nunca más de dos cortas seguidas (en el `apuro`, tres, y solo en el peor momento).
+- **Cada tramo tiene un detalle que solo sabe quien lo ha estudiado** (por qué tiraban caballos, qué oye el conductor) y una frase con
+  intención: una duda, una broma seca, un aviso («Here's what he doesn't know»). La voz tiene opinión.
+- Léelo en alto antes de locutar: si suena a lista de rótulos, se reescribe.
+- **Silencios a propósito**: de 3 a 5 marcas `[pausa 0.6]` a `[pausa 2]` en `guion.txt`, en su sitio: después de un golpe, mientras
   el número baja, antes del resultado. En una pausa **siempre pasa algo grande en pantalla**: si no, sobra.
 - La voz no lee el número que se ve: dice lo que significa.
 - Segunda persona y presente en el `apuro`: «You push. Nothing.» Las cifras del guion, en letra.
-- Se locuta con `python herramientas/voz.py V --idioma en --pps 2.9 --pausa-max 0.3`. Vale un ritmo medio bajo (1,4 a 2,4 palabras
+- Se locuta con `python herramientas/voz.py V --idioma en --pps 2.9 --pausa-max 0.3`. Vale un ritmo medio bajo (2 a 2,7 palabras
   por segundo contando las pausas): lo que no vale es un hueco sin acción.
 
 ## 4. La imagen
@@ -126,12 +137,13 @@ persona, tu respiración y todo lo de fuera sordo (`filtro`); **silencio de verd
 - [ ] Alguien que no sabe nada de tanques entiende el apuro en el primer segundo, con el sonido quitado.
 - [ ] El número está en todos los planos, cambia por algo que se ve y no miente con el tiempo (`pie`).
 - [ ] El instinto falla en pantalla y se entiende por qué, con una cifra.
-- [ ] De 60 a 95 palabras, de 3 a 6 pausas y en ninguna se queda la imagen quieta.
+- [ ] La última frase contesta a la primera, y el momento de la verdad se ve entero, sin corte.
+- [ ] De 90 a 120 palabras que suenan a alguien contándolo (leído en alto), de 3 a 5 pausas y en ninguna se queda la imagen quieta.
 - [ ] `apuro`: de 3 a 6 planos en primera persona. `escalera` y `apuesta`: el mismo encuadre en cada prueba.
 - [ ] La física tiene su cuenta y dos fuentes; en la descripción se dice qué se inventa (la situación) y qué se simplifica.
 - [ ] Nadie muere en pantalla; nada que se pueda imitar en casa ni que enseñe a hacer daño.
 - [ ] Hay conclusión de 6 a 9 s: alivio, la idea en una frase y el dato de verdad; el último plano aguanta 1 s y la música termina.
-- [ ] Dura de 36 a 46 s.
+- [ ] Dura de 38 a 50 s.
 - [ ] La descripción acaba en «3D animated simulation made with AI. Not real footage. Synthetic narration.»
 
 **Metas a las 48 horas**: 70 % o más en «Se quedaron viendo» y 80 % o más de «Porcentaje medio visto» (con más segundos cuesta más: si la curva cae al empezar la conclusión, se acorta ella, no el resto).

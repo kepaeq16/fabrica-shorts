@@ -88,11 +88,11 @@ cambios, que mandan (`formato/QUE-PASARIA.md`):
 
 - **Puerta 1**: los cuatro requisitos de su § 3.1 y la `forma` (`apuro`, `escalera` o `apuesta`). `investigacion.md` lleva **la cuenta
   entera** de cada cifra (fórmula, datos, resultado, fuente de cada dato) y qué número va a estar en pantalla, de cuánto a cuánto.
-- **Puerta 2**: la tabla de su § 3.3, **con su conclusión entera** (alivio, la idea en una frase, el dato de verdad). **De 60 a 95 palabras** y de 3 a 6 marcas `[pausa X]` (no cuentan como palabras).
+- **Puerta 2**: la tabla de su § 3.3, **con su conclusión entera** (alivio, la idea en una frase, el dato de verdad). **De 90 a 120 palabras**, de corrido (su § 3.4: nada de telegrama), y de 3 a 5 marcas `[pausa X]` (no cuentan como palabras).
 - **Puerta 2 bis**: entre los arranques, al menos uno con el número `vivo` desde el fotograma 0 y otro sin él; y, en el `apuro`, al
   menos uno desde tus ojos (`manos_yo`) y otro desde el corte lateral.
-- **Puerta 3**: `voz.py V --idioma en --pps 2.9 --pausa-max 0.3`. **No pasa si** no dura entre 36 y 46 s; el ritmo medio puede bajar
-  hasta 1,4 palabras por segundo.
+- **Puerta 3**: `voz.py V --idioma en --pps 2.9 --pausa-max 0.3`. **No pasa si** no dura entre 38 y 50 s; el ritmo medio puede bajar
+  hasta 2 palabras por segundo.
 - **Puerta 4**: en `planos.md`, dos columnas más: **el número** (cuánto vale al entrar y al salir del plano) y **quién mira** (corte, ojos,
   fuera). De 12 a 18 planos. Las pausas son planos: di qué pasa en cada una.
 - **Puerta 5**: el § 18 de `motor/API.md` (`vivo`, `opciones`, `manos_yo` y las acciones nuevas de `soldado`).

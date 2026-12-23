@@ -37,7 +37,7 @@ enlace o solo un nicho. El cerebro corre aquí (y cabrá en una VPS sin tarjeta)
   repaso` cada 5 minutos, que destruye lo que se ha quedado sin dueño).
 - **Aquí el intérprete es `python`** (en Windows `python3` no ejecuta nada), y las órdenes se lanzan desde la raíz de la fábrica.
 - La música y los efectos piden atribución: va en la descripción (`renders/descripcion.txt`), nunca en el vídeo.
-- **Ningún vídeo llega a 60 s** (tope de 59,5 s en su `encargo.json`; 40 s en «como-funciona» y 46 en «que-pasaria»; los horizontales de `formato/LARGO.md`, aparte), para poder publicarse en todas las plataformas. Lo
+- **Ningún vídeo llega a 60 s** (tope de 59,5 s en su `encargo.json`; 40 s en «como-funciona» y 50 en «que-pasaria»; los horizontales de `formato/LARGO.md`, aparte), para poder publicarse en todas las plataformas. Lo
   hacen cumplir la voz (`voz.py`), la mezcla y el control de calidad.
 - **Los modelos, a elegir por vídeo** en el panel: Opus 5.6 (por defecto: rinde más con el mismo plan; Opus 5.5 sigue para comparar) y Fable 5.2 (la
   mejor calidad medida). El modelo va en el `encargo.json` (`fabrica.py nuevo --modelo`) y el vídeo entero se
