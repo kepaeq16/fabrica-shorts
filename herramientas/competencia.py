@@ -6,7 +6,7 @@ La regla es del dueño (25-12-2026): si la idea ya la tienen cinco shorts virale
 miles de visitas, adelante. Viral: `VIRAL` visitas o más. La usa el generador de ideas del panel (`panel/ideas.py`), que en ese caso
 tira la idea y busca otra, y la puerta 1 de la skill cuando el tema lo elige el agente.
 
-Cómo mira: tres o cuatro búsquedas en el idioma del vídeo, solo shorts, en las páginas públicas de YouTube (`panel/temas.py`), y Claude dice
+Cómo mira: seis búsquedas en el idioma del vídeo, casi todas sin el nombre (los virales no lo dicen), solo shorts, en las páginas públicas de YouTube (`panel/temas.py`), y Claude dice
 cuáles de los virales son **el mismo vídeo** (el mismo caso, el mismo truco o la misma pregunta con la misma respuesta), no solo el mismo
 tema: otro ataque de oso no es el mismo caso. Lo que no puede ver: los shorts que YouTube no enseña en esas búsquedas.
 """
@@ -25,7 +25,8 @@ import temas  # noqa: E402
 
 VIRAL = 500_000
 SATURADA = 5
-FILTROS = ("EgIQCQ%253D%253D", "")                 # solo shorts, y la búsqueda normal (donde salen los shorts más vistos)
+FILTROS = ("EgIQCQ%253D%253D", "EgQIBRAJ", "")     # solo shorts, los de este año, y la búsqueda normal: cada una enseña otros
+BUSQUEDAS = 6
 
 
 def _busca(consulta: str) -> list[dict]:
@@ -46,14 +47,15 @@ def _json(texto: str):
 
 def mira(idea: str, consultas: list[str], pregunta) -> dict | None:
     """{virales, saturada, mirados, mayor, ejemplos} o None si no se ha podido mirar. `pregunta(texto) -> texto` es la llamada a Claude."""
-    consultas = [c.strip()[:90] for c in consultas if c and c.strip()][:4]
+    consultas = [c.strip()[:90] for c in consultas if c and c.strip()][:BUSQUEDAS]
     if not consultas:
         d = _json(pregunta(f"""A short video idea:
 {idea[:900]}
 
-Write the 3 YouTube searches that would find a short telling this same thing, in the language of the idea, 3 to 7 words each, as people
-would title it (no channel names). Answer only with JSON: {{"q": ["...", "...", "..."]}}"""))
-        consultas = [str(c)[:90] for c in d.get("q") or []][:4]
+Write the {BUSQUEDAS} YouTube searches that would find a viral short telling this same thing, in the language of the idea, 3 to 8 words each. Viral shorts
+hide the name: only one search may use a name; the others, how a title would tell it, each with other words (what happens, the place, the number, the
+ending). Answer only with JSON: {{"q": ["...", "..."]}}"""))
+        consultas = [str(c)[:90] for c in d.get("q") or []][:BUSQUEDAS]
     if not consultas:
         return None
 
@@ -62,12 +64,12 @@ would title it (no channel names). Answer only with JSON: {{"q": ["...", "...", 
             return _busca(c)
         except OSError:
             return None
-    with ThreadPoolExecutor(4) as ex:
+    with ThreadPoolExecutor(BUSQUEDAS) as ex:
         tandas = list(ex.map(una, consultas))
     if all(not t for t in tandas):
         return None                                # sin red o sin resultados: no se sabe, que no es lo mismo que «libre»
     vistos = {v["id"]: v for t in tandas for v in t or []}
-    orden = sorted(vistos.values(), key=lambda v: -v["vistas"])[:45]
+    orden = sorted(vistos.values(), key=lambda v: -v["vistas"])[:60]
     lista = "\n".join(f"{n}. {v['titulo'][:130]} ({v['vistas']:,} views)" for n, v in enumerate(orden, 1))
     d = _json(pregunta(f"""A short video idea:
 {idea[:900]}

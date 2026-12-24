@@ -249,8 +249,8 @@ ANGULOS_VIDA = ["una persona sola con dos salidas, y elige la que parece un suic
                 "un grupo que hace lo contrario de lo que le dice el jefe o el instinto", "alguien sin experiencia que recuerda una sola cosa que había oído",
                 "alguien del oficio que rompe la regla de su oficio", "un caso muy poco conocido fuera de su país"]
 # la línea de la ficha con la que `competencia.py` busca si ya está hecha
-BUSCA = """busca: (tres búsquedas de YouTube, en el idioma del vídeo, con las que alguien encontraría un short que cuente esto mismo, de 3 a 7
-palabras cada una, separadas por punto y coma)"""
+BUSCA = """busca: (seis búsquedas de YouTube, en el idioma del vídeo, con las que saldría un short viral que cuente esto mismo, de 3 a 8 palabras y
+separadas por punto y coma: una con el nombre y cinco sin él, como lo diría un título, cada una con otras palabras)"""
 IDEAS_TIRADAS = 2                 # las que se tiran por muy vistas antes de dar la siguiente tal cual, con su aviso
 
 _cerrojo = threading.Semaphore(4)          # cuatro a la vez; las demás esperan su turno (cada una es un CLI de Claude)
@@ -714,7 +714,7 @@ def _trocea(texto: str) -> tuple[str, dict, list[str]]:
             valor = m.group(2).strip()
             if valor.startswith("(") and valor.endswith(")"):     # si el modelo deja los paréntesis de la plantilla
                 valor = valor[1:-1].strip()
-            datos[m.group(1).lower().replace(" ", "_")] = valor[:300 if m.group(1).lower() == "busca" else 160]
+            datos[m.group(1).lower().replace(" ", "_")] = valor[:480 if m.group(1).lower() == "busca" else 160]
     limpia = re.sub(r"\n{3,}", "\n\n", "\n".join(idea)).strip()
     limpia = re.sub(r"^\s*[\"“«]|[\"”»]\s*$", "", limpia).strip()
     return limpia, datos, [c.strip() for c in cand if c.strip()]

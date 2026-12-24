@@ -158,6 +158,8 @@ turnos = []
 def falso(c, m, e, p, limite=0, sistema=""):
     if "Shorts already on YouTube" in p:
         return '{"same": [1, 2, 3, 4, 5]}' if "He fell" in p else '{"same": [2]}', {}
+    if "Propón UNA idea" not in p:                # el explorador de temas, que va por su cuenta en segundo plano
+        return "", {}
     turnos.append(p)
     k = len(turnos)
     return f"IDEA\nIdea número {k}.\nFICHA\nprotagonista: Persona Vista{k}\nsuceso: caso{k} distinto\nmecanismo: m\nbusca: {'cae uno; cae otro' if k == 1 else 'cava un hoyo'}", {}
