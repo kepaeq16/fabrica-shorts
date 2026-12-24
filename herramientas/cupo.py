@@ -154,7 +154,22 @@ def apunta(cuenta: str | Path | None, nota: str = "") -> dict:
     return d
 
 
+_LEIDOS: dict[str, tuple] = {}         # registro → ((tamaño, fecha), lo que dio): el panel pregunta cada minuto y los acabados no cambian
+
+
 def _de_registro(registro: Path) -> tuple[str | None, float]:
+    """`_lee_registro`, sin volver a leer el que no ha cambiado (24-12-2026: con 85 vídeos eran 30 s cada minuto y el panel se colgaba)."""
+    try:
+        s = registro.stat()
+    except OSError:
+        return None, 0.0
+    marca = (s.st_size, s.st_mtime_ns)
+    if _LEIDOS.get(str(registro), (None,))[0] != marca:
+        _LEIDOS[str(registro)] = (marca, _lee_registro(registro))
+    return _LEIDOS[str(registro)][1]
+
+
+def _lee_registro(registro: Path) -> tuple[str | None, float]:
     """El modelo de una sesión y lo que consumió, leídos de su registro crudo (`sesion-N.jsonl`, el stream del CLI), en
     «tokens de entrada equivalentes»: la entrada pesa 1, la salida 5, escribir en la caché 1,25 (5 min) o 2 (1 h) y leerla
     0,1. Cada mensaje cuenta una vez (el stream lo repite por bloque), y entran los de los subagentes."""
