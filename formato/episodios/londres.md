@@ -44,7 +44,7 @@ En el centro vive muchísima gente. Cuanto más cortas caigan, menos muertos.
 Pero esas bombas no desaparecen. Caen en otro sitio. En el sur. Y Jones conoce muy bien el sur: allí está su colegio, y allí viven sus padres.
 Así que dime. Tú tienes el mapa delante. ¿A, les dejas saber la verdad? ¿O B, mientes, y que sigan cayendo sobre tu barrio? Escríbelo antes de que te lo cuente.
 Jones eligió la B. Años después escribió que ni sus padres ni su colegio habrían querido otra cosa.
-En el Gobierno no lo veían tan claro. ¿Quiénes eran ellos para decidir qué barrio se la jugaba? Primero dijeron que no. Pero el plan se puso en marcha igualmente, y Churchill acabó dándole el visto bueno.
+En el Gobierno no lo veían tan claro. ¿Quiénes eran ellos para decidir qué barrio se la jugaba? Primero dijeron que no. Pero el plan ya estaba en marcha, siguió adelante, y Churchill acabó dándole el visto bueno.
 Ya solo faltaba lo más difícil: que los alemanes se lo creyeran.
 
 ## 5. La respuesta
