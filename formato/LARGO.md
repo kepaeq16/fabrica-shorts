@@ -37,7 +37,8 @@ python fabrica.py remasteriza <short> <ep>-1 --capitulo 1 --episodio formato/epi
 python fabrica.py remasteriza <ep>-1 <ep>-2 --capitulo 2 --episodio formato/episodios/<nombre>.md       # los demás salen del 1
 ```
 
-El 1 se enseña al dueño antes de hacer los otros. La portada y los capítulos de YouTube, aparte.
+El 1 se enseña al dueño antes de hacer los otros. El fichero del episodio acaba con «La casa»: el formato (`**Formato**: historia`), la voz, el número vivo, los
+personajes que se repiten y la música; es lo que manda en todos los capítulos. La portada y los capítulos de YouTube, aparte.
 
 ### Que no se note por dónde se pegan (el dueño, 23-12-2026)
 

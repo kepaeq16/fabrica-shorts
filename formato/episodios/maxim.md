@@ -56,3 +56,9 @@ Million rounds = 99.500: vickersmg.blog/in-use/myths y First World War Studies (
 62,66 kg con ruedas, al menos 176.000, SG-43 en 1943 (la Maxim se fabricó hasta 1945), más de 30.000 en 2016: Wikipedia «PM M1910». Uso en 2023: BBC (vía Forces News). Cartucho de 1891: Forces News, modernfirearms.net.
 **Por comprobar**: «both sides have the same gun» en la Guerra de Invierno; radio y pan de molde como fechas; que se cambie el cañón en las de aire.
 **Límites**: la guerra de hoy, solo esas dos frases, sin bandos, sin combate en pantalla (cajas, un búnker tranquilo, un periodista). Nadie muere en pantalla. Nada de cómo se maneja ni se repara.
+
+## La casa
+**Formato**: que-pasaria
+La voz: ronald, `--pps 2.2 --pausa-max 0.35` (esa medida cuenta las pausas: a su paso natural, sin acelerarlo). El número vivo es EL AÑO (`titulo: 'YEAR'`).
+La imagen: el soldadito de siempre y la Maxim del short, bien acabada y con sus piezas sueltas; Hiram Maxim de niño y de mayor; los soldados. Las máquinas de otros países (la
+británica, la alemana) se sacan de la misma pieza cambiando color y soporte.

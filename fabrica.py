@@ -183,6 +183,15 @@ def _capitulo(episodio: Path, num: int) -> tuple[str, str]:
     return m.group(1).strip(), m.group(2).strip() + "\n"
 
 
+def _formato_episodio(episodio: Path) -> str:
+    """La biblia que manda debajo de LARGO.md: la línea «**Formato**: historia» del episodio; si no la lleva, la de los apuros."""
+    m = re.search(r"^\*\*Formato\*\*: ([a-z-]+)", episodio.read_text(encoding="utf-8"), re.M)
+    f = m.group(1) if m else "que-pasaria"
+    if f not in FORMATOS:
+        sys.exit(f"{episodio}: el formato «{f}» no existe ({', '.join(FORMATOS)})")
+    return f
+
+
 def remasteriza() -> int:
     """El mismo vídeo, mejor hecho: copia uno terminado (su guion, su voz, su sonido y su escena de partida) a una carpeta
     nueva, con el motor de hoy, para rehacer la imagen con el detalle alto. El original no se toca."""
@@ -216,7 +225,7 @@ def remasteriza() -> int:
             sys.exit("--capitulo pide --episodio <fichero .md>")
         titulo, texto = _capitulo(ep, num)
         objetivo = round(len(texto.split()) / 2.45) + 4
-        e.update({"pase": "capitulo", "capitulo": num, "episodio": ep.relative_to(RAIZ).as_posix(), "formato": "que-pasaria", "bucle": False,
+        e.update({"pase": "capitulo", "capitulo": num, "episodio": ep.relative_to(RAIZ).as_posix(), "formato": _formato_episodio(ep), "bucle": False,
                   "idea": f"Capítulo {num} del episodio: {titulo}", "orientacion": "horizontal", "duracion_objetivo": objetivo, "duracion_max": round(objetivo * 1.2, 1)})
         _apaisa(video)
         for x in ("guion.txt", "guion.md", "voz", "sonido.json", "verificacion.md"):
@@ -389,17 +398,17 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
                        "se despide y no resume; empieza donde acaba el anterior y su última frase abre el siguiente. Manda `formato/LARGO.md`, y debajo la biblia. "
                        "**El guion está en `guion.txt`, aprobado por el dueño: no se reescribe.** Puedes añadirle las marcas `[pausa …]` (para que la imagen cuente) y corregir solo lo que el "
                        "`verificador` demuestre falso, con el menor cambio posible y diciéndolo en el INFORME. La parada para que comenten va solo donde el guion la tiene. "
-                       "La voz: ronald, `--pps 2.2 --pausa-max 0.35` (esa medida cuenta las pausas: a su paso natural, sin acelerarlo). **El número vivo es EL AÑO** (`titulo: 'YEAR'`), arriba a la izquierda en todos los planos: corre "
+                       "**La voz, el número vivo, los personajes y de dónde sale la imagen están en el apartado «La casa» del episodio, y mandan.** El número va arriba a la izquierda en todos los planos: corre "
                        "al pasar de una época a otra y se para en la que se cuenta. **Que no se note por dónde se pega** (`formato/LARGO.md`, «Que no se note»): `sonido.json` con `\"enlaza\": true` "
                        "si no es el último y `\"sigue\": true` si no es el primero, la música desde donde la dejó el anterior, y el corte de 0,1 a 0,25 s tras la última palabra, en movimiento. "
                        "**Y nada se mete dentro de nada** (`formato/DETALLE.md` § 7 bis): la culata por fuera del hombro.",
-                   "", "**La imagen**: el mundo de dibujo a pleno detalle (`formato/DETALLE.md`), más rico que el del short, con el mismo soldadito de siempre. "
-                       + (f"Partes de la escena de `videos/{e['remaster']}/` (no lo toques): el modelo 3D de la Maxim ya está ahí. Este capítulo **pone la casa**: lo que hagas (la Maxim bien "
-                          "acabada y sus piezas sueltas, Hiram Maxim de niño y de mayor, los soldados, el fondo ancho, los colores, la música) lo heredan los otros cuatro, así que déjalo en piezas "
-                          "reutilizables y explica en `CASA.md` qué hay y cómo se usa. Mira también las piezas para lo ancho de `videos/your-tank-just-sank-wide/escena/piezas/ancho.js` (cópialas a tu carpeta)."
-                          if n == 1 else f"Partes de la escena del capítulo 1, `videos/{e['remaster']}/` (no lo toques): lee su `CASA.md` y **usa sus mismos personajes, su Maxim, sus colores y su música** "
+                   "", "**La imagen**: el mundo de dibujo a pleno detalle (`formato/DETALLE.md`), más rico que el del short. "
+                       + (f"Partes de la escena de `videos/{e['remaster']}/` (no lo toques). Este capítulo **pone la casa**: los personajes, los objetos, el fondo ancho, los colores y la música que dejes "
+                          "los heredan los demás capítulos, así que déjalo en piezas reutilizables y explica en `CASA.md` qué hay y cómo se usa. "
+                          "Mira también las piezas para lo ancho de `videos/your-tank-just-sank-wide/escena/piezas/ancho.js` (cópialas a tu carpeta)."
+                          if n == 1 else f"Partes de la escena del capítulo 1, `videos/{e['remaster']}/` (no lo toques): lee su `CASA.md` y **usa sus mismos personajes, objetos, colores y música** "
                           "(la misma pista, desde donde toque); añade los platós que este capítulo necesita.")
-                       + " Las máquinas de otros países (la británica, la alemana) se sacan de la misma pieza cambiando color y soporte. Las personas reales salen como muñecos, sin caricatura.",
+                       + " Las personas reales salen como muñecos, sin caricatura.",
                    "", "Investigación: la del episodio, más lo que marque como por comprobar; pásale el `verificador` antes de la voz. Previa, los tres críticos (diles que es un capítulo de un vídeo "
                        "largo y que lean `formato/LARGO.md` y el episodio), una vuelta de arreglos y render final. **Hay poco saldo en las máquinas**: una previa y un render final, y las fotos, las justas. "
                        "Si el saldo no llega, deja todo listo para el render, dilo en `ESTADO.md` y para."]
