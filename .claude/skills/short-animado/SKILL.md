@@ -161,12 +161,15 @@ otro lado o se cambia, y se dice en el informe), o el hecho central tiene una so
 1. Si existe `formato/referencias/` (material de estudio propio; no viene en el repositorio), mira `ganchos.md` y dos o tres
    guiones enteros de `transcripciones.md` para tener el ritmo en el oído. No se copia ninguna frase. Si no existe, la
    tabla de ganchos de la biblia (§ 3.2) basta.
-2. Escribe **tres ganchos** de moldes distintos y elige el que más promete con menos palabras.
+2. **El gancho sale del motor** (`formato/GANCHOS.md`): `python herramientas/ganchos.py escribe V` (timeout 900000), con `investigacion.md` ya
+   hecha. Deja `V/ganchos.json` con tres elegidos de ideas distintas, su primer fotograma y los demás detrás. Elige uno de los
+   tres (menos de 10 puntos entre dos es un empate: gana el que mejor se ve sin sonido) y ajústalo a la biblia. Si ninguno
+   vale, escribe otros y compáralos con `python herramientas/ganchos.py nota "…" "…"`. Si contesta que no hay cupo, a mano, como siempre.
 3. Escribe el guion con la tabla del § 3.3 de la biblia, en el idioma del encargo y con sus reglas (§ 3.6): escrito de
    primeras en ese idioma, no traducido.
 4. `V/guion.txt`: **solo lo que dice la voz, una frase por línea**, sin acotaciones ni títulos. Las cifras, en letra («doce
    metros», «thirty-nine feet»), para que la voz no las lea a su manera.
-5. `V/guion.md`: los tres ganchos y por qué ganó uno, el guion con su tramo al lado de cada frase (gancho, situación, burla,
+5. `V/guion.md`: los tres ganchos del motor y por qué ganó uno, el guion con su tramo al lado de cada frase (gancho, situación, burla,
    escalada, pregunta, mecanismo, remate) y la cuenta de palabras (`wc -w V/guion.txt`: se cuenta con la orden, no a ojo).
 6. Llama al **`verificador`** con el nombre del vídeo y aplica sus correcciones (`V/verificacion.md`).
 

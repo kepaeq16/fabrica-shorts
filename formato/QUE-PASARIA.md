@@ -49,6 +49,8 @@ No valen: apuros de la vida diaria que alguien podría probar en casa, nada que 
 
 ### 3.2 La primera frase
 
+La escribe el motor de ganchos (`GANCHOS.md`), con estas reglas.
+
 De 4 a 9 palabras y **a la vez** que se ve el peligro ya empezado. Moldes (elige por la prueba del dedo, no por gusto):
 
 - *Ya te está pasando*: «Your tank just sank.» / «You have ninety seconds of air.»

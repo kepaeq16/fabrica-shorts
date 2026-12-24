@@ -64,11 +64,14 @@ está viendo. Los moldes, con ejemplos propios (no de la referencia):
 | **Hicieron** | 2 de 31 · por encima | Un grupo hace algo raro a alguien o a algo | «Enterraron el tesoro del banco en mitad de la plaza, a la vista de todos.» |
 | **Es ilegal, pero** | 2 de 31 · muy por encima | Una prohibición y su contradicción a la vista | «Apostar es ilegal en ese país, y hay una sala de juego en casi cada calle.» |
 | **Mira** | 2 de 31 · por debajo | Señala algo que se ve y promete un truco | «Mira estos dos billetes: uno es falso y se nota sin tocarlo.» |
-| **Una pregunta** | 1 de 31 · el peor | «¿Cómo sabe…?» | No se usa. |
+| **Una pregunta** | 1 de 31 · el peor | «¿Cómo sabe…?» | Solo un «¿por qué…?» sobre lo que se ve (`GANCHOS.md`). |
 
 Si tienes tu propio estudio de ganchos, va en `referencias/ganchos.md`.
 
-Reglas del gancho: nada de preguntas («¿Sabías que…?», «¿Cómo…?»), nada de «Hoy te cuento», ningún nombre propio que haya
+**Los ganchos los escribe el motor** (`python herramientas/ganchos.py escribe V`) y lo que se midió en 109 canales está en `GANCHOS.md`.
+
+Reglas del gancho: nada de examinar a quien mira («¿Sabías que…?», «¿Adivinas…?»); un «¿por qué…?» sobre algo que se está
+viendo sí vale. Nada de «Hoy te cuento», ningún nombre propio que haya
 que conocer, ninguna fecha delante. Y lo que promete se cumple antes de que acabe el vídeo.
 
 **Lo medido en nuestros canales (13-12-2026).** Lo que decide si un Short despega es «Se quedaron viendo» en YouTube
@@ -163,7 +166,7 @@ Entra una de tres cosas: una **idea suelta**, un **enlace** (Wikipedia, un artí
 3. **Elegir el mecanismo y su comparación cotidiana** (la sopa, el columpio, el móvil que se cae de la mesa, el ascensor).
 4. **Decidir qué se dramatiza**: quién se ríe, qué hace el rival, cuál es el remate. Lo inventado tiene que ser verosímil y no
    contradecir lo comprobado.
-5. **Escribir tres ganchos** de moldes distintos y quedarse con el que más promete con menos palabras.
+5. **Sacar los ganchos del motor** (`GANCHOS.md`) y quedarse con el que más promete con menos palabras.
 6. **Escribir el guion** con la tabla del 3.3, contar las palabras y leerlo en voz alta (mentalmente) buscando dónde se traba.
 
 Por nicho, dónde suele estar la historia:

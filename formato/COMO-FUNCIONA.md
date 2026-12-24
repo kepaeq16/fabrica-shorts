@@ -77,7 +77,7 @@ planeador (74,2 %) va por el mismo camino; el Tiger I (61 %) y el Maus con «¿a
 
 1. **Un hecho que parece imposible**, no solo curioso: «This machine gun has a hatch for snow.» Quien lo oye piensa
    «¿por qué?». «Why the Tiger I had 48 wheels» es curioso, pero no imposible (61 %).
-2. **Afirmado, nunca preguntado ni contado por un testigo**: nada de «Can you guess…» (el Maus: 52,5 %), «They found…» ni
+2. **Afirmado, o un «why…» sobre lo que se ve** (`GANCHOS.md`), nunca un examen ni contado por un testigo: nada de «Can you guess…» (el Maus: 52,5 %), «They found…» ni
    «Did you know…».
 3. **El primer fotograma es la pieza rara haciendo lo raro, en primer plano y con su etiqueta**: las manos metiendo nieve
    en la trampilla abierta («SNOW HATCH»). No un plano general de la máquina.
@@ -206,7 +206,7 @@ ayuda). **De 80 a 100 palabras** para 30-36 s. Con más de 110 se pasa de 40 s; 
 2. **Encontrar la rareza**: si la idea viene sin ella («un vídeo del Tiger»), se busca en esa máquina algo que parezca un
    error y no lo sea.
 3. **Partir el mecanismo en pasos que se ven**: de tres a cinco, cada uno con una pieza que se mueve.
-4. **Escribir tres ganchos** de moldes distintos y quedarse con el más corto que se entiende solo.
+4. **Sacar los ganchos del motor** (`GANCHOS.md`) y quedarse con el más corto que se entiende solo.
 5. **Escribir el guion** con la tabla del 3.3 y contar las palabras con `wc -w`.
 6. **Apuntar los matices** para la descripción: qué versiones sí y cuáles no, qué está simplificado en la animación.
 

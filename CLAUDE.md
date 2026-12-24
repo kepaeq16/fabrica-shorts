@@ -21,6 +21,7 @@ enlace o solo un nicho. El cerebro corre aquí (y cabrá en una VPS sin tarjeta)
 | Las herramientas: voz (Cartesia), sonido (la biblioteca de la fábrica, `sonidos/`), fotos, manos (vast.ai), mezcla, hoja | `herramientas/*.py`, cada una con su ayuda arriba |
 | Los cinco subagentes de la casa: el verificador de hechos, el constructor de platós, el montador de actos, el sonidista y el crítico | `.claude/agents/` |
 | La prueba del dedo: si alguien que solo ve los dos primeros segundos se quedaría (y cuánto acierta) | `herramientas/deslizar.py` |
+| El motor de ganchos: escribe 24 primeras frases, tira las que no se entienden o no son verdad y deja las tres mejores (y cuánto acierta) | `herramientas/ganchos.py`, `formato/GANCHOS.md` |
 | Los idiomas y acentos (57, con su narrador nativo de Cartesia y su `locale`) | `herramientas/idiomas.py` |
 | Los vídeos, uno por carpeta | `videos/<nombre>/` |
 | Lanzar y seguir un vídeo | `python fabrica.py` |
