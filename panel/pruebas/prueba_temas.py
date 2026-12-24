@@ -48,6 +48,11 @@ for texto, n in [("35,482,703 views", 35482703), ("249 thousand views", 249000),
                  ("No views", 0), ("1 view", 1), ("2.5 million views", 2500000), ("", 0)]:
     comprueba(f"«{texto}» → {n:,}", temas.numero(texto) == n, temas.numero(texto))
 
+buscado = {"x": [{"shortsLockupViewModel": {"entityId": "shorts-shelf-item-N1", "accessibilityText": "He Fell, 1.2 million views, 8 days ago - play Short"}},
+                 {"shortsLockupViewModel": {"entityId": "shorts-shelf-item-N2", "accessibilityText": "9 views of a wing, 13 thousand views, 21 hours ago - play Short"}},
+                 {"shortsLockupViewModel": {"entityId": "shorts-shelf-item-N3", "accessibilityText": "Nuevo, No views, 3 minutes ago - play Short"}}]}
+comprueba("en una búsqueda, las visitas y no los días que lleva", [x["vistas"] for x in temas.videos_de_busqueda(buscado)] == [1200000, 13000, 0], temas.videos_de_busqueda(buscado))
+
 print("Las páginas")
 busqueda = {"contents": {"a": [{"itemSectionRenderer": {"contents": [video("A1", "Tiger I documentary", "35,482,703 views"),
                                                                        video("A2", "Panther explained", "1,204 views"),

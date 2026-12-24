@@ -139,5 +139,38 @@ comprueba("y el de las simulaciones, con «que-pasaria», su receta y su forma",
           ideas.formato_por_nombre(ideas.NICHOS["simulacion"][0]) == "que-pasaria" and "El instinto falla" in ideas._receta("simulacion")
           and "IDEA" in ideas._prompt("simulacion", "en", [], "el agua", ideas.ANGULOS_SIMULA[0], 2))
 
+comprueba("«Vida o muerte»: su formato, su receta y su encargo", ideas.formato_por_nombre("Vida o muerte") == "que-pasaria"
+          and "Los consejos matan" in ideas._receta("supervivencia") and "Es un caso REAL" in ideas._prompt("supervivencia", "en", [], "osos", ideas.ANGULOS_VIDA[0], 1))
+
+print("Si la idea ya está muy vista")
+comp = ideas.competencia
+visto = lambda i, t, n: {"id": i, "titulo": t, "vistas": n, "segundos": 0, "short": True}
+hay = {"virales": [visto(f"v{i}", f"He fell {i}", 900_000 + i) for i in range(5)] + [visto("p", "He fell again", 4_000)], "libre": [visto("q", "He dug", 4_000), visto("z", "Cats", 9_000_000)]}
+comp._busca = lambda c: hay["virales"] if "cae" in c else hay["libre"]
+r = comp.mira("cae", ["cae"], lambda t: '{"same": [1, 2, 3, 4, 5, 6]}')
+comprueba("cinco virales iguales: saturada", r["saturada"] and r["virales"] == 5 and r["iguales"] == 6, r)
+r = comp.mira("cava", ["cava"], lambda t: 'claro: {"same": [2, 40]}')
+comprueba("solo unos miles de visitas: libre, y un viral de otra cosa no cuenta", not r["saturada"] and r["mayor"] == 4000 and "Libre" in comp.frase(r), r)
+comprueba("si Claude no contesta bien, no se sabe", comp.mira("x", ["x"], lambda t: "no sé") is None)
+turnos = []
+
+
+def falso(c, m, e, p, limite=0, sistema=""):
+    if "Shorts already on YouTube" in p:
+        return '{"same": [1, 2, 3, 4, 5]}' if "He fell" in p else '{"same": [2]}', {}
+    turnos.append(p)
+    k = len(turnos)
+    return f"IDEA\nIdea número {k}.\nFICHA\nprotagonista: Persona Vista{k}\nsuceso: caso{k} distinto\nmecanismo: m\nbusca: {'cae uno; cae otro' if k == 1 else 'cava un hoyo'}", {}
+
+
+ideas._llama = falso
+r = ideas.genera(Path("."), "claude", {}, "supervivencia", "en", "claude-opus-5-5", [])
+comprueba("la muy vista se tira y sale la siguiente", r["idea"] == "Idea número 2." and r["competencia"]["tiradas"] == 1 and not r["competencia"]["saturada"], r)
+comprueba("la tirada queda apuntada y no vuelve", "caso1" in ideas._hechas(ideas._historia([]), "supervivencia") and "caso1" in turnos[1])
+turnos.clear()
+comp._busca = lambda c: hay["virales"]
+r = ideas.genera(Path("."), "claude", {}, "supervivencia", "en", "claude-opus-5-5", [])
+comprueba("si todas están muy vistas, tira dos y da la tercera con su aviso", r["competencia"]["tiradas"] == 2 and r["competencia"]["saturada"] and "virales" in r["competencia"]["frase"], r)
+
 print("\n" + ("TODO BIEN" if not fallos else f"{len(fallos)} FALLOS: " + "; ".join(fallos)))
 sys.exit(1 if fallos else 0)

@@ -80,6 +80,8 @@ FORMATOS = {
     "que-pasaria": {"nombre": "¿Qué pasaría si…?", "biblia": "formato/QUE-PASARIA.md", "duracion": 44, "tope": 50.0},
 }
 FORMATO = "historia"
+# los nichos con un documento suyo encima de la biblia de su formato (por el nombre que manda el panel)
+NICHO_DOC = {"vida o muerte": "formato/VIDA-O-MUERTE.md"}
 
 
 def formato_de(e: dict) -> dict:
@@ -341,6 +343,7 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
     e = json.loads((video / "encargo.json").read_text(encoding="utf-8"))
     rel = video.relative_to(RAIZ).as_posix()
     f = formato_de(e)
+    doc = NICHO_DOC.get(str(e.get("nicho") or "").strip().lower())
     ritmo = 3.0 if f["biblia"].endswith("COMO-FUNCIONA.md") else 3.7
     lineas = [
         "Eres la fábrica de shorts animados. Nadie va a contestarte: decides tú, con lo que dicen tu skill y la biblia del formato.",
@@ -348,6 +351,7 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
         f"Tu encargo es el vídeo `{rel}/` (su `encargo.json`): un short de unos {e['duracion_objetivo']} s en {e['idioma_nombre']}"
         f" (`{e['idioma']}`), del nicho «{e['nicho'] or 'libre'}», con el formato «{f['nombre']}»: su biblia es `{f['biblia']}`"
         " (la vara con la que se mide todo; donde la skill dice «la biblia», es esa)."
+        + (f" **Y encima de la biblia manda `{doc}`**, el de este nicho: léelo entero antes de la puerta 1." if doc else "")
         + (f" **Nunca pasa de {e['duracion_max']:g} s**: se escribe para que quepa (unas {int((e['duracion_max'] - 2) * ritmo)} "
            "palabras como mucho), y `voz.py` lo comprueba." if e.get("duracion_max") else "")
         + (f" La idea: «{e['idea']}»." if e["idea"] else " No hay idea dada: el tema lo eliges tú dentro del nicho.")

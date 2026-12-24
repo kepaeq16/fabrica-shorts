@@ -144,7 +144,8 @@ Según lo que traiga el encargo:
   por otro lado. Si es un vídeo, no se descarga: se trabaja con lo que haya escrito sobre él y, si no hay nada, con su tema.
 - **Solo un nicho**: propón al menos **cinco** historias distintas (lanza dos o tres subagentes a buscarlas a la vez, cada uno
   por un lado del nicho), puntúa cada una con los cuatro requisitos del § 3.1 de la biblia y quédate con la mejor. Las
-  descartadas, en una línea cada una, también se apuntan.
+  descartadas, en una línea cada una, también se apuntan. **Que no esté ya muy vista**: `python herramientas/competencia.py "la idea en una
+  frase" --idioma <el del encargo>`; si dice que ya la cuentan cinco shorts virales o más, la siguiente. Con una idea dada no se cambia: solo se apunta.
 
 Con la historia elegida, comprueba el hecho central, el mecanismo y cada cifra en **dos fuentes independientes** y escribe
 `V/investigacion.md`: la historia en cinco líneas; los cuatro requisitos, uno por uno (el acto absurdo, quién se ríe, el

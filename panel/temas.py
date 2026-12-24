@@ -64,6 +64,8 @@ SEMILLAS = {
                    "animals with superpowers", "deep sea creatures documentary", "insect documentary", "how animals survive"],
     "simulacion": ["what if simulation 3d military", "could you survive tank submarine", "escape sinking tank submarine ww2", "tank vs mud ice water test",
                    "how deep can a tank go", "strongest tank test animation"],
+    "supervivencia": ["true survival stories", "how to survive animal attack", "sole survivor plane crash", "lost at sea survival story",
+                      "trapped underground survival story", "avalanche survival story", "survived against all odds", "what to do if survival"],
     "guerra": ["ww2 deception tactics", "greatest military blunders", "spies of world war 2", "military history documentary"],
     "ciencia": ["science experiment that changed everything", "strange science history", "physics explained documentary"],
     "historia": ["history mysteries documentary", "weird history facts", "strangest events in history"],
@@ -170,7 +172,9 @@ def videos_de_busqueda(d: dict) -> list[dict]:
         vistos.add(vid)
         meta = v.get("overlayMetadata") or {}
         titulo = _texto(meta.get("primaryText")) or str(v.get("accessibilityText") or "").split(",")[0]
-        vistas = numero(_texto(meta.get("secondaryText"))) or numero(str(v.get("accessibilityText") or "").rsplit(",", 1)[-1])
+        # en una búsqueda ya no viene el rótulo de las visitas, solo «Título, 1.2 million views, 8 days ago - play Short»
+        dicho = re.findall(r"((?:\d[\d.,]*(?: (?:thousand|million|billion)|[KMB])?|No) views?)\b", str(v.get("accessibilityText") or ""))
+        vistas = numero(_texto(meta.get("secondaryText"))) or (numero(dicho[-1]) if dicho else 0)
         salida.append({"id": vid, "titulo": titulo[:160], "vistas": vistas, "canal": "", "segundos": 0, "short": True})
     return salida
 

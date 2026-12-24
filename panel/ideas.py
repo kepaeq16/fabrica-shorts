@@ -24,6 +24,10 @@ ganador (5 veces su mediana), una de cada tres ideas es su secuela; si no, el te
 que aún no se ha hecho. La baraja de temas de siempre queda para cuando no hay datos (sin internet, o la primera vez,
 mientras el explorador trabaja en segundo plano). Y toda idea pasa la prueba del primer plano: la rareza se tiene que poder
 enseñar en el primer segundo, sin texto, o se descarta.
+
+**Que no esté ya muy vista** (el dueño, 25-12-2026: «if there's already 5 or 6 viral videos… let's not compete with others»). Con la idea
+escrita, `herramientas/competencia.py` busca en YouTube los shorts que cuentan lo mismo: con cinco virales, la idea se tira (queda apuntada, para
+que no vuelva) y se pide otra, hasta tres. Lo que ha encontrado sale debajo de la idea en el panel.
 """
 from __future__ import annotations
 
@@ -31,6 +35,7 @@ import json
 import random
 import re
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -40,9 +45,13 @@ from pathlib import Path
 from nucleo import DATOS, IDIOMAS, MODELOS, RAIZ, SIN_VENTANA, VIDEOS, apunta_linea, escribe_json, lee_json, lineas_json
 import temas as explorador
 
+sys.path.insert(0, str(RAIZ / "herramientas"))
+import competencia  # noqa: E402
+
 BIBLIA = RAIZ / "formato" / "BIBLIA.md"
 COMO_FUNCIONA = RAIZ / "formato" / "COMO-FUNCIONA.md"
 QUE_PASARIA = RAIZ / "formato" / "QUE-PASARIA.md"
+VIDA = RAIZ / "formato" / "VIDA-O-MUERTE.md"
 REGISTRO = DATOS / "ideas.jsonl"
 BARAJAS = DATOS / "ideas-barajas.json"
 SEGUNDOS = 180                    # lo que se espera a una respuesta (lo normal son de 30 a 60 s; alguna se va a más de 2 min)
@@ -196,9 +205,21 @@ NICHOS = {
                     "subir y bajar: rampas, escalones, zanjas y taludes", "lo muy pequeño contra lo muy grande",
                     "el equilibrio: volcar, cabecear y quedarse colgando", "las tormentas, las olas y el viento",
                     "los paracaídas, los planeadores y saltar de un avión", "llegar antes de que se acabe algo (combustible, luz, marea)"]),
+    # Casos reales con dos o tres salidas (el dueño, 25-12-2026), para un canal nuevo: formato/VIDA-O-MUERTE.md
+    "supervivencia": ("Vida o muerte", "🆘", "casos reales de gente corriente que tuvo segundos o minutos para decidir, y se salvó haciendo "
+                      "lo que parecía una locura",
+                      "qué haría él, qué hizo quien se salvó de verdad, y por qué funcionó",
+                      ["osos, lobos y pumas en el monte", "tiburones, cocodrilos e hipopótamos", "leones, elefantes y otros animales de la sabana",
+                       "serpientes, abejas y animales pequeños que matan", "incendios forestales", "incendios en edificios y túneles",
+                       "aludes y grietas de glaciar", "perderse en la nieve o en una ventisca", "caer al agua helada o romper el hielo de un lago",
+                       "a la deriva en el mar", "naufragios y barcos que se hunden", "corrientes de resaca, riadas y presas que revientan",
+                       "aviones en apuros: pilotos, pasajeros y aterrizajes imposibles", "caídas desde muy alto", "ascensores, teleféricos y trenes sin freno",
+                       "coches: al agua, sin frenos o colgando de un puente", "terremotos y edificios que se caen", "tsunamis, tornados y rayos",
+                       "volcanes, lava y gases", "minas y cuevas: atrapados bajo tierra", "desiertos: sin agua y sin rumbo",
+                       "montañas: cuerdas, paredes y noches a la intemperie", "el espacio y la alta mar: cuando falla la nave", "globos, paracaídas y alas delta"]),
 }
 # El formato de cada nicho: si no está aquí, «historia» (formato/BIBLIA.md). El panel lo pasa al encargo (--formato).
-FORMATO_NICHO = {"militar": "como-funciona", "simulacion": "que-pasaria"}
+FORMATO_NICHO = {"militar": "como-funciona", "simulacion": "que-pasaria", "supervivencia": "que-pasaria"}
 # El nicho «sorpresa» solo sale de los del formato de siempre: uno de otro formato se elige a propósito
 SORPRESA = [k for k in NICHOS if k not in FORMATO_NICHO]
 # Un empujón para que dos ideas seguidas no salgan del mismo sitio ni con la misma clase de protagonista. Todos caben en
@@ -223,6 +244,14 @@ ANGULOS_MAQUINA = ["alemana", "soviética", "estadounidense", "británica", "fra
 # y los de «que-pasaria»: la forma (§ 2 de su biblia)
 ANGULOS_SIMULA = ["un apuro en segunda persona (tú estás dentro)", "una escalera: la misma prueba con tres o cuatro cada vez mejores",
                   "una apuesta: tres opciones, A, B y C, y gana la que casi nadie elegiría"]
+# y los de «Vida o muerte»: por dónde se entra en el caso
+ANGULOS_VIDA = ["una persona sola con dos salidas, y elige la que parece un suicidio", "una persona con tres salidas (A, B y C), y las dos evidentes matan",
+                "un grupo que hace lo contrario de lo que le dice el jefe o el instinto", "alguien sin experiencia que recuerda una sola cosa que había oído",
+                "alguien del oficio que rompe la regla de su oficio", "un caso muy poco conocido fuera de su país"]
+# la línea de la ficha con la que `competencia.py` busca si ya está hecha
+BUSCA = """busca: (tres búsquedas de YouTube, en el idioma del vídeo, con las que alguien encontraría un short que cuente esto mismo, de 3 a 7
+palabras cada una, separadas por punto y coma)"""
+IDEAS_TIRADAS = 2                 # las que se tiran por muy vistas antes de dar la siguiente tal cual, con su aviso
 
 _cerrojo = threading.Semaphore(4)          # cuatro a la vez; las demás esperan su turno (cada una es un CLI de Claude)
 _cerrojo_barajas = threading.Lock()
@@ -244,6 +273,10 @@ def formato_por_nombre(nombre: str) -> str:
 
 def _receta(nicho: str = "") -> str:
     """§ 3.1 y § 3.2 de la biblia del formato del nicho, sin lo que apunta al material de estudio privado."""
+    if nicho == "supervivencia":
+        texto = VIDA.read_text(encoding="utf-8") if VIDA.is_file() else ""
+        m = re.search(r"## 1\..*?(?=## 4\.)", texto, re.S)
+        return m.group(0).strip() if m else ""
     biblia = {"como-funciona": COMO_FUNCIONA, "que-pasaria": QUE_PASARIA}.get(FORMATO_NICHO.get(nicho), BIBLIA)
     texto = biblia.read_text(encoding="utf-8") if biblia.is_file() else ""
     m = re.search(r"### 3\.1.*?(?=### 3\.3)", texto, re.S)
@@ -278,6 +311,8 @@ def _saca(baraja: str, cartas: list[str]) -> str:
 
 
 def _angulos(nicho: str) -> list[str]:
+    if nicho == "supervivencia":
+        return ANGULOS_VIDA
     if FORMATO_NICHO.get(nicho) == "como-funciona":
         return ANGULOS_MAQUINA
     if FORMATO_NICHO.get(nicho) == "que-pasaria":
@@ -484,7 +519,8 @@ FICHA
 protagonista: (la máquina, con su modelo y versión)
 suceso: (la rareza, en menos de 14 palabras)
 mecanismo: (la pieza o el principio que lo resuelve, en menos de 7 palabras)
-primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 palabras)"""
+primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 palabras)
+{BUSCA}"""
 
 
 def _prompt_simula(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, numero: int,
@@ -536,11 +572,65 @@ FICHA
 protagonista: (la máquina o el sitio, con su modelo)
 suceso: (el apuro o la prueba, en menos de 14 palabras)
 mecanismo: (la física que decide, en menos de 7 palabras)
-primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 palabras)"""
+primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 palabras)
+{BUSCA}"""
+
+
+def _prompt_vida(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, numero: int,
+                 repetida: dict | None = None, pista: dict | None = None) -> str:
+    """El encargo de «Vida o muerte» (formato/VIDA-O-MUERTE.md): un caso real, dos o tres salidas y la que nadie elegiría."""
+    nombre, _, deque, se_lleva, _temas = NICHOS[nicho]
+    lengua = IDIOMAS.get(idioma, {}).get("guion") or "inglés americano"
+    otra_vez = ""
+    if repetida:
+        otra_vez = (f"\nLa que acabas de proponer ({repetida.get('protagonista') or 'esa'}: {repetida.get('suceso') or ''}) "
+                    "ya está hecha o muy vista: tiene que ser otro caso, menos contado, con otra salida.\n")
+    return f"""Propón UNA idea para un short animado en 3D de unos 45 segundos para un canal de «{nombre}» ({deque}).
+
+Es un caso REAL. Quien lo ve tiene que decidir qué haría antes de saber qué pasó, y llevarse {se_lleva}.
+
+Hoy toca «{tema}», y la forma: {angulo}. Si el tema no da un caso bueno, otro del mismo canal.
+{_pista_texto(pista)}
+Comprobable en fuentes públicas: si no estás seguro de quién fue, dónde y cuándo, descártalo. **Huye de los casos que cuenta todo el
+mundo** (la chica que cayó de un avión en la selva, el del brazo atrapado, los del avión de los Andes…): con cinco shorts virales de lo mismo, no se hace.
+
+La receta del nicho, con lo que queda fuera:
+
+<receta>
+{_receta(nicho)}
+</receta>
+
+Estas ya están hechas o descartadas. No repitas ninguna:
+{_hechas(hist, nicho)}
+{otra_vez}
+{PRIMER_PLANO}
+
+Cómo se elige, para que no salga siempre la primera que viene a la cabeza:
+1. Apunta {CANDIDATAS} candidatas distintas entre sí (otro peligro, otro sitio, otra época), una por línea y en menos de 15 palabras:
+   quién, qué peligro, qué hizo. Las {CANDIDATAS} tienen que cumplir la receta.
+2. Desarrolla la número {numero}. Si al escribirla ves que incumple algo o no estás seguro de que sea verdad, pasa a la siguiente.
+
+Escribe en {lengua}. Devuelve exactamente estos tres bloques, con sus tres etiquetas tal cual, sin markdown y sin explicar
+lo que haces:
+
+CANDIDATAS
+(las {CANDIDATAS}, numeradas)
+IDEA
+(sin título y sin comillas: primero la primera frase del vídeo, de 4 a 11 palabras: alguien haciendo algo que parece una locura, sin
+decir por qué; luego, en un solo párrafo de 4 a 6 frases: el peligro y el tiempo que hay, lo que haría cualquiera y por qué mata, las salidas A
+y B (y C), la que eligió y por qué funciona, cómo acaba, y quién fue, dónde y en qué año. Como mucho 120 palabras)
+FICHA
+protagonista: (nombre y apellido; si fue un grupo, cuál)
+suceso: (qué pasó, dónde y en qué año, en menos de 14 palabras)
+mecanismo: (por qué funcionó, en menos de 7 palabras)
+primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 palabras)
+{BUSCA}"""
 
 
 def _prompt(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, numero: int, repetida: dict | None = None,
             pista: dict | None = None) -> str:
+    if nicho == "supervivencia":
+        return _prompt_vida(nicho, idioma, hist, tema, angulo, numero, repetida, pista)
     if FORMATO_NICHO.get(nicho) == "que-pasaria":
         return _prompt_simula(nicho, idioma, hist, tema, angulo, numero, repetida, pista)
     if FORMATO_NICHO.get(nicho) == "como-funciona":
@@ -592,7 +682,8 @@ FICHA
 protagonista: (nombre y apellido de quien lo hizo; si fue un grupo, cuál)
 suceso: (qué pasó, dónde y en qué año, en menos de 14 palabras)
 mecanismo: (la idea que se aprende, en menos de 7 palabras)
-primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 palabras)"""
+primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 palabras)
+{BUSCA}"""
 
 
 def _trocea(texto: str) -> tuple[str, dict, list[str]]:
@@ -618,12 +709,12 @@ def _trocea(texto: str) -> tuple[str, dict, list[str]]:
             idea.pop(0)
     datos = {}
     for linea in ficha:
-        m = re.match(r"^\W*(protagonista|suceso|mecanismo|primer plano)\W*[:：]\s*(.+)$", linea.strip(), re.I)
+        m = re.match(r"^\W*(protagonista|suceso|mecanismo|primer plano|busca)\W*[:：]\s*(.+)$", linea.strip(), re.I)
         if m:
             valor = m.group(2).strip()
             if valor.startswith("(") and valor.endswith(")"):     # si el modelo deja los paréntesis de la plantilla
                 valor = valor[1:-1].strip()
-            datos[m.group(1).lower().replace(" ", "_")] = valor[:160]
+            datos[m.group(1).lower().replace(" ", "_")] = valor[:300 if m.group(1).lower() == "busca" else 160]
     limpia = re.sub(r"\n{3,}", "\n\n", "\n".join(idea)).strip()
     limpia = re.sub(r"^\s*[\"“«]|[\"”»]\s*$", "", limpia).strip()
     return limpia, datos, [c.strip() for c in cand if c.strip()]
@@ -689,6 +780,17 @@ def _pista(nicho: str, hist: list[dict], llama) -> dict | None:
     return None
 
 
+def _competencia(idea: str, ficha: dict, idioma: str, pregunta) -> dict | None:
+    """¿La cuentan ya cinco shorts virales? Si no se puede mirar (sin red, Claude no contesta), None, y la idea sigue."""
+    consultas = [c for c in (ficha.get("busca") or "").split(";") if c.strip()] or [ficha.get("suceso") or "", ficha.get("protagonista") or ""]
+    if not any(c.strip() for c in consultas):
+        return None
+    try:
+        return competencia.mira(f"{idea}\n({ficha.get('protagonista') or ''}: {ficha.get('suceso') or ''}. Language: {idioma})", consultas, pregunta)
+    except Exception:
+        return None
+
+
 def genera(cuenta: Path | None, claude: str | None, entorno: dict, nicho: str, idioma: str, modelo: str,
            evitar: list[str]) -> dict:
     if nicho == "sorpresa" or nicho not in NICHOS:
@@ -708,30 +810,46 @@ def genera(cuenta: Path | None, claude: str | None, entorno: dict, nicho: str, i
         numero = int(_saca("candidata", [str(i) for i in range(1, CANDIDATAS + 1)]))
         pista = _pista(nicho, _historia(evitar),
                        lambda prompt: _llama(claude, modelo, entorno, prompt, 240, sistema=SISTEMA_EXPLORADOR)[0])
-        coste, repetida, intentos = 0.0, None, 0
+        coste, repetida, intentos, tiradas = 0.0, None, 0, 0
+
+        def pregunta(texto: str) -> str:
+            nonlocal coste
+            t, dd = _llama(claude, modelo, entorno, texto, max(15.0, min(60.0, TOPE_TOTAL - (time.time() - t0))), sistema=SISTEMA_EXPLORADOR)
+            coste += float(dd.get("total_cost_usd") or 0)
+            return t
         while True:
             intentos += 1
             limite = SEGUNDOS if intentos == 1 else max(60.0, TOPE_TOTAL - (time.time() - t0))
-            sistema = {"sistema": SISTEMA_MAQUINA} if nicho in FORMATO_NICHO else {}
+            sistema = {"sistema": SISTEMA_MAQUINA} if nicho in ("militar", "simulacion") else {}
             texto, d = _llama(claude, modelo, entorno, _prompt(nicho, idioma, _historia(evitar), tema, angulo, numero, repetida, pista),
                               limite, **sistema)
             coste += float(d.get("total_cost_usd") or 0)
             idea, ficha, _candidatas = _trocea(texto)
             if not idea:
                 raise RuntimeError("Claude no ha dado una idea: prueba otra vez")
+            vista = _competencia(idea, ficha, idioma, pregunta) if time.time() - t0 < TOPE_TOTAL - 30 else None
+            # muy vista: se apunta para que no vuelva y se pide otra, si queda tiempo para pensarla y mirarla
+            if vista and vista["saturada"] and tiradas < IDEAS_TIRADAS and time.time() - t0 < TOPE_TOTAL - 110:
+                tiradas += 1
+                apunta_linea(REGISTRO, {"ts": round(time.time()), "nicho": nicho, "modelo": modelo, "idioma": idioma, "ficha": ficha, "idea": idea[:900],
+                                        "descartada": competencia.frase(vista), "competencia": vista})
+                repetida, numero, pista = ficha, numero % CANDIDATAS + 1, None
+                continue
             with _cerrojo_registro:               # otra idea pedida a la vez puede haber acabado mientras tanto
                 repetida = _repite(ficha, _historia(evitar)) if ficha else None
-                if repetida is None or intentos >= 2:
+                if repetida is None or intentos >= 2 + tiradas:
                     apunta_linea(REGISTRO, {"ts": round(time.time()), "nicho": nicho, "modelo": modelo, "idioma": idioma,
                                             "segundos": round(time.time() - t0, 1), "coste_api_usd": round(coste, 6),
                                             "cuenta": str(cuenta), "tema": tema, "angulo": angulo, "candidata": numero,
-                                            "intentos": intentos, "ficha": ficha, "idea": idea[:900],
+                                            "intentos": intentos, "ficha": ficha, "idea": idea[:900], "competencia": vista,
                                             "pista": {k: (pista or {}).get(k) for k in ("tipo", "protagonista", "titulo", "porque")}
                                             if pista else None})
                     break
             repetida = ficha                      # se lo decimos, y que desarrolle la siguiente de su lista
             numero = numero % CANDIDATAS + 1
         return {"idea": idea, "nicho": nicho, "formato": FORMATO_NICHO.get(nicho, "historia"),
-                "segundos": round(time.time() - t0, 1), "ficha": ficha, "porque": (pista or {}).get("porque") or ""}
+                "segundos": round(time.time() - t0, 1), "ficha": ficha, "porque": (pista or {}).get("porque") or "",
+                "competencia": {"frase": competencia.frase(vista), "saturada": bool(vista and vista["saturada"]), "tiradas": tiradas,
+                                "ejemplos": (vista or {}).get("ejemplos") or []}}
     finally:
         _cerrojo.release()

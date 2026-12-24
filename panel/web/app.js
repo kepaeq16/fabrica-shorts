@@ -13,7 +13,7 @@ const S = {
   pestanaPedida: null, detTimer: null, es: null, conectado: true, paso: 0, guionSucio: false, cuentasLocales: null, login: null,
   borrador: { ideas: [""], nichos: ["sorpresa"], ids: [1], idioma: null, modelo: null, voz: "", seguido: true },
   ideaSeq: 1, pensando: {}, relojIdeas: null,
-  ideasHechas: [], indic: {}, lateralPrimera: true, dir: null,
+  ideasHechas: [], vistas: {}, indic: {}, lateralPrimera: true, dir: null,
 };
 const EJEMPLOS = ["Una historia curiosa de la Segunda Guerra Mundial", "El chaval que se coló en la red de la NASA",
   "El atraco más absurdo de la historia", "Un error de imprenta que hizo millonario a alguien",
@@ -630,6 +630,7 @@ async function generaIdea(i) {
     if (!S.pensando[id]) return;                       // esa idea se quitó (o se lanzó el vídeo) mientras pensaba
     delete S.pensando[id];
     S.ideasHechas.push(r.idea.slice(0, 140));
+    if (r.competencia) S.vistas[r.idea] = r.competencia;
     const k = b.ids.indexOf(id);
     if (k < 0) return;
     b.ideas[k] = r.idea;
@@ -659,7 +660,12 @@ async function generaIdea(i) {
   }
 }
 function pistaIdea(t) {
-  const u = (t.match(/https?:\/\/\S+/) || [])[0];
+  const u = (t.match(/https?:\/\/\S+/) || [])[0], c = S.vistas[t];
+  if (!u && c) {                                           // lo que ha encontrado en YouTube: si la idea ya está muy vista
+    const m = c.ejemplos[0], ver = m ? ` · <a href="${esc(m.url)}" target="_blank" rel="noopener">ver el mayor</a>` : "";
+    const n = c.tiradas ? ` · ${c.tiradas === 1 ? "he tirado otra que ya estaba" : `he tirado otras ${c.tiradas} que ya estaban`} muy vista${c.tiradas === 1 ? "" : "s"}` : "";
+    return `<span class="${c.saturada ? "err" : "muted"}">${ico(c.saturada ? "alerta" : "lupa")} ${esc(c.frase)}${ver}${n}</span>`;
+  }
   if (!u) return "";
   if (/youtube\.com|youtu\.be|tiktok\.com|instagram\.com/i.test(u)) return `<span class="err">${ico("alerta")} Los vídeos no sirven de fuente: pega un artículo o la transcripción.</span>`;
   let d = "";
