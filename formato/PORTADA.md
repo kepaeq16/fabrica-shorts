@@ -1,23 +1,16 @@
 # La portada (la miniatura de YouTube)
 
-Todos los vídeos nuevos llevan la suya; los ya publicados se quedan como están (dueña, 23-12-2026). **Es una imagen diseñada aparte,
-no un fotograma del vídeo** (los fotogramas con letras encima no le gustan), y **se ve el primer medio segundo**: así vale de
-miniatura y, en el feed, de gancho. La voz arranca debajo desde el primer instante: ni silencio, ni vídeo más largo.
+**Los shorts no llevan portada** (dueña, 24-12-2026). Se probó del 23 al 24: una imagen diseñada tapaba el primer medio segundo. Los dos
+que salieron así fueron flojos (52,6 % y 49,3 % se quedaron; otro sin ella, 64,7 %). No es prueba firme, porque otro sin portada hizo un
+51 %, pero medio segundo de imagen quieta parece un anuncio. **El primer fotograma es el del vídeo: ya en movimiento.** No se usa `--pega`.
 
-## Lo que hace la fábrica en la puerta 8
-
-La fábrica no tiene generador de imágenes: deja escrito el encargo en `renders/portada.txt`, en inglés, con dos propuestas distintas.
-Cada una lleva la escena y las palabras exactas. Quien publica genera la imagen (9:16, 2k), elige y la pega:
-
-```bash
-python herramientas/portada.py V --pega imagen.jpg        # deja renders/<vídeo>-portada.mp4 y renders/portada.jpg
-```
-
-El máster no se cambia: el que se sube es el de `-portada`.
+La miniatura es solo para los **vídeos largos en horizontal** (`LARGO.md`), y se sube aparte en YouTube, nunca dentro del vídeo. Es una imagen
+diseñada, no un fotograma. La fábrica deja su encargo en `renders/portada.txt`, en inglés, con dos propuestas distintas: la escena y las
+palabras exactas. Quien publica genera la imagen y elige.
 
 ## Cómo se pide
 
-> Viral YouTube thumbnail, vertical 9:16, glossy high-end 3D animated movie style, extremely bold and simple composition. **[una
+> Viral YouTube thumbnail, horizontal 16:9, glossy high-end 3D animated movie style, extremely bold and simple composition. **[una
 > sola cosa enorme: una cara aterrada de cerca, o la máquina en el peor momento]**. **[una luz y dos colores que chocan]**. Gigantic heavy
 > condensed capitals in the upper third, bright yellow with thick black outline, slight tilt: "**[PALABRA]**". Very high contrast,
 > saturated, uncluttered. No other text, no logos, no watermark, no border.
@@ -28,4 +21,4 @@ El máster no se cambia: el que se sube es el de `-portada`.
 3. **El peligro o la duda, nunca la respuesta.** Si la gracia es que correr no sirve, la portada grita `FASTER!`.
 4. **Verdad**: la misma máquina, la misma ropa y la misma situación que el vídeo, y nada que no pase en él. Los números, los del vídeo.
 5. Sin sangre, sin muertos, sin personas reales, sin marcas y sin nada del canal de referencia.
-6. Antes de pegarla se mira: letras bien escritas, manos y máquina en su sitio, y que se entienda del tamaño de un sello.
+6. Antes de subirla se mira: letras bien escritas, manos y máquina en su sitio, y que se entienda del tamaño de un sello.

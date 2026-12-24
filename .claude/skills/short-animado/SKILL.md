@@ -374,7 +374,7 @@ python herramientas/hoja.py V/renders/<nombre>.mp4 --fps 2 -o V/renders/hojas
 **No pasa si**: el render falla (lee el final de `V/renders/manos-previa/manos.log`: si es de la escena, se corrige; si es
 de la máquina, se pide otra vez, una vez), o la última crítica de algún enfoque sigue en `rehacer`.
 
-## Puerta 8 · El máster (deja `V/renders/<nombre>.mp4`, `V/renders/portada.txt`, `V/renders/descripcion.txt` y `V/INFORME.md`)
+## Puerta 8 · El máster (deja `V/renders/<nombre>.mp4`, `V/renders/descripcion.txt` y `V/INFORME.md`)
 
 ```bash
 python herramientas/manos.py render V                # el render final (primer plano, timeout 2400000)
@@ -384,8 +384,8 @@ python herramientas/hoja.py V/renders/<nombre>.mp4 --fps 2 -o V/renders/hojas
 python herramientas/manos.py limpiar                 # ninguna máquina se queda viva
 ```
 
-**La portada** (`formato/PORTADA.md`) es una imagen diseñada aparte, no un fotograma: escribe en `V/renders/portada.txt` dos encargos de
-imagen distintos, en inglés, con la escena y sus palabras exactas. La imagen se genera y se pega después, fuera de la fábrica.
+**Los shorts no llevan portada** (`formato/PORTADA.md`): el primer fotograma es el del máster, y tiene que enganchar él solo, ya en
+movimiento y con el peligro a la vista. Solo los vídeos largos en horizontal llevan miniatura: su encargo, en `V/renders/portada.txt`.
 
 Mira las hojas del máster una última vez. Completa `V/renders/descripcion.txt`: arriba, tres títulos posibles (menos de 60
 caracteres, sin cebo falso) y una descripción de dos líneas en el idioma del vídeo; debajo, los créditos que puso la mezcla.

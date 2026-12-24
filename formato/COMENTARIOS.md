@@ -30,7 +30,7 @@ deja fijado al publicar: la pregunta y las opciones, en una línea.
 
 **La última frase se termina con la primera.** El vídeo vuelve a empezar y durante un segundo nadie sabe que ya lo ha visto.
 
-1. **Se hace con la voz**, porque el primer medio segundo lo tapa la portada (`PORTADA.md`). La última frase queda abierta y la primera la cierra: «…so
+1. **Se hace con la voz**, y la imagen la acompaña. La última frase queda abierta y la primera la cierra: «…so
    remember that lever, because» → «your submarine is sinking.» Se escriben juntas y se leen seguidas, dos vueltas, en alto.
 2. **Primero se remata y luego se enlaza.** El remate, el alivio y el dato de verdad van enteros, como en cualquier vídeo; el enlace es
    solo la última frase, de 4 a 10 palabras. Un bucle que se come el final no vale: antes sin bucle.

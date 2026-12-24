@@ -481,8 +481,8 @@ def _carta_cambio(video: Path, cambio: str) -> str:
         "parecido que sí funcione y dilo en el informe.",
         "",
         f"Al acabar: el control de calidad (`herramientas/hoja.py qa`) sobre el máster nuevo, que queda en el mismo sitio "
-        f"(`{rel}/renders/{e['nombre']}.mp4`); `renders/descripcion.txt` al día si el cambio lo pide; el encargo de la portada "
-        f"(`{rel}/renders/portada.txt`, `formato/PORTADA.md`) al día, o escrito si no lo había; en `{rel}/INFORME.md`, una "
+        f"(`{rel}/renders/{e['nombre']}.mp4`); `renders/descripcion.txt` al día si el cambio lo pide; "
+        f"en `{rel}/INFORME.md`, una "
         "sección «Cambio pedido» con lo que se pidió y lo que has tocado; y `python herramientas/manos.py limpiar`.",
         "",
         "Tienes todos los permisos. **Todo en primer plano**: los subagentes, con `run_in_background: false`; las órdenes "
