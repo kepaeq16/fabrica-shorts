@@ -18,7 +18,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from deslizar import _pregunta  # noqa: E402
+import ganchos  # noqa: E402  (pone la cuenta de la fábrica si se lanza a mano)
+
+
+def _pregunta(carpeta: Path, texto: str):
+    return ganchos._claude(texto, carpeta, lee=True)
 
 POR_SEGUNDO = 2
 TANDA = 8
@@ -98,6 +102,8 @@ def mira(mp4: Path, de: float = 0.0, a: float | None = None) -> dict:
     fin = min(a if a is not None else 1e9, _duracion(mp4) - 0.1)
     tiempos = [round(de + k / POR_SEGUNDO, 2) for k in range(int((fin - de) * POR_SEGUNDO) + 1)]
     tandas = [tiempos[i:i + TANDA] for i in range(0, len(tiempos), TANDA)]
+    if not ganchos._ENV:
+        ganchos._ENV.update(ganchos._entorno())          # antes de repartir en hilos
     with ThreadPoolExecutor(4) as ex:
         vistas = list(ex.map(lambda t: _seguro(_busca, mp4, t), tandas))
         dichos = [f for v in vistas for f in (v or [])]
