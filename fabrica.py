@@ -81,7 +81,7 @@ FORMATOS = {
 }
 FORMATO = "historia"
 # los nichos con un documento suyo encima de la biblia de su formato (por el nombre que manda el panel)
-NICHO_DOC = {"vida o muerte": "formato/VIDA-O-MUERTE.md"}
+NICHO_DOC = {"vida o muerte": "formato/VIDA-O-MUERTE.md", "¿sobrevivirías?": "formato/SOBREVIVIRIAS.md"}
 
 
 def formato_de(e: dict) -> dict:

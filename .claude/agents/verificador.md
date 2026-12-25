@@ -22,6 +22,9 @@ Te dan el nombre del vídeo: su carpeta es `videos/<nombre>/`. Lee `guion.txt` e
    (en el formato `que-pasaria` la situación es inventada a propósito y eso no es un fallo; la física, las medidas y las cuentas se
    comprueban igual: rehaz tú cada cálculo) (si es leyenda, el guion puede decir «cuentan que…» o contarla sin nombres ni fechas).
 
+4. **Si el nicho del encargo es «¿Sobrevivirías?»** (`formato/SOBREVIVIRIAS.md`) la historia y el monstruo son inventados: comprueba que el guion no rompe las reglas de su
+   `investigacion.md`, que lo que sale del mundo real es verdad, y **que ni la criatura ni la historia son de una película, serie, libro o juego** (búscalo).
+
 Escribe `videos/<nombre>/verificacion.md`:
 
 ```

@@ -22,13 +22,16 @@ de hace menos de diez años con víctimas reconocibles; medicinas, dosis y curas
 
 | Tramo | Segundos | Qué pasa |
 |---|---|---|
-| Ya está pasando | 0 a 3 | El peligro y la persona haciendo algo que se ve raro. La primera frase, del motor de ganchos (`GANCHOS.md`) |
+| Ya está pasando | 0 a 3 | El peligro, ya encima, sin enseñar todavía lo que hizo. La primera frase, del motor de ganchos (`GANCHOS.md`) |
 | El instinto | 3 a 10 | Lo que haría cualquiera, y por qué aquí mata. Una cifra |
 | ¿Tú qué harías? | 10 a 14 | La parada de `COMENTARIOS.md`: A, B (o C) en pantalla, y ninguna es la evidente |
 | Lo que hizo | 14 a 28 | La salida, paso a paso, y el porqué con una comparación de casa |
 | Por los pelos | 28 a 36 | El momento de la verdad, entero y sin corte |
 | Fue de verdad | 36 a 46 | El alivio, quién era, dónde y cuándo, y **la regla para recordar** en una frase |
 
+- **El principio no da la respuesta** (el dueño, 25-12-2026, con el del barco: abría con «he's staying inside» y luego preguntaba si salir o quedarse).
+  Ni la primera frase, ni la primera imagen, ni el título dicen o enseñan cuál de las opciones es la buena. Prueba: tapa el vídeo desde la parada; si
+  alguien ya puede acertar por lo que ha visto, se cambia el arranque (el peligro, sí; lo que hizo, no).
 - La persona de verdad va en tercera persona, con su nombre al final y no al principio. «You» se guarda para la parada y para la regla.
 - El número vivo (metros, segundos, grados, aire) solo si es de verdad. Si se calcula o se estima, se dice en la descripción.
 

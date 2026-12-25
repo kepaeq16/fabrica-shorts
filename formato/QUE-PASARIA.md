@@ -69,6 +69,9 @@ De 4 a 9 palabras y **a la vez** que se ve el peligro ya empezado. Moldes (elige
 | El golpe | 28 a 34 | Sales por los pelos, y una última cosa que nadie esperaba | …y la razón, en una frase que da la vuelta a lo que creías |
 | **La conclusión** | 34 a 42 | Respira. Está a salvo, se ve de lejos de qué ha salido, y la voz cierra la idea | Los tres juntos, el resultado a la vista, y la voz cierra la idea |
 
+- **El principio no da la respuesta** (el dueño, 25-12-2026, con el del barco: abría con «he's staying inside» y luego preguntaba si salir o quedarse).
+  Ni la primera frase, ni la primera imagen, ni el título dicen o enseñan cuál de las opciones es la buena. Prueba: tapa el vídeo desde la parada; si
+  alguien ya puede acertar por lo que ha visto, se cambia el arranque (el peligro, sí; lo que hizo, no).
 - **La conclusión no se salta** (el dueño, 22-12-2026, con los dos primeros: «too short… there is no conclusion, the tank video ends
   too quick»). Son de 6 a 9 s con **tres cosas, en este orden**: (1) **el alivio**, 2 s sin voz: el peligro ha pasado, la música suelta y
   la cara cambia; (2) **la idea en una frase** que contesta a la primera del vídeo y que alguien repetiría en voz alta («The way out was

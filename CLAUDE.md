@@ -23,6 +23,7 @@ enlace o solo un nicho. El cerebro corre aquí (y cabrá en una VPS sin tarjeta)
 | La prueba del dedo: si alguien que solo ve los dos primeros segundos se quedaría (y cuánto acierta) | `herramientas/deslizar.py` |
 | El inspector de contactos: mira a ciegas el vídeo hecho y dice dónde algo se mete dentro de otra cosa | `herramientas/contactos.py` |
 | El motor de ganchos: escribe 24 primeras frases, tira las que no se entienden o no son verdad y deja las tres mejores (y cuánto acierta) | `herramientas/ganchos.py`, `formato/GANCHOS.md` |
+| El nicho «¿Sobrevivirías?»: monstruos propios, una regla y tres salidas (ficción; encima de `QUE-PASARIA.md`) | `formato/SOBREVIVIRIAS.md` |
 | El nicho «Vida o muerte»: casos reales con dos o tres salidas (encima de `QUE-PASARIA.md`) | `formato/VIDA-O-MUERTE.md` |
 | Si una idea ya está muy vista (cinco shorts virales iguales: no se hace); el generador lo mira solo | `herramientas/competencia.py` |
 | Los idiomas y acentos (57, con su narrador nativo de Cartesia y su `locale`) | `herramientas/idiomas.py` |

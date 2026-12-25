@@ -147,6 +147,9 @@ Según lo que traiga el encargo:
   descartadas, en una línea cada una, también se apuntan. **Que no esté ya muy vista**: `python herramientas/competencia.py "la idea en una
   frase" --idioma <el del encargo>`; si dice que ya la cuentan cinco shorts virales o más, la siguiente. Con una idea dada no se cambia: solo se apunta.
 
+**En «¿Sobrevivirías?» (`formato/SOBREVIVIRIAS.md`) la historia es inventada**: en vez de fuentes, `investigacion.md` lleva las reglas del mundo y la ficha del monstruo, y se
+pasa la prueba del parecido antes de montar nada. No se toma nada de una obra que exista.
+
 Con la historia elegida, comprueba el hecho central, el mecanismo y cada cifra en **dos fuentes independientes** y escribe
 `V/investigacion.md`: la historia en cinco líneas; los cuatro requisitos, uno por uno (el acto absurdo, quién se ríe, el
 mecanismo y su comparación cotidiana, el remate); lo comprobado con sus enlaces; y lo que es leyenda o no está claro.

@@ -66,6 +66,8 @@ SEMILLAS = {
                    "how deep can a tank go", "strongest tank test animation"],
     "supervivencia": ["true survival stories", "how to survive animal attack", "sole survivor plane crash", "lost at sea survival story",
                       "trapped underground survival story", "avalanche survival story", "survived against all odds", "what to do if survival"],
+    "monstruos": ["would you survive this monster", "could you survive horror movie", "survive the night monster animation", "how to survive a monster attack",
+                  "choose or die animation", "scary animated short story"],
     "guerra": ["ww2 deception tactics", "greatest military blunders", "spies of world war 2", "military history documentary"],
     "ciencia": ["science experiment that changed everything", "strange science history", "physics explained documentary"],
     "historia": ["history mysteries documentary", "weird history facts", "strangest events in history"],

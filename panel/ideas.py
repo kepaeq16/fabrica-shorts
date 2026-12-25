@@ -52,6 +52,7 @@ BIBLIA = RAIZ / "formato" / "BIBLIA.md"
 COMO_FUNCIONA = RAIZ / "formato" / "COMO-FUNCIONA.md"
 QUE_PASARIA = RAIZ / "formato" / "QUE-PASARIA.md"
 VIDA = RAIZ / "formato" / "VIDA-O-MUERTE.md"
+MONSTRUOS = RAIZ / "formato" / "SOBREVIVIRIAS.md"
 REGISTRO = DATOS / "ideas.jsonl"
 BARAJAS = DATOS / "ideas-barajas.json"
 SEGUNDOS = 180                    # lo que se espera a una respuesta (lo normal son de 30 a 60 s; alguna se va a más de 2 min)
@@ -217,9 +218,17 @@ NICHOS = {
                        "coches: al agua, sin frenos o colgando de un puente", "terremotos y edificios que se caen", "tsunamis, tornados y rayos",
                        "volcanes, lava y gases", "minas y cuevas: atrapados bajo tierra", "desiertos: sin agua y sin rumbo",
                        "montañas: cuerdas, paredes y noches a la intemperie", "el espacio y la alta mar: cuando falla la nave", "globos, paracaídas y alas delta"]),
+    # Monstruos propios (el dueño, 25-12-2026): formato/SOBREVIVIRIAS.md. Ficción: se inventa todo menos la física de la calle
+    "monstruos": ("¿Sobrevivirías?", "👾", "ficción: un monstruo inventado con un solo poder, tres salidas, y dos matan",
+                  "qué habría elegido, y por qué la salida estaba en la primera frase",
+                  ["una nave o una estación espacial", "una casa de noche, con un corte de luz", "un pueblo donde nadie habla", "un ascensor parado entre dos pisos",
+                   "un supermercado cerrado, de madrugada", "un barco a la deriva", "un hotel vacío en la nieve", "una biblioteca o un museo de noche", "un túnel o un metro vacío",
+                   "un camping en el bosque", "un parque de atracciones cerrado", "una mina o una cueva", "un hospital o un laboratorio abandonado", "un coche en mitad de una carretera",
+                   "un faro", "una isla que no sale en el mapa", "una lavandería que no cierra", "una oficina en el último turno", "un tren de noche", "una piscina cubierta, con la luz apagada",
+                   "un colegio en vacaciones", "un desierto con una sola gasolinera"]),
 }
 # El formato de cada nicho: si no está aquí, «historia» (formato/BIBLIA.md). El panel lo pasa al encargo (--formato).
-FORMATO_NICHO = {"militar": "como-funciona", "simulacion": "que-pasaria", "supervivencia": "que-pasaria"}
+FORMATO_NICHO = {"militar": "como-funciona", "simulacion": "que-pasaria", "supervivencia": "que-pasaria", "monstruos": "que-pasaria"}
 # El nicho «sorpresa» solo sale de los del formato de siempre: uno de otro formato se elige a propósito
 SORPRESA = [k for k in NICHOS if k not in FORMATO_NICHO]
 # Un empujón para que dos ideas seguidas no salgan del mismo sitio ni con la misma clase de protagonista. Todos caben en
@@ -248,6 +257,10 @@ ANGULOS_SIMULA = ["un apuro en segunda persona (tú estás dentro)", "una escale
 ANGULOS_VIDA = ["una persona sola con dos salidas, y elige la que parece un suicidio", "una persona con tres salidas (A, B y C), y las dos evidentes matan",
                 "un grupo que hace lo contrario de lo que le dice el jefe o el instinto", "alguien sin experiencia que recuerda una sola cosa que había oído",
                 "alguien del oficio que rompe la regla de su oficio", "un caso muy poco conocido fuera de su país"]
+# y los de «¿Sobrevivirías?»: el poder del monstruo (el encargo pide además el final)
+ANGULOS_MONSTRUO = ["caza por un solo sentido (el olfato, el oído, el calor, la vibración del suelo)", "solo se mueve en una condición (a oscuras, cuando nadie habla, si corres)",
+                    "imita algo (una voz, un objeto, a alguien que conoces)", "es lentísimo, pero no se para nunca", "cambia de regla a mitad del vídeo, y se podía ver venir",
+                    "no quiere matarte: quiere otra cosa, y hay que averiguar cuál"]
 # la línea de la ficha con la que `competencia.py` busca si ya está hecha
 BUSCA = """busca: (seis búsquedas de YouTube, en el idioma del vídeo, con las que saldría un short viral que cuente esto mismo, de 3 a 8 palabras y
 separadas por punto y coma: una con el nombre y cinco sin él, como lo diría un título, cada una con otras palabras)"""
@@ -273,6 +286,10 @@ def formato_por_nombre(nombre: str) -> str:
 
 def _receta(nicho: str = "") -> str:
     """§ 3.1 y § 3.2 de la biblia del formato del nicho, sin lo que apunta al material de estudio privado."""
+    if nicho == "monstruos":
+        texto = MONSTRUOS.read_text(encoding="utf-8") if MONSTRUOS.is_file() else ""
+        m = re.search(r"## 1\..*?(?=## 4\.)", texto, re.S)
+        return m.group(0).strip() if m else ""
     if nicho == "supervivencia":
         texto = VIDA.read_text(encoding="utf-8") if VIDA.is_file() else ""
         m = re.search(r"## 1\..*?(?=## 4\.)", texto, re.S)
@@ -311,6 +328,8 @@ def _saca(baraja: str, cartas: list[str]) -> str:
 
 
 def _angulos(nicho: str) -> list[str]:
+    if nicho == "monstruos":
+        return ANGULOS_MONSTRUO
     if nicho == "supervivencia":
         return ANGULOS_VIDA
     if FORMATO_NICHO.get(nicho) == "como-funciona":
@@ -627,8 +646,54 @@ primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 pala
 {BUSCA}"""
 
 
+def _prompt_monstruo(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, numero: int, repetida: dict | None = None) -> str:
+    """El encargo de «¿Sobrevivirías?» (formato/SOBREVIVIRIAS.md): un monstruo inventado, su regla, tres salidas y dos muertes."""
+    nombre, _, deque, se_lleva, _temas = NICHOS[nicho]
+    lengua = IDIOMAS.get(idioma, {}).get("guion") or "inglés americano"
+    otra_vez = (f"\nLa que acabas de proponer ({repetida.get('protagonista') or 'esa'}: {repetida.get('suceso') or ''}) ya está hecha o muy vista: otra, con otro poder.\n"
+                if repetida else "")
+    return f"""Inventa UNA idea para un short animado en 3D de unos 45 segundos para un canal de «{nombre}» ({deque}).
+
+Es ficción y es original: ni el monstruo, ni la escena, ni el nombre pueden recordar a una película, serie, libro, juego o leyenda de internet. Se puede
+partir de una idea general («caza por el oído»), nunca de una criatura que exista. Quien lo ve se lleva {se_lleva}.
+
+Hoy toca, de sitio, «{tema}», y de poder: {angulo}. Si no sale nada bueno, otro sitio.
+
+La receta:
+
+<receta>
+{_receta(nicho)}
+</receta>
+
+Estas ya están hechas o descartadas. No repitas ninguna ni su poder:
+{_hechas(hist, nicho)}
+{otra_vez}
+{PRIMER_PLANO}
+
+Cómo se elige, para que no salga siempre la primera que viene a la cabeza:
+1. Apunta {CANDIDATAS} candidatas distintas entre sí (otro poder, otro sitio, otra salida), una por línea y en menos de 15 palabras.
+2. Desarrolla la número {numero}. Si al escribirla ves que se parece a algo que existe, o que la salida no se deduce de la primera frase, pasa a la siguiente.
+
+Escribe en {lengua}. Devuelve exactamente estos tres bloques, con sus tres etiquetas tal cual, sin markdown y sin explicar
+lo que haces:
+
+CANDIDATAS
+(las {CANDIDATAS}, numeradas)
+IDEA
+(sin título y sin comillas: primero la primera frase del vídeo, de 4 a 12 palabras: qué puede y qué no puede el monstruo; luego, en un solo párrafo: cómo es,
+dónde estás, las salidas A, B y C, por qué dos matan y una salva, y cómo acaba: serie, suelto o bucle. Como mucho 130 palabras)
+FICHA
+protagonista: (el monstruo, con un nombre interno inventado)
+suceso: (dónde y qué quiere, en menos de 14 palabras)
+mecanismo: (su poder y su debilidad, en menos de 9 palabras)
+primer plano: (lo que se ve en el primer segundo, sin texto, en menos de 15 palabras)
+{BUSCA}"""
+
+
 def _prompt(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, numero: int, repetida: dict | None = None,
             pista: dict | None = None) -> str:
+    if nicho == "monstruos":
+        return _prompt_monstruo(nicho, idioma, hist, tema, angulo, numero, repetida)
     if nicho == "supervivencia":
         return _prompt_vida(nicho, idioma, hist, tema, angulo, numero, repetida, pista)
     if FORMATO_NICHO.get(nicho) == "que-pasaria":

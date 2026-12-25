@@ -167,6 +167,8 @@ class Trabajos:
                 args += ["--arranques", str(arranques)]
             if idea.get("detalle") or AJUSTES.get("produccion", "detalle"):
                 args += ["--detalle"]
+            if idea.get("bucle") is not None:              # sin decirlo, le toca a uno de cada tres (fabrica.toca_bucle)
+                args += ["--bucle" if idea["bucle"] else "--sin-bucle"]
             if (idea.get("voz") or "").strip():
                 args += ["--voz", idea["voz"].strip()]
             r = corre(args, timeout=180)
