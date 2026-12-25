@@ -604,7 +604,7 @@ def _prompt_vida(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: s
     if repetida:
         otra_vez = (f"\nLa que acabas de proponer ({repetida.get('protagonista') or 'esa'}: {repetida.get('suceso') or ''}) "
                     "ya está hecha o muy vista: tiene que ser otro caso, menos contado, con otra salida.\n")
-    return f"""Propón UNA idea para un short animado en 3D de unos 45 segundos para un canal de «{nombre}» ({deque}).
+    return f"""Propón UNA idea para un short animado en 3D de unos 35 segundos para un canal de «{nombre}» ({deque}).
 
 Es un caso REAL. Quien lo ve tiene que decidir qué haría antes de saber qué pasó, y llevarse {se_lleva}.
 
@@ -652,7 +652,7 @@ def _prompt_monstruo(nicho: str, idioma: str, hist: list[dict], tema: str, angul
     lengua = IDIOMAS.get(idioma, {}).get("guion") or "inglés americano"
     otra_vez = (f"\nLa que acabas de proponer ({repetida.get('protagonista') or 'esa'}: {repetida.get('suceso') or ''}) ya está hecha o muy vista: otra, con otro poder.\n"
                 if repetida else "")
-    return f"""Inventa UNA idea para un short animado en 3D de unos 45 segundos para un canal de «{nombre}» ({deque}).
+    return f"""Inventa UNA idea para un short animado en 3D de unos 35 segundos para un canal de «{nombre}» ({deque}).
 
 Es ficción y es original: ni el monstruo, ni la escena, ni el nombre pueden recordar a una película, serie, libro, juego o leyenda de internet. Se puede
 partir de una idea general («caza por el oído»), nunca de una criatura que exista. Quien lo ve se lleva {se_lleva}.

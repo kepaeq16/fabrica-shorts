@@ -58,7 +58,7 @@ Las ocho puertas son las mismas; cambian las medidas y lo que se busca. **Esto m
   - Puerta 2: el gancho es el de § 3.2 bis de `COMO-FUNCIONA.md` («¿qué tanque es?»): un dato raro y verdadero con la
     pregunta sobre el camino vacío, una pausa de 3,5 s para adivinar (el tanque aún no se ve) y el nombre cuando entra.
     En `guion.txt` la pausa se escribe `[pausa 3.5]` justo después de la pregunta: `voz.py` deja ahí ese silencio exacto
-    (si no, lo recorta a 0,3 s). Las cifras en letra. De 90 a 115 palabras, de 3 a 4 rasgos del tanque y de 35 a 45 s (§ 3.2 bis: lo medido en el canal).
+    (si no, lo recorta a 0,3 s). Las cifras en letra. De 80 a 100 palabras, de 3 a 4 rasgos del tanque y de 30 a 40 s (§ 3.2 bis: lo medido en el canal).
   - Puerta 3 y antes: el modelo (`formato/BLENDER.md` § 3: `herramientas/modelos.py buscar/ver/bajar/nodos`) y su
     `modelo.json`. Si no hay ningún modelo descargable de ese tanque con licencia válida, o falta el token de Sketchfab,
     para y apúntalo en `ESTADO.md`: sin el tanque no hay vídeo.
@@ -88,10 +88,10 @@ cambios, que mandan (`formato/QUE-PASARIA.md`):
 
 - **Puerta 1**: los cuatro requisitos de su § 3.1 y la `forma` (`apuro`, `escalera` o `apuesta`). `investigacion.md` lleva **la cuenta
   entera** de cada cifra (fórmula, datos, resultado, fuente de cada dato) y qué número va a estar en pantalla, de cuánto a cuánto.
-- **Puerta 2**: la tabla de su § 3.3, **con su conclusión entera** (alivio, la idea en una frase, el dato de verdad). **De 90 a 120 palabras**, de corrido (su § 3.4: nada de telegrama), y de 3 a 5 marcas `[pausa X]` (no cuentan como palabras).
+- **Puerta 2**: la tabla de su § 3.3, **con su conclusión entera** (alivio, la idea en una frase, el dato de verdad). **De 75 a 95 palabras**, de corrido (su § 3.4: nada de telegrama), y de 3 a 5 marcas `[pausa X]` (no cuentan como palabras).
 - **Puerta 2 bis**: entre los arranques, al menos uno con el número `vivo` desde el fotograma 0 y otro sin él; y, en el `apuro`, al
   menos uno desde tus ojos (`manos_yo`) y otro desde el corte lateral.
-- **Puerta 3**: `voz.py V --idioma en --pps 2.9 --pausa-max 0.3`. **No pasa si** no dura entre 38 y 50 s; el ritmo medio puede bajar
+- **Puerta 3**: `voz.py V --idioma en --pps 2.9 --pausa-max 0.3`. **No pasa si** no dura entre 30 y 40 s; el ritmo medio puede bajar
   hasta 2 palabras por segundo.
 - **Puerta 4**: en `planos.md`, dos columnas más: **el número** (cuánto vale al entrar y al salir del plano) y **quién mira** (corte, ojos,
   fuera). De 12 a 18 planos. Las pausas son planos: di qué pasa en cada una.

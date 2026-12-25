@@ -18,16 +18,16 @@ situación se inventa; **aquí pasó de verdad**.
 **Fuera, sin excepción**: suicidios y autolesiones; agresiones, secuestros y crímenes; guerras de hoy; niños que sufren; desgracias
 de hace menos de diez años con víctimas reconocibles; medicinas, dosis y curas caseras; y retos que alguien pueda copiar en casa.
 
-## 2. La estructura (40 a 48 s)
+## 2. La estructura (34 a 39 s; tope 40; `QUE-PASARIA.md` § 3.3)
 
 | Tramo | Segundos | Qué pasa |
 |---|---|---|
 | Ya está pasando | 0 a 3 | El peligro, ya encima, sin enseñar todavía lo que hizo. La primera frase, del motor de ganchos (`GANCHOS.md`) |
-| El instinto | 3 a 10 | Lo que haría cualquiera, y por qué aquí mata. Una cifra |
-| ¿Tú qué harías? | 10 a 14 | La parada de `COMENTARIOS.md`: A, B (o C) en pantalla, y ninguna es la evidente |
-| Lo que hizo | 14 a 28 | La salida, paso a paso, y el porqué con una comparación de casa |
-| Por los pelos | 28 a 36 | El momento de la verdad, entero y sin corte |
-| Fue de verdad | 36 a 46 | El alivio, quién era, dónde y cuándo, y **la regla para recordar** en una frase |
+| El instinto | 3 a 8 | Lo que haría cualquiera, y por qué aquí mata. Una cifra |
+| ¿Tú qué harías? | 8 a 11 | La parada de `COMENTARIOS.md`: A, B (o C) en pantalla, y ninguna es la evidente |
+| Lo que hizo | 11 a 21 | La salida, paso a paso, y el porqué con una comparación de casa |
+| Por los pelos | 21 a 28 | El momento de la verdad, entero y sin corte |
+| Fue de verdad | 28 a 36 | El alivio, quién era, dónde y cuándo, y **la regla para recordar** en una frase |
 
 - **El principio no da la respuesta** (el dueño, 25-12-2026, con el del barco: abría con «he's staying inside» y luego preguntaba si salir o quedarse).
   Ni la primera frase, ni la primera imagen, ni el título dicen o enseñan cuál de las opciones es la buena. Prueba: tapa el vídeo desde la parada; si

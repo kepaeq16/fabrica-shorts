@@ -142,7 +142,7 @@ fábrica sola; 1.400 vistas, el 57 % lo vio entero) funcionaron; el KV-2 (52 s, 
 173 vistas y un 34 %. En los shorts, cuanto más largo, menos parte se ve, y eso es lo que mira YouTube para repartirlo.
 Por eso, en los vídeos de tanques (lo pidió el dueño, 10-12-2026):
 
-- **De 35 a 45 s, nunca más de 45**, también en los vídeos «especiales» o hechos a mano. Más datos no es mejor.
+- **De 30 a 40 s, nunca más de 40** (el dueño, 25-12-2026), también en los vídeos «especiales» o hechos a mano. Más datos no es mejor.
 - **De 3 a 4 rasgos del tanque**, no 5 o más: los más raros, cada uno con su imagen.
 - **Un rasgo por plano**, al ritmo del Tiger I: nada de planos lentos de ambiente ni de presentación del sitio fuera del
   plano de la pregunta.
@@ -354,7 +354,7 @@ p. ej. «This tank hits itself. Why?»). Debajo, en inglés:
 - [ ] La rareza parece imposible (no solo curiosa), va afirmada (nada de «Can you guess…» ni «They found…») y el primer
       fotograma es la pieza rara haciendo lo raro, en primer plano y con su etiqueta (§ 3.2, lo medido).
 - [ ] Tanques: el dato y la pregunta, `[pausa 3.5]` con el camino vacío, y el nombre solo cuando el tanque ya está entero
-      en el plano; de 3 a 4 rasgos, uno por plano; de 35 a 45 s.
+      en el plano; de 3 a 4 rasgos, uno por plano; de 30 a 40 s.
 - [ ] Hay lo que está en juego (una consecuencia física), de tres a cinco pasos del mecanismo, el giro y el clac.
 - [ ] **No hay frase de ficha** («It's a … from …», «This is a …»): del segundo 5 en adelante ya habla el mecanismo; el
       nombre va en el rótulo y el año en la descripción.

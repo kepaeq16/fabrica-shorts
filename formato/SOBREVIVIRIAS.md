@@ -19,17 +19,17 @@ mundo real (lo que hace un olor, una pila, la luz) es verdad o verosímil. No bu
 4. **Un poder y una debilidad**, y las dos caben en una frase de ocho palabras. La debilidad sale del poder.
 5. Se queda en la casa: su ficha (nombre interno, poder, debilidad, forma, colores, cómo se mueve, cómo suena) va en `V/monstruo.md`, para que pueda volver.
 
-## 2. La estructura (40 a 48 s; tope 50; de 95 a 125 palabras)
+## 2. La estructura (34 a 39 s; tope 40; de 75 a 95 palabras)
 
 | Tramo | Segundos | Qué pasa |
 |---|---|---|
 | El monstruo y su regla | 0 a 3 | Se le ve **entero o casi, cerca y haciendo lo suyo**, y la voz dice qué puede y qué no. La frase es la pista |
-| Dónde estás | 3 a 7 | «You're alone on…». Segunda persona. Ya está dentro |
-| Las tres salidas | 7 a 13 | A, B y C en pantalla, con dibujo y menos de 14 letras; la parada para comentar |
-| La primera muerte | 13 a 19 | La que elegiría casi todo el mundo. Falla **por la regla**, y se aprende algo |
-| La segunda muerte | 19 a 26 | La que parecía lista. Falla de otra manera, más rápida o más graciosa |
-| La que salva | 26 a 35 | La rara. La única parte con tensión de verdad: pasa a un palmo |
-| El final | 35 a 46 | Según el tipo (§ 3) |
+| Dónde estás | 3 a 6 | «You're alone on…». Segunda persona. Ya está dentro |
+| Las tres salidas | 6 a 11 | A, B y C en pantalla, con dibujo y menos de 14 letras; la parada para comentar |
+| La primera muerte | 11 a 16 | La que elegiría casi todo el mundo. Falla **por la regla**, y se aprende algo |
+| La segunda muerte | 16 a 21 | La que parecía lista. Falla de otra manera, más rápida o más graciosa |
+| La que salva | 21 a 29 | La rara. La única parte con tensión de verdad: pasa a un palmo |
+| El final | 29 a 38 | Según el tipo (§ 3) |
 
 - **Es justo**: con la primera frase, alguien listo acierta. Al acabar se piensa «claro, si lo había dicho».
 - **El principio no da la respuesta**: ni la voz, ni la imagen, ni el título enseñan la salida buena.

@@ -77,7 +77,7 @@ FORMATOS = {
     "historia": {"nombre": "Historia con un giro", "biblia": "formato/BIBLIA.md", "duracion": 58, "tope": 59.5},
     "como-funciona": {"nombre": "Cómo funciona", "biblia": "formato/COMO-FUNCIONA.md", "duracion": 33, "tope": 40.0},
     # el tercero (el dueño, 22-12-2026: «different formats… a type of quiz»): un apuro o una prueba simulados, con un número vivo
-    "que-pasaria": {"nombre": "¿Qué pasaría si…?", "biblia": "formato/QUE-PASARIA.md", "duracion": 44, "tope": 50.0},
+    "que-pasaria": {"nombre": "¿Qué pasaría si…?", "biblia": "formato/QUE-PASARIA.md", "duracion": 36, "tope": 40.0},
 }
 FORMATO = "historia"
 # los nichos con un documento suyo encima de la biblia de su formato (por el nombre que manda el panel)
