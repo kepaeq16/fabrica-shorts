@@ -361,6 +361,9 @@ python herramientas/hoja.py V/renders/<nombre>.mp4 --fps 2 -o V/renders/hojas
 2. **Tres críticos a la vez** (un solo mensaje), cada uno con el nombre del vídeo, el fichero (`renders/<nombre>.mp4`), su
    enfoque y la vuelta (`vuelta 1`): `guion` (gancho, guion y ritmo), `imagen` (personajes, platós, luz, cámara y
    subtítulos) y `tecnico` (fallos, sincronía y sonido). Cada uno deja `V/critica-<enfoque>.json` con su `vuelta`.
+   **A la vez, el inspector de contactos**, a ciegas (timeout 600000): `python herramientas/contactos.py V/renders/<nombre>.mp4 --json
+   V/contactos.json`. Busca solo cuerpos y cosas que se meten unos en otros, que es lo que el dueño ya ha tenido que señalar dos veces.
+   Cada `FALLO` se corrige en la postura o en la geometría (no tapándolo con la cámara), por delante de cualquier retoque.
 3. Junta sus cambios en una sola lista, de lo que más espectadores salva a lo que menos, sin repetidos, y **aplícalos tú**,
    acto por acto: son retoques (un encuadre, un tiempo, una expresión, un efecto de sonido) sobre ficheros que ya existen,
    y un subagente por acto cuesta diez veces más que hacerlos tú. Los de sonido van a `V/sonido.json` y se vuelve a pasar
@@ -376,7 +379,9 @@ python herramientas/hoja.py V/renders/<nombre>.mp4 --fps 2 -o V/renders/hojas
    costó tanto como montar medio vídeo y devolvió otra lista de retoques. **Dos vueltas como mucho, en cualquier caso.**
 
 **No pasa si**: el render falla (lee el final de `V/renders/manos-previa/manos.log`: si es de la escena, se corrige; si es
-de la máquina, se pide otra vez, una vez), o la última crítica de algún enfoque sigue en `rehacer`.
+de la máquina, se pide otra vez, una vez), o la última crítica de algún enfoque sigue en `rehacer`, o el **máster final** no sale limpio de
+`contactos.py` (se pasa otra vez sobre él; con `--de` y `--a` basta el tramo de lo corregido). Lo que se deje por ser un falso positivo se
+explica en el `INFORME.md` con su segundo.
 
 ## Puerta 8 · El máster (deja `V/renders/<nombre>.mp4`, `V/renders/descripcion.txt` y `V/INFORME.md`)
 

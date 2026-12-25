@@ -101,7 +101,10 @@ en cuanto el plano se acerca. Dos cuerpos se **tocan** por la superficie; no se 
    Un brazo con la mano a menos de 0,35 m del pecho se mete en el cuerpo: se separa el codo o se aleja el objeto.
 4. **Se comprueba, plano a plano, antes de la previa**: por cada contacto (mano y objeto, objeto y cuerpo, objeto y mesa, persona y máquina) una foto de cerca a tamaño completo y
    **desde el lado** (la del plano a veces lo tapa). En `planos.md`, columna `contactos`: qué toca a qué y «bien» o lo que se corrigió. Un contacto sin mirar no está hecho.
-5. Las únicas excepciones: lo que de verdad se hunde (pies en la nieve, un niño en las hojas) y lo que va dentro de otra cosa (la bala en la recámara).
+5. **Alguien que asoma por un roto, una ventana o una escotilla** (el tripulante del Wellington, 25-12-2026, parecía incrustado en la pared): el hueco es
+   más ancho que sus hombros y **se ve aire alrededor**; lo de dentro queda dentro, y ni borde, ni retal, ni barra le pasan por delante del cuerpo.
+6. Y al final lo mira otro, a ciegas: `python herramientas/contactos.py <vídeo>`.
+7. Las únicas excepciones: lo que de verdad se hunde (pies en la nieve, un niño en las hojas) y lo que va dentro de otra cosa (la bala en la recámara).
 
 ## 8. El sonido: un sitio, no una lista de efectos
 
