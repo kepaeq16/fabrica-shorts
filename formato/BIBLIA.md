@@ -7,7 +7,7 @@ repositorio).
 
 ## 1. El formato en cuatro líneas
 
-- Un short vertical de **55 a 59,5 s** (nunca 60: así se publica en todas las plataformas) que cuenta **una historia con un
+- Un short vertical de **30 a 40 s** (el dueño, 26-12-2026; antes, de 55 a 59,5) que cuenta **una historia con un
   mecanismo real escondido**: alguien hace algo que parece
   una tontería, todos se ríen de él, y al final resulta que sabía algo que los demás no.
 - Una sola voz de narrador, rápida y sin pausas, desde el primer fotograma. Sin intro, sin logo, sin despedida, sin «sígueme».
@@ -28,9 +28,9 @@ repositorio).
 
 - Los que mejor van duran de **58 a 67 s**. Los de 31 a 41 s (explicaciones sin historia) son, con diferencia, los que peor
   fueron.
-- **Aquí, por debajo de 60 s siempre**: a 64 s no hay garantía en todas las plataformas (Snapchat Spotlight, y YouTube con
-  una reclamación de Content ID de la música). No cuesta nada: la mitad de los de la referencia duran 60 s o menos y van
-  igual de bien.
+- **Aquí, de 30 a 40 s** (el dueño, 26-12-2026), aunque la tabla de arriba sea de vídeos más largos. Los cortos que fallaron
+  eran explicaciones sin historia: en 36 s la historia sigue entera (acto, burla, mecanismo y remate) y lo que se quita son
+  golpes de la escalada y datos de adorno, nunca el mecanismo ni el remate.
 - El vídeo **acaba en la última palabra**. La última frase es el remate; después no hay nada.
 - Cortes en seco, casi ninguno (0 o 1 por vídeo): la cámara viaja de una cosa a la siguiente.
 
@@ -93,17 +93,17 @@ De los tres ganchos que se escriben (§ 4), gana el que pasa la prueba: **¿pare
 fotograma?** El objetivo, a las 24 horas: **85 % o más** en «Se quedaron viendo». Por debajo del 70 %, se apunta el
 gancho en el `INFORME.md` para no repetirlo.
 
-### 3.3 La estructura, frase a frase (para unos 58 s y 210 palabras)
+### 3.3 La estructura, frase a frase (para unos 36 s y 130 palabras)
 
 | Tramo | Segundos | Qué pasa | Marcas habituales |
 |---|---|---|---|
-| Gancho | 0 a 4 | El acto absurdo | — |
-| Situación | 4 a 12 | Quién, dónde, qué se juega; presente, detalles concretos | **«Verás,»** («You see,») abre aquí en 14 de 31 |
-| La burla | 12 a 20 | Alguien se ríe o le grita, **con una frase dicha en personaje** | Una pregunta con chiste: «¿Estamos luchando o rallando queso?» |
-| Escalada | 20 a 40 | De 3 a 5 golpes, cada uno un poco más grande; el rival hace lo sensato y va ganando; pasa el tiempo | «Pero se pone más raro», «Entonces», «Mientras tanto» |
-| La pregunta | 38 a 44 | Un hueco abierto, una sola vez | «Espera, ¿qué?», «¿Y qué hay ahí dentro?», «¿Cómo es posible?» |
-| El mecanismo | 44 a 56 | La explicación real, con una comparación cotidiana | «Verás,» o «Pues» + «¿Alguna vez has soplado un plato de sopa?» |
-| Remate | 56 a 60 | La consecuencia irónica, corta, y fin | Acaba en la palabra que la remata |
+| Gancho | 0 a 3 | El acto absurdo | — |
+| Situación | 3 a 7 | Quién, dónde, qué se juega; presente, detalles concretos | **«Verás,»** («You see,») abre aquí en 14 de 31 |
+| La burla | 7 a 11 | Alguien se ríe o le grita, **con una frase dicha en personaje** | Una pregunta con chiste: «¿Estamos luchando o rallando queso?» |
+| Escalada | 11 a 18 | 2 golpes (3 si son muy cortos), cada uno un poco más grande; el rival hace lo sensato y va ganando; pasa el tiempo | «Pero se pone más raro», «Entonces», «Mientras tanto» |
+| La pregunta | 18 a 21 | Un hueco abierto, una sola vez; es también la parada para que comenten (`COMENTARIOS.md`) | «Espera, ¿qué?», «¿Y qué hay ahí dentro?», «¿Cómo es posible?» |
+| El mecanismo | 21 a 32 | La explicación real, con una comparación cotidiana | «Verás,» o «Pues» + «¿Alguna vez has soplado un plato de sopa?» |
+| Remate | 32 a 36 | La consecuencia irónica, corta, y fin | Acaba en la palabra que la remata |
 
 Dos modos: **historia** (tercera persona, «él», presente; el de casi todos los mejores) e **imagina** («Imagina que estás…»,
 segunda persona; va bien para leyes raras y experimentos mentales).
@@ -118,12 +118,12 @@ de…»); un final que deja la consecuencia a punto de pasar en vez de enseñarl
 - **Presente** para contar (el gancho va en pasado; lo demás, casi todo en presente). En español, pretérito simple, no
   compuesto.
 - **Concreto**: 82 agujeros, 39 pies, 15 minutos, «un traje blanco», «una silla de playa». Una cifra exacta hace creíble lo
-  absurdo. De una a tres cifras por vídeo, no más.
+  absurdo. Una o dos cifras por vídeo, no más.
 - **Sin nombres** casi siempre: «él», «su jefe», «el capitán», «el tipo rico», «su colega». Un nombre solo si es un chiste
   (un pistolero al que llaman «el Lento»).
-- **Diálogo en personaje**: dos o tres frases cortas dichas por alguien de la historia, sin «dijo» delante cuando se entiende.
+- **Diálogo en personaje**: una o dos frases cortas dichas por alguien de la historia, sin «dijo» delante cuando se entiende.
   Son donde van los chistes, y dan aire a la voz.
-- **Uno o dos chistes de exageración**: «ese caballo perdió una carrera contra el carro de la leche, y el carro lo llevaba él».
+- **Un chiste de exageración**: «ese caballo perdió una carrera contra el carro de la leche, y el carro lo llevaba él».
 - **Nunca se describe lo que ya se ve**, y nunca se explica el remate.
 - **Verdad**: el mecanismo y el hecho central son reales y se han comprobado en dos fuentes. La historia que lo envuelve
   puede ser una fábula (personajes sin nombre, escenas inventadas), pero no afirma como hecho histórico lo que no lo es: nada
@@ -133,12 +133,12 @@ de…»); un final que deja la consecuencia a punto de pasar en vez de enseñarl
 
 3,7 palabras por segundo, en inglés y en español. Las voces de la casa dan de 3,1 a 3,5 al natural en un guion entero; la
 herramienta de voz recorta las pausas y las aprieta lo que falte (menos de x1,1, no se nota) hasta 3,7.
-Para 57-59 s: **de 200 a 215 palabras** (contadas con una orden, `wc -w`, nunca a ojo). Menos de 185 se queda en un vídeo
-corto; con más de 220 la voz se pasa de 59,5 s. Ninguna pausa de más de 0,2 s. En español de Latinoamérica la voz va más
-despacio (2,6 a 2,9 al natural) y hay que apretarla más (hasta x1,2): mejor quedarse en **195 a 210 palabras** y evitar las
+Para 34-38 s: **de 120 a 135 palabras** (contadas con una orden, `wc -w`, nunca a ojo, con la parada para que comenten
+dentro). Con más de 140 la voz se pasa de 40 s. Ninguna pausa de más de 0,2 s. En español de Latinoamérica la voz va más
+despacio (2,6 a 2,9 al natural) y hay que apretarla más (hasta x1,2): mejor quedarse en **110 a 128 palabras** y evitar las
 frases cargadas de cifras largas.
 
-**El tope es de 59,5 s y lo hace cumplir la herramienta de voz.** Si la voz se pasa por poco, la acelera lo justo (hasta un
+**El tope es de 40 s y lo hace cumplir la herramienta de voz.** Si la voz se pasa por poco, la acelera lo justo (hasta un
 12 % más, sin cambiar el tono: unos 4,1 palabras por segundo, lo más rápido de la referencia); si se pasa más, no escribe la
 voz y dice cuántas palabras quitar. La aceleración es la red, no el plan: el guion se escribe para que quepa.
 
@@ -151,7 +151,7 @@ voz y dice cuántas palabras quitar. La aceleración es la red, no el plan: el g
 - **Los demás idiomas y acentos** (desde el 20-11-2026, todos los de `herramientas/idiomas.py`): se escribe como lo diría un
   narrador nativo de ese país, en su registro coloquial y con sus palabras de todos los días, nunca traducido. Las reglas de
   arriba (el gancho, la estructura, el ritmo) valen igual; lo que no vale es el número de palabras, porque cada idioma cabe
-  distinto en 58 s: manda el tiempo de la voz (`voz.py` dice si sobra), no las 210 palabras.
+  distinto en 36 s: manda el tiempo de la voz (`voz.py` dice si sobra), no las 130 palabras.
 - No se traduce un guion de un idioma a otro: se vuelve a escribir, con sus chistes y sus comparaciones (los pies son metros,
   los dólares son lo que toque).
 
@@ -182,10 +182,10 @@ Por nicho, dónde suele estar la historia:
 ### 5.1 Lo que se ve
 
 - **Cada frase, su imagen**, literal: si el guion dice «82 agujeros», se ven los agujeros. Los objetos cargan con el chiste.
-- **Cambia casi cada segundo**: en 60 s hay de 15 a 25 planos en 5 a 8 sitios distintos. Ninguna imagen aguanta quieta más
+- **Cambia casi cada segundo**: en 36 s hay de 10 a 16 planos en 3 a 5 sitios distintos. Ninguna imagen aguanta quieta más
   de 3 s, y dentro de un plano siempre se mueve algo (la cámara empuja, un personaje reacciona, un objeto cae).
 - **La luz cuenta el tiempo y el ánimo**: mediodía al empezar, atardecer cuando la cosa se tuerce, noche azul para el
-  peligro o la explicación, amanecer para el remate. Cambia de dos a cuatro veces por vídeo.
+  peligro o la explicación, amanecer para el remate. Cambia dos o tres veces por vídeo.
 - **Color**: muy saturado y con contraste; luz cálida, sombras azules o violetas. Nada de pasteles ni de grises.
 
 ### 5.2 Los personajes
@@ -220,7 +220,7 @@ Ningún otro texto en pantalla, salvo carteles que sean parte del mundo.
 - **Voz**: un narrador, tono firme y constante, rápido. Es lo que más alto suena.
 - **Música**: un fondo ligero y juguetón (o del ambiente de la historia), unos 11 dB por debajo de la voz. Una sola pieza.
 - **Efectos**: uno por cada cosa que pasa (un golpe, un silbido en cada barrido, una caída, un «pop» cuando aparece algo).
-  De 12 a 25 por vídeo. Van en su palabra, o hasta tres fotogramas antes.
+  De 8 a 16 por vídeo. Van en su palabra, o hasta tres fotogramas antes.
 - **Nivel**: −14 LUFS, muy comprimido.
 - La música y los efectos son Creative Commons con atribución: los créditos van **en la descripción**, nunca en el vídeo.
 
@@ -230,9 +230,9 @@ Ningún otro texto en pantalla, salvo carteles que sean parte del mundo.
 - [ ] El gancho parece imposible (no solo curioso), su sujeto es quien hace la cosa rara (nada de «vieron» ni
       «encontraron») y el primer fotograma es la cosa rara haciendo lo raro, en primer plano (§ 3.2, lo medido).
 - [ ] El hecho central y cada cifra tienen fuente en `investigacion.md`.
-- [ ] De 200 a 215 palabras (195 a 210 en Latinoamérica); el vídeo dura de 55 a 59,5 s y acaba en la última palabra.
+- [ ] De 120 a 135 palabras (110 a 128 en Latinoamérica); el vídeo dura de 30 a 40 s y acaba en la última palabra.
 - [ ] Hay burla, hay pregunta, hay mecanismo con comparación cotidiana y hay remate.
-- [ ] De 15 a 25 planos; ninguno quieto más de 3 s; al menos dos cambios de luz.
+- [ ] De 10 a 16 planos; ninguno quieto más de 3 s; al menos dos cambios de luz.
 - [ ] Cada frase tiene su imagen, y cada cosa que pasa, su efecto de sonido.
 - [ ] Los subtítulos dicen lo que dice la voz, palabra por palabra.
 - [ ] Nada copiado de la referencia, y los créditos de música y efectos, en la descripción.

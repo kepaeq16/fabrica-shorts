@@ -1,6 +1,6 @@
 ---
 name: short-animado
-description: El procedimiento completo de la fábrica de shorts para hacer un short animado narrado (personajes 2D en un mundo 3D de dibujos, unos 60 s, con subtítulos de una palabra) a partir de una idea, un enlace o solo un nicho; investigación, guion, voz de Cartesia, plan de planos, platós y escena con el motor, sonido, render en una máquina alquilada, crítica, máster y control de calidad. Úsala siempre que haya que hacer, continuar, corregir o rehacer un vídeo de `videos/<nombre>/`.
+description: El procedimiento completo de la fábrica de shorts para hacer un short animado narrado (personajes 2D en un mundo 3D de dibujos, de 30 a 40 s, con subtítulos de una palabra) a partir de una idea, un enlace o solo un nicho; investigación, guion, voz de Cartesia, plan de planos, platós y escena con el motor, sonido, render en una máquina alquilada, crítica, máster y control de calidad. Úsala siempre que haya que hacer, continuar, corregir o rehacer un vídeo de `videos/<nombre>/`.
 ---
 
 # Hacer un short animado
@@ -177,7 +177,7 @@ otro lado o se cambia, y se dice en el informe), o el hecho central tiene una so
    escalada, pregunta, mecanismo, remate) y la cuenta de palabras (`wc -w V/guion.txt`: se cuenta con la orden, no a ojo).
 6. Llama al **`verificador`** con el nombre del vídeo y aplica sus correcciones (`V/verificacion.md`).
 
-**No pasa si**: tiene menos de 190 o más de 220 palabras (en español de Latinoamérica, de 185 a 212); la primera frase no
+**No pasa si**: tiene menos de 110 o más de 140 palabras (en español de Latinoamérica, de 100 a 132); la primera frase no
 se entiende sola o no es un hecho paradójico; falta la burla en boca de un personaje, la pregunta, el mecanismo con su
 comparación o el remate; la última frase no es el remate; o el verificador dice «no se sostiene».
 
@@ -227,16 +227,16 @@ Dice cuántas palabras, a qué ritmo y cuánto dura. `V/voz/palabras.json` es la
 
 - Lee `palabras.json` de arriba abajo: si una cifra o un nombre salió partido o raro, corrige el guion (escríbelo como
   suena) y vuelve a locutar.
-- **El vídeo nunca llega a 60 s** (su tope, `duracion_max` en `V/encargo.json`, es 59,5). `voz.py` lo hace cumplir: si la
+- **El vídeo nunca pasa de su tope** (`duracion_max` en `V/encargo.json`: 40 s; los encargos de antes del 26-12-2026 pueden traer 59,5). `voz.py` lo hace cumplir: si la
   voz se pasa por poco, la acelera lo justo sin cambiar el tono y lo dice; si se pasa más, **sale con error, no escribe
   `voz.wav` ni `palabras.json`**, y dice cuántas palabras quitar: se quitan del guion (una frase de la escalada, casi
-  siempre) y se locuta otra vez. Si dura menos de 55 s, se añade una frase. No se toca la velocidad a mano.
+  siempre) y se locuta otra vez. Si dura menos de 30 s, se añade una frase. No se toca la velocidad a mano.
 - Si la herramienta tuvo que apretar más de x1,2 (lo dice), la voz va a sonar atropellada: quita una frase o prueba otra voz
   de la casa.
 - Volver a apretar (`--pps`, `--pausa-max`) no gasta crédito y **cambia todos los segundos, pero no los índices**; cambiar
   una letra de `guion.txt` vuelve a llamar a la voz. Por eso nada se ata a segundos escritos a mano.
 
-**No pasa si**: la duración no está entre 55 y 67 s, o el ritmo queda por debajo de 3,5 palabras por segundo.
+**No pasa si**: la duración no está entre 30 y 40 s (o pasa del tope de su encargo), o el ritmo queda por debajo de 3,5 palabras por segundo.
 
 ## Puerta 4 · El plan de planos (deja `V/planos.md`)
 
@@ -247,9 +247,9 @@ Con `motor/API.md` leído (sobre todo sus listas del § 14 y el catálogo del ki
 
 Reglas (biblia § 5):
 
-- **De 15 a 25 planos**, de 1,5 a 4,5 s cada uno; ninguno de más de 5 s. El gancho, de 2 a 4 s, y su primer fotograma ya
+- **De 10 a 16 planos**, de 1,5 a 4,5 s cada uno; ninguno de más de 5 s. El gancho, de 2 a 4 s, y su primer fotograma ya
   enseña el acto absurdo (no un plano general vacío).
-- **De 5 a 8 platós**; se vuelve a un plató cuando la historia vuelve a ese sitio. Al menos **dos cambios de luz** con sentido.
+- **De 3 a 5 platós**; se vuelve a un plató cuando la historia vuelve a ese sitio. Al menos **dos cambios de luz** con sentido.
 - Cada plano enseña **lo que dice su frase**, con el objeto del chiste en el centro. Si una frase no se puede dibujar, se
   cambia la frase.
 - En cada plano se mueve algo, y la cara de quien sale dice lo que siente. Quién habla cuando hay una frase de personaje.
@@ -269,7 +269,7 @@ Al final de `planos.md`:
 - **Los actos**: los planos, repartidos en **cuatro o cinco bloques seguidos** de tamaño parecido (el gancho y la situación;
   la burla; la escalada; el mecanismo; el remate), cada uno con su nombre (`acto1`…) y sus números de plano.
 
-**No pasa si**: hay menos de 15 planos, alguna palabra sin plano, un tramo de más de 5 s sin cambio de imagen o un solo ánimo
+**No pasa si**: hay menos de 10 planos, alguna palabra sin plano, un tramo de más de 5 s sin cambio de imagen o un solo ánimo
 de luz en todo el vídeo.
 
 **Con `"detalle": true` en el encargo**: `formato/DETALLE.md` manda sobre lo de arriba en lo que se ve (sus cinco capas, los
@@ -341,7 +341,7 @@ fichero del acto; un acto entero que no funciona vuelve a su montador con lo que
 - La tinta negra dibuja el mundo; ningún plano de color liso sin nada.
 - El subtítulo se lee, dice la palabra que toca y no tapa una cara.
 
-**No pasa si**: `--comprobar` falla, hay menos de 15 planos o alguno de más de 5 s, o queda algún plano que no pasa esa lista.
+**No pasa si**: `--comprobar` falla, hay menos de 10 planos o alguno de más de 5 s, o queda algún plano que no pasa esa lista.
 
 ## Puerta 6 · El sonido (deja `V/sonido.json` y `V/audio/mezcla.wav`)
 

@@ -56,7 +56,7 @@ Sin enfoque, lo miras todo. Tus hojas van en `videos/<nombre>/renders/critica-<e
   la voz dice una frase de ficha («It's a … from …», «This is a …», nombre y año sin mecanismo): es donde la gente se iba;
   veredicto `rehacer` y en el cambio, la frase que hay que quitar. Una consecuencia que no es física («the same steel
   would stop far less») es un cambio, no un `rehacer`.
-- **Imagen que no cambia**: cualquier tramo de más de 3 s con la misma composición y nada moviéndose. Menos de 15 planos en 60 s.
+- **Imagen que no cambia**: cualquier tramo de más de 3 s con la misma composición y nada moviéndose. Menos de 10 planos en 36 s.
 - **Frases sin imagen**: el guion dice algo concreto (una cifra, un objeto, una acción) y en pantalla hay otra cosa o nada.
 - **Personajes sin vida**: caras neutras donde tendría que haber una reacción, personajes de espaldas a lo que pasa, tiesos,
   flotando sobre el suelo, cortados por el borde, o todos iguales (no se distingue al protagonista).

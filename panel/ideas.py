@@ -706,7 +706,7 @@ def _prompt(nicho: str, idioma: str, hist: list[dict], tema: str, angulo: str, n
     if repetida:
         otra_vez = (f"\nLa que acabas de proponer ({repetida.get('protagonista') or 'esa'}: {repetida.get('suceso') or ''}) "
                     "ya está hecha: tiene que ser otra historia, con otro protagonista.\n")
-    return f"""Propón UNA idea para un short animado narrado de unos 55 segundos para un canal de «{nombre}» ({deque}).
+    return f"""Propón UNA idea para un short animado narrado de unos 35 segundos para un canal de «{nombre}» ({deque}).
 
 Lo que manda es el canal: quien lo vea tiene que llevarse {se_lleva}. La historia es el vehículo, no el tema: si solo roza
 el nicho (pasa por allí, pero al acabar no se ha aprendido nada de «{nombre}»), no vale; busca otra. El mecanismo que
@@ -740,9 +740,9 @@ lo que haces:
 CANDIDATAS
 (las {CANDIDATAS}, numeradas)
 IDEA
-(sin título y sin comillas: primero el gancho, una frase con uno de los moldes buenos; luego, en un solo párrafo de 4 a 6
+(sin título y sin comillas: primero el gancho, una frase con uno de los moldes buenos; luego, en un solo párrafo de 3 a 5
 frases, quién hizo qué, quién se rió o se opuso, el mecanismo real explicado con una comparación de andar por casa (ahí va lo
-que se aprende) y el remate. Como mucho 130 palabras)
+que se aprende) y el remate. Tiene que poder contarse entera en 35 segundos: uno o dos golpes de escalada, sin vueltas. Como mucho 100 palabras)
 FICHA
 protagonista: (nombre y apellido de quien lo hizo; si fue un grupo, cuál)
 suceso: (qué pasó, dónde y en qué año, en menos de 14 palabras)
