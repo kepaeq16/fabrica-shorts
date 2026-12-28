@@ -18,10 +18,15 @@ lo más alto, el instinto ya ha fallado y la respuesta aún no se ha dicho. Así
    muy lento hacia la cara, el fondo un punto más oscuro y, en grande, la pregunta y las tarjetas (`hud` `opciones`, o rótulos). El número vivo se queda quieto y late.
    Una flecha o un bocadillo de comentario pequeño, dibujado; nada que imite los botones de la aplicación.
 5. **Cómo suena**: el ruido se corta de golpe y queda un latido o un tictac. Al volver, golpe y todo otra vez a la vez.
-6. **Cuánto**: de 2 a 3 s contando la frase, y se arranca otra vez en cuanto acaba. Es lo único del vídeo que puede estar parado.
+6. **Cuánto: la voz pregunta y luego se calla 2 s enteros** (de 1,8 a 2,3 s, medidos en `voz/palabras.json` desde el final de la última palabra de la
+   pregunta hasta la primera palabra siguiente; el dueño, 28-12-2026: «there's very little time for the viewer to decide»). Con la frase, la parada entera
+   sale por 4 o 5 s. **Se escribe en `guion.txt`**, justo detrás de la pregunta: `[pausa 2]`. Sin esa marca, `voz.py` recorta el silencio a 0,18 s. Las opciones están en pantalla desde que se nombran y siguen hasta el final del silencio, sin que nada las tape.
+   **El silencio no está vacío**: una cuenta atrás que se ve (un aro que se vacía o 3-2-1, fuera de la zona del subtítulo), un tictac y la cámara acercándose
+   despacio. Una imagen quieta y muda se la salta la gente. Es lo único del vídeo que puede estar parado, y al acabar se arranca de golpe.
+   Si un encargo antiguo pide una parada más corta, manda esto.
 7. **La vuelta responde a quien comentó**: la frase siguiente recoge una de las salidas («If you said push harder, you're still
    stuck.»). No se inventa lo que dice «la mayoría».
-8. No se cuenta en el tope de palabras de la biblia, pero sí en el de segundos: si no cabe, se quita de otro sitio.
+8. No se cuenta en el tope de palabras de la biblia, pero sí en el de segundos (40): si no cabe, se quita texto de otro sitio, nunca del silencio.
 
 En `renders/descripcion.txt`, la pregunta de la descripción es **la misma** que la de la parada. Y en `renders/comentario.txt`, el comentario que se
 deja fijado al publicar: la pregunta y las opciones, en una línea.

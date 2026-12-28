@@ -132,7 +132,7 @@ Lo que falló en diciembre: se preguntaba **lo que sabes**, no se veía nada mie
 1. **Los tres se ven desde el primer segundo** y son tan distintos que cualquiera se moja sin saber nada (un hombre, un camión, un
    tanque). Nada de tres tanques parecidos.
 2. **La respuesta no se dice: pasa.** Cada opción se prueba, del que más gente elegiría al que menos, y el ganador va el último.
-3. **La única parada es la de los comentarios** (`COMENTARIOS.md` § 1): «A, B or C? Comment your pick», 2 s, con los tres delante. No hay otra espera.
+3. **La única parada es la de los comentarios** (`COMENTARIOS.md` § 1): «A, B or C? Comment your pick», y 2 s de silencio con la cuenta atrás y los tres delante. No hay otra espera.
 4. `hud` `opciones` arriba en todos los planos (`t` = cuándo se resuelve cada una; `ahora` = la que se prueba). Con `opciones` no
    va el `vivo` grande arriba: el número va pegado al concursante (`contador` con `en`).
 5. **La mayoría tiene que fallar.** Si el ganador es el evidente, no hay vídeo: se busca otra terna.
@@ -152,7 +152,7 @@ persona, tu respiración y todo lo de fuera sordo (`filtro`); **silencio de verd
 - [ ] `apuro`: de 3 a 6 planos en primera persona. `escalera` y `apuesta`: el mismo encuadre en cada prueba.
 - [ ] La física tiene su cuenta y dos fuentes; en la descripción se dice qué se inventa (la situación) y qué se simplifica.
 - [ ] Nadie muere en pantalla; nada que se pueda imitar en casa ni que enseñe a hacer daño.
-- [ ] La parada está en su sitio, dura de 2 a 3 s y se contesta con una letra o tres palabras.
+- [ ] La parada está en su sitio, deja 2 s de silencio después de la pregunta, con cuenta atrás, y se contesta con una letra o tres palabras.
 - [ ] Hay conclusión de 5 a 7 s: alivio, la idea en una frase y el dato de verdad; el último plano aguanta 1 s y la música termina (si va en bucle, enlaza).
 - [ ] Dura de 30 a 40 s, y a la mitad todavía no se sabe cómo acaba.
 - [ ] La descripción acaba en «3D animated simulation made with AI. Not real footage. Synthetic narration.»
