@@ -94,8 +94,16 @@ votación de 1882, diez a siete (STRUCTURE Magazine, «Brooklyn Bridge, Part 2»
 **Que lo mire el verificador de cada capítulo**: que la voz cambia con aire comprimido (cap. 3).
 **Límites**: nadie muere en pantalla (una gorra en el suelo, una silla vacía); la avalancha, solo sombras y sombreros que caen; sin sangre. Personas reales, como muñecos y sin caricatura. Nada copiado de los otros vídeos del tema.
 
-**La portada y el arranque van juntos**: la miniatura es el corte de la caja en el fondo del río, con la torre encima y los hombres dentro («BAJO EL RÍO»). El primer plano del capítulo 1 es esa misma imagen, ya en movimiento: el río
-cortado de lado, la caja, la luz de dentro, y la cámara que entra en ella mientras se dice la segunda frase.
+## 9. El arranque (se pega delante del 1)
+Veintiún elefantes están a punto de cruzar este puente. Y la gente mira sin respirar. Porque de este puente no se fía nadie.
+¿Aguantará?
+Para saberlo, hay que bajar al fondo del río.
+
+## Cómo se abre
+**La portada y el arranque van juntos** (elegida por el dueño el 29-12-2026): la miniatura es el elefante gigante que cruza el puente hacia la cámara, con la fila detrás y un hombre de chistera asustado. El vídeo abre con un arranque corto (6 a 10 s) con esa misma imagen en movimiento: el primer elefante pone la pata en las tablas, la gente se aparta y la voz deja la pregunta sin contestar («¿aguantará?»). Se corta ahí y empieza el capítulo 1, que se queda como está. La respuesta llega en el capítulo 8. El arranque se hace aparte y se pega delante. Es el «capítulo» 9 solo para la fábrica: va el PRIMERO del vídeo (en `sonido.json`, `enlaza` y no `sigue`), dura de 8 a 13 s y no lleva parada para comentar.
+**El primer fotograma tiene que ser la miniatura**: cámara a ras de las tablas, el elefante enorme a la derecha viniendo hacia la cámara con la pata levantada, la fila detrás, los dos arcos de piedra, cielo de tormenta con naranja al fondo y el hombre de la chistera a la izquierda, asustado. **Y ya en movimiento desde el fotograma 0**: la pata baja, la tabla cede un poco y cruje, el hombre se echa atrás. En «¿Aguantará?», la pata a punto de pisar y medio segundo de silencio. La última frase baja la cámara por el borde del puente, atraviesa el agua y acaba en el corte de la caja, que es el primer plano del capítulo 1. METROS: +41 arriba (o lo que diga el verificador para la altura de la calzada sobre el agua) y baja con la cámara.
+**Que lo mire el verificador**: cuántos elefantes, el día y la hora (si fue de noche, se deja la última luz y se encienden los faroles, y la descripción lo dice), y que en 1884 había desconfianza tras la avalancha de 1883.
+Los elefantes no sufren ni se caen, y nada atraviesa nada (patas y tablas, trompas y barandillas). Texto de la miniatura: «¿Y SI SE CAE?» (aprobada el 29-12-2026; el fichero, 1920×1080: https://d2ol7oe51mr4n9.cloudfront.net/user_3N2bsaUSyhXeQL0mV4SZwLB6EUT/f27ff9c8-8a2d-4a1f-a1e7-0eea5c453c81.png).
 
 ## La casa
 **Formato**: historia
