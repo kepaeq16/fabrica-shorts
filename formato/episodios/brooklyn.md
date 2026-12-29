@@ -110,4 +110,4 @@ Los elefantes no sufren ni se caen, y nada atraviesa nada (patas y tablas, tromp
 La voz: diego (es-ES), `--pps 2.3 --pausa-max 0.35`. Una sola llamada por capítulo, con el guion ya verificado.
 El número vivo: LOS METROS (`titulo: 'METROS'`), arriba a la izquierda: baja con la caja (caps. 1 a 5) y sube con el puente (6 a 8).
 Personajes que se repiten: **John** (barba blanca, levita negra); **Washington** (bigote, chaleco gris; desde el 6, en bata, pálido, junto a su ventana); **Emily** (vestido ciruela, moño, plano enrollado bajo el brazo); **Haigh** (chistera ladeada, sonrisa); el capataz (gorra, farol).
-La música: una sola pista para los ocho, con misterio y empuje, de al menos tres minutos, CC0, CC BY o CC BY-SA comprobada. **Nada de Blue Dot Sessions**.
+La música: una sola pista para los ocho, con misterio y empuje, de al menos tres minutos, CC0 o CC BY comprobada (**nunca CC BY-SA**: podría obligar a publicar el vídeo entero con esa licencia). La que manda es la que lleve hoy el capítulo 1. **Nada de Blue Dot Sessions**.
