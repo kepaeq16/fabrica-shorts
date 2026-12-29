@@ -1,14 +1,14 @@
 # Episodio largo 3 · El puente de Brooklyn: una familia contra un río
 
 Pedido por el dueño el 26-12-2026 (el primero de los semanales, domingos a las 17:00 en Curiosidades al Límite; este, el 3 de enero). Tema con demanda probada: `claude/spanish-long-video-topics.md`
-en el proyecto. **Guion PENDIENTE de su aprobación.** Ocho capítulos, unos 12 minutos; el número vivo son LOS METROS (bajo el agua al principio, sobre el agua después).
+en el proyecto. **El dueño lo mandó empezar el 28-12-2026 (capítulo 1; los demás, cuando lo vea).** Ocho capítulos, unos 12 minutos; el número vivo son LOS METROS (bajo el agua al principio, sobre el agua después).
 Idea que lo sostiene: el puente aguanta porque alguien contó, desde el primer día, con que algo iba a salir mal.
 
 ## 1. La caja
 Nueva York, invierno de mil ochocientos setenta y uno. Debajo de este río hay hombres trabajando. Y no son buzos.
 Están dentro de una caja de madera gigante, puesta boca abajo contra el fondo. Pican piedra a la luz de una llama. Fuera, el río entero intenta entrar. Y lo único que lo para es aire.
 Encima de sus cabezas crece una torre de piedra. Cuanto más cavan ellos, más se hunde la caja, y más pesa lo de arriba.
-Aquí va a nacer el puente más largo del mundo. Le va a costar la vida al hombre que lo dibujó. Va a dejar encerrado en una habitación a su hijo. Y lo va a sacar adelante una mujer que, cuando empezó todo, no sabía hacer puentes.
+Aquí va a nacer el puente colgante más largo del mundo. Ya le ha costado la vida al hombre que lo dibujó. Va a dejar encerrado en una habitación a su hijo. Y lo va a sacar adelante una mujer que, cuando empezó todo, no sabía hacer puentes.
 Quédate hasta el final, porque dentro de ese puente hay algo que no debería estar ahí. Y lleva más de ciento cuarenta años.
 
 ## 2. El hombre que lo dibujó
@@ -35,7 +35,7 @@ Diciembre de mil ochocientos setenta. Alguien acerca una vela al techo. Y el tec
 Tú dirás: pues están debajo de un río, lo apagan y ya está. No. Ahí dentro el aire está apretado, y con el aire apretado el fuego corre mucho más. La llama se mete por las juntas y desaparece dentro de la madera. Desde fuera no se ve nada. Y encima de ese techo hay una torre de piedra.
 Washington baja y se queda horas y horas, buscando el fuego a golpe de taladro. Hasta que se le doblan las piernas y lo sacan en brazos.
 Tienes dos opciones. A: seguir buscando la brasa a mano, y no parar la obra. B: abrir la puerta al río, inundarlo todo, y arriesgarte a que la caja no aguante el peso. ¿Tú qué harías? Escríbelo antes de que te lo cuente.
-Él elige la B. Deja entrar el agua a propósito, y espera días con la torre apoyada encima.
+Eligen la B. Dejan entrar el agua a propósito, y esperan días con la torre apoyada encima.
 Aguantó. Rellenaron los huecos quemados, bajaron un poco más, y a unos trece metros y medio encontraron un suelo tan duro que dijeron: aquí.
 Una torre lista. Quedaba la otra. Y la otra era casi el doble de honda.
 
@@ -51,13 +51,13 @@ Una de las dos torres del puente de Brooklyn no está apoyada en roca. Está apo
 Pero él ya había bajado demasiadas veces. Ese mismo año, la enfermedad lo tumba a él. No se va a recuperar del todo nunca.
 
 ## 6. Emily
-Le duele todo. No soporta el ruido. Apenas puede leer. Se encierra en una habitación de su casa, en Brooklyn, con una ventana que da al río. Y desde esa ventana, con un catalejo, dirige la obra.
+Le duele todo. No soporta el ruido. Apenas puede leer. Se encierra en una habitación de su casa, en Brooklyn, con una ventana que da al río. Y desde esa ventana, con unos prismáticos, dirige la obra.
 Falta casi todo: los cables, la carretera, unir las dos orillas. Diez años de trabajo. ¿Y quién baja a dar las órdenes, a una obra llena de hombres?
 Su mujer. Emily.
 Al principio lleva notas. Va, las entrega, vuelve. Pero le hacen preguntas, y ella no quiere contestar «ahora le pregunto». Así que estudia. Matemáticas, materiales, cables, resistencia. Al poco tiempo, los contratistas se sientan delante de ella con un plano y salen con una respuesta.
 Algunos empezaron a decir en voz baja que el ingeniero era ella. No lo era: los cálculos eran de él. Pero sin ella, no salía ni uno de esa habitación.
 Y entonces, en el ochenta y dos, los que mandan se cansan. Quieren echarlo. «Un ingeniero al que nadie ve desde hace diez años.»
-Emily va a hablar por él, delante de una sala de ingenieros. En aquella época, una mujer ahí no hablaba. Habló. Y votaron. Se quedó.
+Emily se mueve por él. Habla con políticos, con ingenieros, con quien haga falta. Hay quien cuenta que hasta habló en su nombre ante una sala llena de ellos; los historiadores no se ponen de acuerdo. Lo que sí está escrito es la votación. Diez a siete. Se quedó.
 Menos mal. Porque para entonces él ya había salvado el puente otra vez. Y casi nadie lo sabía.
 
 ## 7. Lo que hay dentro
@@ -88,9 +88,14 @@ No aguanta porque todo saliera bien. Aguanta porque alguien, antes de poner la p
 - Roca a 32 m en Manhattan según los sondeos: STRUCTURE Magazine, nov. 2016. Alambre de Haigh, 80 rollos y 5 buenos, 221 t, de 6 a 5, 150 alambres más: McCullough, «The Great Bridge», cap. 20.
 - Emily: History.com; hmdb.org m=228765; McCullough recuerda que nunca sustituyó a Washington como ingeniero jefe (Mental Floss). Gallo y primera en cruzar: History.com, «Brooklyn Bridge opens».
 - Elefantes, 17-5-1884: New York Public Library; doce muertos: Wikipedia, «Brooklyn Bridge stampede».
-**Por comprobar antes de locutar**: las medidas del cajón de Brooklyn; que la voz cambia con aire comprimido; que la inundación fuera decisión de
-Washington; cuándo fue el reventón (domingo) y su altura; si Haigh llegó a pagar los alambres; si Emily habló en persona ante los ingenieros o se leyó su texto; que nadie en la votación de 1882 cambiara el sentido; personas al día hoy; catalejo o prismáticos; el año del capítulo 1 (el cajón de Manhattan, 1871-72).
+**Comprobado el 29-12-2026**: cajón de Brooklyn 168 x 102 pies, 44,5 pies de hondo, y cajón de Nueva York 172 x 102, parado en arena el 18-5-1872 a 78 pies y medio; Haigh puso GRATIS los alambres de más;
+votación de 1882, diez a siete (STRUCTURE Magazine, «Brooklyn Bridge, Part 2»). Reventón un domingo por la mañana, sin nadie dentro, columna de 500 pies; luz de gas y velas; fuego de diciembre de 1870 por una vela, inundado varios días; prismáticos («field glasses») desde Columbia Heights
+(American Heritage). Que Emily hablara ante los ingenieros lo discuten los historiadores (engineergirl.org, nota de Don Sayenga): el guion ya lo dice así. 103.051 vehículos, 28.845 peatones y 5.504 ciclistas al día en 2024 (nyc.gov). Era el puente COLGANTE más largo, no el más largo.
+**Que lo mire el verificador de cada capítulo**: que la voz cambia con aire comprimido (cap. 3).
 **Límites**: nadie muere en pantalla (una gorra en el suelo, una silla vacía); la avalancha, solo sombras y sombreros que caen; sin sangre. Personas reales, como muñecos y sin caricatura. Nada copiado de los otros vídeos del tema.
+
+**La portada y el arranque van juntos**: la miniatura es el corte de la caja en el fondo del río, con la torre encima y los hombres dentro («BAJO EL RÍO»). El primer plano del capítulo 1 es esa misma imagen, ya en movimiento: el río
+cortado de lado, la caja, la luz de dentro, y la cámara que entra en ella mientras se dice la segunda frase.
 
 ## La casa
 **Formato**: historia
