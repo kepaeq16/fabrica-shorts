@@ -77,7 +77,7 @@ Mayo de mil ochocientos ochenta y tres. Catorce años de obra. Más de veinte mu
 La primera persona que lo cruza en un carruaje no es el alcalde, ni el presidente. Es Emily Roebling. Lleva un gallo en el regazo, como símbolo de victoria.
 Washington no fue a la fiesta. La vio desde la ventana.
 Y seis días después, lo impensable. El puente está lleno de gente. Una mujer tropieza en una escalera, alguien grita, y corre la voz: ¡se cae! No se caía nada. Pero en la avalancha mueren doce personas.
-Podía aguantar trenes, y nadie se fiaba. ¿Cómo convences a una ciudad entera? Con números, no. Al año siguiente, un señor del circo cruzó el puente con veintiún elefantes. Y ahí sí.
+Podía aguantar trenes, y mucha gente no se fiaba. ¿Cómo convences a una ciudad entera? Con números, no. Al año siguiente, un señor del circo cruzó el puente con veintiún elefantes. Y ahí sí.
 Hoy lo cruzan más de cien mil personas al día. Con una torre sobre arena. Con alambre malo en las tripas. Con los cálculos de un hombre que no lo vio empezar, y las órdenes de otro que no podía salir de casa.
 No aguanta porque todo saliera bien. Aguanta porque alguien, antes de poner la primera piedra, se preguntó qué pasaría cuando saliera mal.
 
@@ -95,7 +95,7 @@ votación de 1882, diez a siete (STRUCTURE Magazine, «Brooklyn Bridge, Part 2»
 **Límites**: nadie muere en pantalla (una gorra en el suelo, una silla vacía); la avalancha, solo sombras y sombreros que caen; sin sangre. Personas reales, como muñecos y sin caricatura. Nada copiado de los otros vídeos del tema.
 
 ## 9. El arranque (se pega delante del 1)
-Veintiún elefantes están a punto de cruzar este puente. Y la gente mira sin respirar. Porque de este puente no se fía nadie.
+Veintiún elefantes están a punto de cruzar este puente. Y la gente mira sin respirar. Porque mucha gente no se fía de este puente.
 ¿Aguantará?
 Para saberlo, hay que bajar al fondo del río.
 
