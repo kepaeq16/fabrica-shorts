@@ -159,7 +159,7 @@ otro lado o se cambia, y se dice en el informe), o el hecho central tiene una so
 
 ## Puerta 2 · El guion (deja `V/guion.txt` y `V/guion.md`)
 
-**En todos los formatos**: el guion lleva la parada para que comenten y, con `"bucle": true`, la última frase se termina con la primera
+**La parada para que comenten**, solo en `que-pasaria` (y sus nichos); las historias van de corrido. **En todos los formatos**, con `"bucle": true`, la última frase se termina con la primera
 (`formato/COMENTARIOS.md`, que en esto manda sobre la biblia).
 
 1. Si existe `formato/referencias/` (material de estudio propio; no viene en el repositorio), mira `ganchos.md` y dos o tres

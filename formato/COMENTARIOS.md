@@ -1,9 +1,13 @@
 # Que comenten, y el vídeo en bucle
 
-Vale para **todos los formatos** (el dueño, 23-12-2026: los vídeos tenían cero comentarios). Donde choque con la biblia del formato en
+El bucle (§ 2) vale para todos los formatos; la parada (§ 1), solo para los de elegir. Donde choque con la biblia del formato en
 estas dos cosas, manda este documento. En un vídeo horizontal, solo el § 1.
 
-## 1. La parada (todos los vídeos)
+## 1. La parada (solo donde el espectador elige)
+
+**Desde el 30-12-2026 (el dueño): las historias normales van SIN parada.** Ni «Comment your guess», ni silencio, ni tarjetas, ni cuenta atrás: el vídeo sigue de corrido
+y sale más corto. Una pregunta que dé curiosidad por la respuesta sí vale («¿Cuántas salen vivas?»), dicha de paso y contestada enseguida, sin pedir comentarios. La
+llevan solo los que van de elegir: el formato `que-pasaria`, con sus nichos «Vida o muerte» y «¿Sobrevivirías?». La carta del encargo dice cuál toca. Lo que sigue, para esos.
 
 **Un momento, uno solo, en que el vídeo se para y le pregunta a quien mira qué haría él.** Va **justo antes de la salida**: el peligro en
 lo más alto, el instinto ya ha fallado y la respuesta aún no se ha dicho. Así comentar es jugársela, no hacer un favor.
@@ -28,7 +32,7 @@ lo más alto, el instinto ya ha fallado y la respuesta aún no se ha dicho. Así
    stuck.»). No se inventa lo que dice «la mayoría».
 8. No se cuenta en el tope de palabras de la biblia, pero sí en el de segundos (40): si no cabe, se quita texto de otro sitio, nunca del silencio.
 
-En `renders/descripcion.txt`, la pregunta de la descripción es **la misma** que la de la parada. Y en `renders/comentario.txt`, el comentario que se
+Con parada: en `renders/descripcion.txt`, la pregunta de la descripción es **la misma** que la de la parada. Y en `renders/comentario.txt`, el comentario que se
 deja fijado al publicar: la pregunta y las opciones, en una línea.
 
 ## 2. El bucle (uno de cada tres: `"bucle": true` en el encargo)

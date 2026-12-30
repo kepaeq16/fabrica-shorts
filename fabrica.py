@@ -375,7 +375,9 @@ def _carta(video: Path, continuar: bool, hasta: int = 8) -> str:
         "sesión se cierra, y lo que quedara en marcha se pierde. Tu turno acaba cuando la puerta que te toca está pasada.",
     ]
     if e.get("pase") not in ("vida", "capitulo"):
-        lineas += ["", "**Que comenten**: el vídeo lleva la parada de `formato/COMENTARIOS.md` § 1 (léelo antes del guion; en esto manda sobre la biblia). "
+        lineas += ["", ("**Que comenten**: el vídeo lleva la parada de `formato/COMENTARIOS.md` § 1 (léelo antes del guion; en esto manda sobre la biblia). "
+                           if e.get("formato") == "que-pasaria" else
+                           "**Sin parada** (el dueño, 30-12-2026; `formato/COMENTARIOS.md` § 1): ni petición de comentarios, ni silencio, ni tarjetas, ni cuenta atrás. ")
                        + ("**Y va en bucle**: la última frase se termina con la primera (§ 2). Primero se remata, luego se enlaza."
                           if e.get("bucle") else "Este no va en bucle: tiene su final de siempre.")
                        + " Díselo al `sonidista`, a los montadores de esos planos y a los críticos."]

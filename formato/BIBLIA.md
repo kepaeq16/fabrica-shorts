@@ -101,7 +101,7 @@ gancho en el `INFORME.md` para no repetirlo.
 | Situación | 3 a 7 | Quién, dónde, qué se juega; presente, detalles concretos | **«Verás,»** («You see,») abre aquí en 14 de 31 |
 | La burla | 7 a 11 | Alguien se ríe o le grita, **con una frase dicha en personaje** | Una pregunta con chiste: «¿Estamos luchando o rallando queso?» |
 | Escalada | 11 a 18 | 2 golpes (3 si son muy cortos), cada uno un poco más grande; el rival hace lo sensato y va ganando; pasa el tiempo | «Pero se pone más raro», «Entonces», «Mientras tanto» |
-| La pregunta | 18 a 21 | Un hueco abierto, una sola vez; es también la parada para que comenten (`COMENTARIOS.md`) | «Espera, ¿qué?», «¿Y qué hay ahí dentro?», «¿Cómo es posible?» |
+| La pregunta | 18 a 21 | Un hueco abierto, una sola vez, de paso y sin pausa ni petición de comentarios (`COMENTARIOS.md` § 1) | «Espera, ¿qué?», «¿Y qué hay ahí dentro?», «¿Cómo es posible?» |
 | El mecanismo | 21 a 32 | La explicación real, con una comparación cotidiana | «Verás,» o «Pues» + «¿Alguna vez has soplado un plato de sopa?» |
 | Remate | 32 a 36 | La consecuencia irónica, corta, y fin | Acaba en la palabra que la remata |
 
@@ -133,8 +133,8 @@ de…»); un final que deja la consecuencia a punto de pasar en vez de enseñarl
 
 3,7 palabras por segundo, en inglés y en español. Las voces de la casa dan de 3,1 a 3,5 al natural en un guion entero; la
 herramienta de voz recorta las pausas y las aprieta lo que falte (menos de x1,1, no se nota) hasta 3,7.
-Para 34-38 s: **de 120 a 135 palabras** (contadas con una orden, `wc -w`, nunca a ojo, con la parada para que comenten
-dentro). Con más de 140 la voz se pasa de 40 s. Ninguna pausa de más de 0,2 s. En español de Latinoamérica la voz va más
+Para 34-38 s: **de 120 a 135 palabras** (contadas con una orden, `wc -w`, nunca a ojo, con
+todo dentro). Con más de 140 la voz se pasa de 40 s. Ninguna pausa de más de 0,2 s. En español de Latinoamérica la voz va más
 despacio (2,6 a 2,9 al natural) y hay que apretarla más (hasta x1,2): mejor quedarse en **110 a 128 palabras** y evitar las
 frases cargadas de cifras largas.
 
