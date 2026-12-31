@@ -29,6 +29,7 @@ enlace o solo un nicho. El cerebro corre aquí (y cabrá en una VPS sin tarjeta)
 | Los idiomas y acentos (57, con su narrador nativo de Cartesia y su `locale`) | `herramientas/idiomas.py` |
 | Los vídeos, uno por carpeta | `videos/<nombre>/` |
 | Lanzar y seguir un vídeo | `python fabrica.py` |
+| El piloto automático: la reserva de shorts en español para publicar uno al día (lo lanza un temporizador en la VPS; no publica) | `herramientas/piloto.py` |
 | De dónde sale el tema de una idea: demanda probada en YouTube y secuelas de los shorts ganadores del canal | `panel/temas.py` (`python panel/temas.py lista militar`) |
 
 ## Reglas que valen siempre
