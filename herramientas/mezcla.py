@@ -33,7 +33,8 @@ mismo golpe hecho de varios sonidos (el toque, el cuerpo, la cola). Los tiempos,
   si lo de delante es largo, se recorta. Un sonido que no pega (un motor, un roce) cae por donde empieza a oírse. Se cambia en
   un efecto con `"clava": "golpe"`, `"inicio"` o `false` (por el principio del fichero). `recorta` cuenta desde ese momento.
 - En un `silencio` **también se callan los efectos que venían sonando** (y no vuelven), salvo el que lleve `"sigue": true`.
-- La música se pone sola a unos 13 dB por debajo de la voz mientras habla (`db` la retoca desde ahí).
+- La música se pone sola a unos 13 dB por debajo de la voz mientras habla (`db` la retoca desde ahí). Con `afinar`, el
+  nivel se mide y se corrige solo, así que para una música más baja (o más alta) se dice cuántos dB va por debajo de la voz: `"bajo_voz": 19`.
 - **La voz manda**: donde los efectos dejan una palabra a menos de 4 dB, se agachan justo en ella lo que haga falta.
 - **El golpe que importa manda**: con `"manda": true` en un efecto (la explosión, el clac), lo demás que suena (roces, cadenas,
   motores, ambientes y música) se aparta 10 dB justo en su golpe y vuelve en medio segundo. Sin eso, un golpe sobre un ruido
@@ -422,7 +423,8 @@ def mezcla(video: Path, ajuste: dict | None = None) -> dict:
             salida.with_name(f"pista-{k}.wav").unlink(missing_ok=True)
         if not ajuste:                                      # la primera pasada solo escucha; la segunda corrige
             m = oido["musica_bajo_voz"]
-            sube = 0.0 if m is None else max(-6.0, min(9.0, (m - 13.0) * 1.15))
+            meta = float(mus.get("bajo_voz") or 13.0)
+            sube = 0.0 if m is None else max(7.0 - meta, min(9.0, (m - meta) * 1.15))
             otra = mezcla(video, {"musica": sube, "baja": [(x["ini"], x["fin"], min(6.0, 4.8 - x["margen"])) for x in oido["tapadas"]], "protegidas": oido["tapadas"]})
             return otra
         informe["oido"] = {**oido, "protegidas": ajuste.get("protegidas", [])}
