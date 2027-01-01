@@ -92,7 +92,7 @@ def salida(e: dict) -> list[dict]:
     lista = []
     for x in e["videos"]:
         n = x["id"]
-        if not hecho(n):
+        if not hecho(n) or (VIDEOS / n / "ESPERA").exists():        # ESPERA: se le está cambiando algo, que no salga todavía
             continue
         f = ficha(n)
         if x.get("publicado") or any(llano(t) in fuera for t in f["titulos"]):
