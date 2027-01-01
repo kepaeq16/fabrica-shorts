@@ -168,7 +168,8 @@ otro lado o se cambia, y se dice en el informe), o el hecho central tiene una so
 2. **El gancho sale del motor** (`formato/GANCHOS.md`): `python herramientas/ganchos.py escribe V` (timeout 900000), con `investigacion.md` ya
    hecha. Deja `V/ganchos.json` con tres elegidos de ideas distintas, su primer fotograma y los demás detrás. Elige uno de los
    tres (menos de 10 puntos entre dos es un empate: gana el que mejor se ve sin sonido) y ajústalo a la biblia. Si ninguno
-   vale, escribe otros y compáralos con `python herramientas/ganchos.py nota "…" "…"`. Si contesta que no hay cupo, a mano, como siempre.
+   vale, escribe otros y compáralos con `python herramientas/ganchos.py nota "…" "…"`. **En las historias en español el gancho es uno calcado de
+   los que ya ganaron** (la tabla de `GANCHOS.md`): apunta en `guion.md` cuál se ha calcado. Y el primer fotograma enseña ese acto, a medias y de cerca. Si contesta que no hay cupo, a mano, como siempre.
 3. Escribe el guion con la tabla del § 3.3 de la biblia, en el idioma del encargo y con sus reglas (§ 3.6): escrito de
    primeras en ese idioma, no traducido.
 4. `V/guion.txt`: **solo lo que dice la voz, una frase por línea**, sin acotaciones ni títulos. Las cifras, en letra («doce

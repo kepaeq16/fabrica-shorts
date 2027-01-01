@@ -66,6 +66,14 @@ está viendo. Los moldes, con ejemplos propios (no de la referencia):
 | **Mira** | 2 de 31 · por debajo | Señala algo que se ve y promete un truco | «Mira estos dos billetes: uno es falso y se nota sin tocarlo.» |
 | **Una pregunta** | 1 de 31 · el peor | «¿Cómo sabe…?» | Solo un «¿por qué…?» sobre lo que se ve (`GANCHOS.md`). |
 
+**En español, primero se calca lo que ya ganó** (el dueño, 1-1-2027; la tabla entera, en `GANCHOS.md`). Los diez shorts del canal en los que más gente se quedó (del 77 al
+88 %) empiezan igual: alguien hace **a propósito** algo que se ve y parece una tontería. Dos moldes:
+
+- **y**: «[hizo esto], **y** [pasó lo que no puede ser]». «Cortó un bichito de charca por la mitad, y a los pocos días tenía dos.» «Pintaron dos ojos en el trasero de cientos de vacas, y los leones dejaron de comérselas.» «Cuadriculó el mapa de las bombas de Londres y demostró que nadie apuntaba a ninguna calle.»
+- **para**: «[hizo una barbaridad] **para** [lo contrario de lo que parece]». «Prendió fuego a propósito a un bosque de secuoyas gigantes, para salvarlas.» «Le quitó la palanca a una fuente para frenar la epidemia que mataba a su barrio.»
+
+Una idea vale si su gancho cabe en uno de los dos sin forzarlo y se entiende viéndolo. Cuando la cosa la hace un animal, un objeto o un fenómeno («Este remolino se traga…»: 34 %), o alguien solo la ve («Vieron a unas gacelas…»: 52 %), la gente desliza.
+
 Si tienes tu propio estudio de ganchos, va en `referencias/ganchos.md`.
 
 **Los ganchos los escribe el motor** (`python herramientas/ganchos.py escribe V`) y lo que se midió en 109 canales está en `GANCHOS.md`.

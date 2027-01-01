@@ -451,6 +451,20 @@ ANGULOS = {
     "apuro": "it is already happening, or it is about to go wrong, and somebody has to choose now. Seconds, metres, one way out.",
     "record": "the only one, the first, the last, the worst: the one concrete thing that sets this apart from everything like it.",
 }
+# los dos moldes de los diez shorts del canal en los que más gente se quedó (GANCHOS.md, 1-1-2027): se calcan con otra historia
+PROBADOS = {
+    "molde y": "COPY THE SKELETON of these openings, which already worked on this channel, with this story's facts: «Cortó un bichito de charca por la mitad, y a "
+               "los pocos días tenía dos.» / «Él engañó a unos estorninos con un espejo, y giraron noventa grados de golpe.» / «Pintaron dos ojos en el trasero "
+               "de cientos de vacas, y los leones dejaron de comérselas.» / «Copió a un bichito que hunde barcos, y así cavó un túnel bajo un río.» / "
+               "«Cuadriculó el mapa de las bombas de Londres y demostró que nadie apuntaba a ninguna calle.» / «Un cocinero les quitó el arroz bueno a unas "
+               "gallinas paralíticas, y volvieron a andar.» The skeleton: a PERSON does on purpose, in the past tense and with an everyday verb, something "
+               "visible and silly to a concrete thing, AND something happens that cannot be. Keep its rhythm; change verb, thing and result. The subject is "
+               "never an animal, an object, a phenomenon or somebody who only watches: if the story is about one, the subject is whoever caused it.",
+    "molde para": "COPY THE SKELETON of these openings, which already worked on this channel, with this story's facts: «Prendió fuego a propósito a un bosque de "
+                  "secuoyas gigantes, para salvarlas.» / «Se bebió mil millones de bacterias de un trago para demostrar que los médicos se equivocaban.» / «Le "
+                  "quitó la palanca a una fuente para frenar la epidemia que mataba a su barrio.» The skeleton: a PERSON does on purpose something that looks "
+                  "like an outrage, TO get the opposite of what it looks like. Past tense, everyday verb, a thing you can draw. Keep its rhythm.",
+}
 PROHIBIDO = re.compile(r"^\W*(did you know|have you ever|can you guess|imagine|in \d{4}|in the year|today|this is the story|sab[ií]as|alguna vez|imagina|en \d{4}|"
                        r"en el año|hoy|esta es la historia|te has preguntado)\b", re.I)
 LARGO = {"como-funciona": 12, "que-pasaria": 11}
@@ -475,7 +489,7 @@ Language of the lines: {h['idioma']}. Write them straight in that language, as p
 THE STORY (everything you say must be true and be in here):
 {h['texto']}
 
-ANGLE for all of them: {ANGULOS[angulo]}
+ANGLE for all of them: {({**ANGULOS, **PROBADOS})[angulo]}
 
 What was measured in 839 shorts, hits against flops of the same channel: openings that leave ONE thing unanswered do better;
 those that give the answer away, or lean on a famous name, do worse. Frame 1 does better caught in the middle of an action.
@@ -556,8 +570,12 @@ def escribe(que: str, idioma: str | None, formato: str | None, salida: str | Non
     h["idioma"] = idioma or h["idioma"] or "es"
     h["formato"] = formato or h["formato"] or "historia"
     h["largo"] = LARGO.get(h["formato"], 14)
+    calca = h["formato"] == "historia" and str(h["idioma"]).lower().startswith("es")
+    angulos = [*PROBADOS, "acto"] if calca else list(ANGULOS)
+    if calca:
+        h["largo"] = 17                                        # los que ganaron tienen de 12 a 17 palabras
     with ThreadPoolExecutor(HILOS) as ex:
-        todos = [g for r in ex.map(lambda a: _escribe_angulo(a, h, math.ceil(cuantos / len(ANGULOS))), ANGULOS) for g in r]
+        todos = [g for r in ex.map(lambda a: _escribe_angulo(a, h, math.ceil(cuantos / len(angulos))), angulos) for g in r]
     if not todos:
         sys.exit("Claude no ha contestado: vuelve a lanzarlo")
     vistos, vivos = set(), []
@@ -574,7 +592,7 @@ def escribe(que: str, idioma: str | None, formato: str | None, salida: str | Non
     finales = [g for g in vivos if not g["fuera"]]
     with ThreadPoolExecutor(2) as ex:
         list(ex.map(lambda f: f(finales), (torneo, _ideas)))
-    finales.sort(key=lambda g: -g.get("nota", 0))
+    finales.sort(key=lambda g: (calca and g["angulo"] not in PROBADOS, -g.get("nota", 0)))       # en español, delante los calcados
     tres: list[dict] = []
     for g in finales:                                          # los tres primeros, de ideas distintas
         if len(tres) < 3 and g["idea"] not in {x["idea"] for x in tres}:
